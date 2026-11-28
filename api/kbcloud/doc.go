@@ -86,6 +86,8 @@
 //   - [alertInhibitApi.getAlertInhibit]
 //   - [alertInhibitApi.listAlertInhibits]
 //   - [alertInhibitApi.patchAlertInhibit]
+//   - [alertObjectApi.createAgentTask]
+//   - [alertObjectApi.getAgentTask]
 //   - [alertObjectApi.getClusterAlertSummary]
 //   - [alertObjectApi.listAlertObjects]
 //   - [alertObjectApi.setAlertObjectStatus]

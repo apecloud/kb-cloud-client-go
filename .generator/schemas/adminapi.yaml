@@ -16970,6 +16970,47 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+  /admin/v1/agent-tasks:
+    get:
+      tags:
+        - alertObject
+      operationId: getAdminAgentTask
+      summary: Get the latest agent task record for one platform subject
+      description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task, which is the normal case for alerts that never matched the trigger policy.
+      parameters:
+        - name: kind
+          in: query
+          description: task kind
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskKind'
+        - name: subjectKind
+          in: query
+          description: kind of the subject the task acts on
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskSubjectKind'
+        - name: subjectRef
+          in: query
+          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTask'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
   /admin/v1/alerts/strategies:
     get:
       tags:
@@ -45236,6 +45277,121 @@ components:
         pageResult:
           $ref: '#/components/schemas/pageResult'
       description: AlertObjectList is a list of alert object
+    agentTaskKind:
+      type: string
+      enum:
+        - diagnose_alert
+    agentTaskSubjectKind:
+      type: string
+      enum:
+        - alert
+    agentTaskPhase:
+      type: string
+      description: lifecycle phase of one agent task
+      enum:
+        - Pending
+        - Running
+        - Succeeded
+        - Failed
+        - TimedOut
+        - Cancelled
+    agentTaskVerdict:
+      type: string
+      description: investigation verdict of a succeeded task; empty when the phase carries no verdict
+      enum:
+        - conclusive
+        - inconclusive
+    agentTaskEvidenceSourceType:
+      type: string
+      description: kind of source an evidence item was observed in
+      enum:
+        - log_query
+        - metric_query
+        - k8s_object
+        - cluster_record
+        - alert_payload
+    agentTaskEvidenceSource:
+      type: object
+      description: verifiable reference behind one evidence item
+      properties:
+        type:
+          $ref: '#/components/schemas/agentTaskEvidenceSourceType'
+        ref:
+          type: string
+          description: locator of the source, e.g. the query, object identity or record reference
+    agentTaskEvidenceItem:
+      type: object
+      description: one verifiable fact backing the conclusion
+      properties:
+        statement:
+          type: string
+          description: the fact the investigation asserts
+        source:
+          $ref: '#/components/schemas/agentTaskEvidenceSource'
+        observation:
+          type: string
+          description: summary of what was actually observed at the source
+    agentTaskConfidence:
+      type: string
+      description: confidence the engine declares in its conclusion
+      enum:
+        - high
+        - medium
+        - low
+    agentTaskConclusion:
+      type: object
+      description: machine-readable attribution produced by the task, passed through verbatim. Evidence entries the engine emitted as plain strings surface as statement-only items.
+      properties:
+        rootCause:
+          type: string
+        verdict:
+          $ref: '#/components/schemas/agentTaskVerdict'
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/agentTaskEvidenceItem'
+        suggestions:
+          type: array
+          items:
+            type: string
+        confidence:
+          $ref: '#/components/schemas/agentTaskConfidence'
+    agentTask:
+      type: object
+      description: execution record of one agent task, keyed by subject identity
+      properties:
+        kind:
+          $ref: '#/components/schemas/agentTaskKind'
+        subjectKind:
+          $ref: '#/components/schemas/agentTaskSubjectKind'
+        subjectRef:
+          type: string
+          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+        subjectName:
+          type: string
+          description: display name of the subject, e.g. the alert name
+        phase:
+          $ref: '#/components/schemas/agentTaskPhase'
+        verdict:
+          $ref: '#/components/schemas/agentTaskVerdict'
+        scenarioVersion:
+          type: integer
+          description: version of the scenario definition the task was created from, snapshotted at creation
+        triggerKind:
+          type: string
+          description: trigger source of the task, e.g. event or user
+        triggerRef:
+          type: string
+          description: identity of the triggering object, e.g. the alert fingerprint for event triggers or the user identifier for user triggers
+        conclusion:
+          $ref: '#/components/schemas/agentTaskConclusion'
+        narrative:
+          type: string
+        error:
+          type: string
+        investigatedAt:
+          type: string
+          format: date-time
     alertReceiverCategory:
       type: string
       enum:

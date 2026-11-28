@@ -113,6 +113,7 @@
 //   - [alertInhibitApi.getAlertInhibit]
 //   - [alertInhibitApi.listAlertInhibits]
 //   - [alertInhibitApi.patchAlertInhibit]
+//   - [alertObjectApi.getAdminAgentTask]
 //   - [alertObjectApi.listAlertObjects]
 //   - [alertObjectApi.setAlertObjectStatus]
 //   - [alertObjectApi.setAlertObjectsStatus]

@@ -1,0 +1,548 @@
+// Unless explicitly stated otherwise all files in this repository are licensed under the Apache-2.0 License.
+// This product includes software developed at ApeCloud (https://www.apecloud.com/).
+// Copyright 2022-Present ApeCloud Co., Ltd
+
+package admin
+
+import (
+	"time"
+
+	"github.com/apecloud/kb-cloud-client-go/api/common"
+)
+
+// AgentTask execution record of one agent task, keyed by subject identity
+type AgentTask struct {
+	Kind        *AgentTaskKind        `json:"kind,omitempty"`
+	SubjectKind *AgentTaskSubjectKind `json:"subjectKind,omitempty"`
+	// stable identity of the subject within its kind, e.g. the alert fingerprint
+	SubjectRef *string `json:"subjectRef,omitempty"`
+	// display name of the subject, e.g. the alert name
+	SubjectName *string `json:"subjectName,omitempty"`
+	// lifecycle phase of one agent task
+	Phase *AgentTaskPhase `json:"phase,omitempty"`
+	// investigation verdict of a succeeded task; empty when the phase carries no verdict
+	Verdict *AgentTaskVerdict `json:"verdict,omitempty"`
+	// version of the scenario definition the task was created from, snapshotted at creation
+	ScenarioVersion *int32 `json:"scenarioVersion,omitempty"`
+	// trigger source of the task, e.g. event or user
+	TriggerKind *string `json:"triggerKind,omitempty"`
+	// identity of the triggering object, e.g. the alert fingerprint for event triggers or the user identifier for user triggers
+	TriggerRef *string `json:"triggerRef,omitempty"`
+	// machine-readable attribution produced by the task, passed through verbatim. Evidence entries the engine emitted as plain strings surface as statement-only items.
+	Conclusion     *AgentTaskConclusion `json:"conclusion,omitempty"`
+	Narrative      *string              `json:"narrative,omitempty"`
+	Error          *string              `json:"error,omitempty"`
+	InvestigatedAt *time.Time           `json:"investigatedAt,omitempty"`
+	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
+	UnparsedObject       map[string]interface{} `json:"-"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// NewAgentTask instantiates a new AgentTask object.
+// This constructor will assign default values to properties that have it defined,
+// and makes sure properties required by API are set, but the set of arguments
+// will change when the set of required properties is changed.
+func NewAgentTask() *AgentTask {
+	this := AgentTask{}
+	return &this
+}
+
+// NewAgentTaskWithDefaults instantiates a new AgentTask object.
+// This constructor will only assign default values to properties that have it defined,
+// but it doesn't guarantee that properties required by API are set.
+func NewAgentTaskWithDefaults() *AgentTask {
+	this := AgentTask{}
+	return &this
+}
+
+// GetKind returns the Kind field value if set, zero value otherwise.
+func (o *AgentTask) GetKind() AgentTaskKind {
+	if o == nil || o.Kind == nil {
+		var ret AgentTaskKind
+		return ret
+	}
+	return *o.Kind
+}
+
+// GetKindOk returns a tuple with the Kind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetKindOk() (*AgentTaskKind, bool) {
+	if o == nil || o.Kind == nil {
+		return nil, false
+	}
+	return o.Kind, true
+}
+
+// HasKind returns a boolean if a field has been set.
+func (o *AgentTask) HasKind() bool {
+	return o != nil && o.Kind != nil
+}
+
+// SetKind gets a reference to the given AgentTaskKind and assigns it to the Kind field.
+func (o *AgentTask) SetKind(v AgentTaskKind) {
+	o.Kind = &v
+}
+
+// GetSubjectKind returns the SubjectKind field value if set, zero value otherwise.
+func (o *AgentTask) GetSubjectKind() AgentTaskSubjectKind {
+	if o == nil || o.SubjectKind == nil {
+		var ret AgentTaskSubjectKind
+		return ret
+	}
+	return *o.SubjectKind
+}
+
+// GetSubjectKindOk returns a tuple with the SubjectKind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetSubjectKindOk() (*AgentTaskSubjectKind, bool) {
+	if o == nil || o.SubjectKind == nil {
+		return nil, false
+	}
+	return o.SubjectKind, true
+}
+
+// HasSubjectKind returns a boolean if a field has been set.
+func (o *AgentTask) HasSubjectKind() bool {
+	return o != nil && o.SubjectKind != nil
+}
+
+// SetSubjectKind gets a reference to the given AgentTaskSubjectKind and assigns it to the SubjectKind field.
+func (o *AgentTask) SetSubjectKind(v AgentTaskSubjectKind) {
+	o.SubjectKind = &v
+}
+
+// GetSubjectRef returns the SubjectRef field value if set, zero value otherwise.
+func (o *AgentTask) GetSubjectRef() string {
+	if o == nil || o.SubjectRef == nil {
+		var ret string
+		return ret
+	}
+	return *o.SubjectRef
+}
+
+// GetSubjectRefOk returns a tuple with the SubjectRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetSubjectRefOk() (*string, bool) {
+	if o == nil || o.SubjectRef == nil {
+		return nil, false
+	}
+	return o.SubjectRef, true
+}
+
+// HasSubjectRef returns a boolean if a field has been set.
+func (o *AgentTask) HasSubjectRef() bool {
+	return o != nil && o.SubjectRef != nil
+}
+
+// SetSubjectRef gets a reference to the given string and assigns it to the SubjectRef field.
+func (o *AgentTask) SetSubjectRef(v string) {
+	o.SubjectRef = &v
+}
+
+// GetSubjectName returns the SubjectName field value if set, zero value otherwise.
+func (o *AgentTask) GetSubjectName() string {
+	if o == nil || o.SubjectName == nil {
+		var ret string
+		return ret
+	}
+	return *o.SubjectName
+}
+
+// GetSubjectNameOk returns a tuple with the SubjectName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetSubjectNameOk() (*string, bool) {
+	if o == nil || o.SubjectName == nil {
+		return nil, false
+	}
+	return o.SubjectName, true
+}
+
+// HasSubjectName returns a boolean if a field has been set.
+func (o *AgentTask) HasSubjectName() bool {
+	return o != nil && o.SubjectName != nil
+}
+
+// SetSubjectName gets a reference to the given string and assigns it to the SubjectName field.
+func (o *AgentTask) SetSubjectName(v string) {
+	o.SubjectName = &v
+}
+
+// GetPhase returns the Phase field value if set, zero value otherwise.
+func (o *AgentTask) GetPhase() AgentTaskPhase {
+	if o == nil || o.Phase == nil {
+		var ret AgentTaskPhase
+		return ret
+	}
+	return *o.Phase
+}
+
+// GetPhaseOk returns a tuple with the Phase field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetPhaseOk() (*AgentTaskPhase, bool) {
+	if o == nil || o.Phase == nil {
+		return nil, false
+	}
+	return o.Phase, true
+}
+
+// HasPhase returns a boolean if a field has been set.
+func (o *AgentTask) HasPhase() bool {
+	return o != nil && o.Phase != nil
+}
+
+// SetPhase gets a reference to the given AgentTaskPhase and assigns it to the Phase field.
+func (o *AgentTask) SetPhase(v AgentTaskPhase) {
+	o.Phase = &v
+}
+
+// GetVerdict returns the Verdict field value if set, zero value otherwise.
+func (o *AgentTask) GetVerdict() AgentTaskVerdict {
+	if o == nil || o.Verdict == nil {
+		var ret AgentTaskVerdict
+		return ret
+	}
+	return *o.Verdict
+}
+
+// GetVerdictOk returns a tuple with the Verdict field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetVerdictOk() (*AgentTaskVerdict, bool) {
+	if o == nil || o.Verdict == nil {
+		return nil, false
+	}
+	return o.Verdict, true
+}
+
+// HasVerdict returns a boolean if a field has been set.
+func (o *AgentTask) HasVerdict() bool {
+	return o != nil && o.Verdict != nil
+}
+
+// SetVerdict gets a reference to the given AgentTaskVerdict and assigns it to the Verdict field.
+func (o *AgentTask) SetVerdict(v AgentTaskVerdict) {
+	o.Verdict = &v
+}
+
+// GetScenarioVersion returns the ScenarioVersion field value if set, zero value otherwise.
+func (o *AgentTask) GetScenarioVersion() int32 {
+	if o == nil || o.ScenarioVersion == nil {
+		var ret int32
+		return ret
+	}
+	return *o.ScenarioVersion
+}
+
+// GetScenarioVersionOk returns a tuple with the ScenarioVersion field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetScenarioVersionOk() (*int32, bool) {
+	if o == nil || o.ScenarioVersion == nil {
+		return nil, false
+	}
+	return o.ScenarioVersion, true
+}
+
+// HasScenarioVersion returns a boolean if a field has been set.
+func (o *AgentTask) HasScenarioVersion() bool {
+	return o != nil && o.ScenarioVersion != nil
+}
+
+// SetScenarioVersion gets a reference to the given int32 and assigns it to the ScenarioVersion field.
+func (o *AgentTask) SetScenarioVersion(v int32) {
+	o.ScenarioVersion = &v
+}
+
+// GetTriggerKind returns the TriggerKind field value if set, zero value otherwise.
+func (o *AgentTask) GetTriggerKind() string {
+	if o == nil || o.TriggerKind == nil {
+		var ret string
+		return ret
+	}
+	return *o.TriggerKind
+}
+
+// GetTriggerKindOk returns a tuple with the TriggerKind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetTriggerKindOk() (*string, bool) {
+	if o == nil || o.TriggerKind == nil {
+		return nil, false
+	}
+	return o.TriggerKind, true
+}
+
+// HasTriggerKind returns a boolean if a field has been set.
+func (o *AgentTask) HasTriggerKind() bool {
+	return o != nil && o.TriggerKind != nil
+}
+
+// SetTriggerKind gets a reference to the given string and assigns it to the TriggerKind field.
+func (o *AgentTask) SetTriggerKind(v string) {
+	o.TriggerKind = &v
+}
+
+// GetTriggerRef returns the TriggerRef field value if set, zero value otherwise.
+func (o *AgentTask) GetTriggerRef() string {
+	if o == nil || o.TriggerRef == nil {
+		var ret string
+		return ret
+	}
+	return *o.TriggerRef
+}
+
+// GetTriggerRefOk returns a tuple with the TriggerRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetTriggerRefOk() (*string, bool) {
+	if o == nil || o.TriggerRef == nil {
+		return nil, false
+	}
+	return o.TriggerRef, true
+}
+
+// HasTriggerRef returns a boolean if a field has been set.
+func (o *AgentTask) HasTriggerRef() bool {
+	return o != nil && o.TriggerRef != nil
+}
+
+// SetTriggerRef gets a reference to the given string and assigns it to the TriggerRef field.
+func (o *AgentTask) SetTriggerRef(v string) {
+	o.TriggerRef = &v
+}
+
+// GetConclusion returns the Conclusion field value if set, zero value otherwise.
+func (o *AgentTask) GetConclusion() AgentTaskConclusion {
+	if o == nil || o.Conclusion == nil {
+		var ret AgentTaskConclusion
+		return ret
+	}
+	return *o.Conclusion
+}
+
+// GetConclusionOk returns a tuple with the Conclusion field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetConclusionOk() (*AgentTaskConclusion, bool) {
+	if o == nil || o.Conclusion == nil {
+		return nil, false
+	}
+	return o.Conclusion, true
+}
+
+// HasConclusion returns a boolean if a field has been set.
+func (o *AgentTask) HasConclusion() bool {
+	return o != nil && o.Conclusion != nil
+}
+
+// SetConclusion gets a reference to the given AgentTaskConclusion and assigns it to the Conclusion field.
+func (o *AgentTask) SetConclusion(v AgentTaskConclusion) {
+	o.Conclusion = &v
+}
+
+// GetNarrative returns the Narrative field value if set, zero value otherwise.
+func (o *AgentTask) GetNarrative() string {
+	if o == nil || o.Narrative == nil {
+		var ret string
+		return ret
+	}
+	return *o.Narrative
+}
+
+// GetNarrativeOk returns a tuple with the Narrative field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetNarrativeOk() (*string, bool) {
+	if o == nil || o.Narrative == nil {
+		return nil, false
+	}
+	return o.Narrative, true
+}
+
+// HasNarrative returns a boolean if a field has been set.
+func (o *AgentTask) HasNarrative() bool {
+	return o != nil && o.Narrative != nil
+}
+
+// SetNarrative gets a reference to the given string and assigns it to the Narrative field.
+func (o *AgentTask) SetNarrative(v string) {
+	o.Narrative = &v
+}
+
+// GetError returns the Error field value if set, zero value otherwise.
+func (o *AgentTask) GetError() string {
+	if o == nil || o.Error == nil {
+		var ret string
+		return ret
+	}
+	return *o.Error
+}
+
+// GetErrorOk returns a tuple with the Error field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetErrorOk() (*string, bool) {
+	if o == nil || o.Error == nil {
+		return nil, false
+	}
+	return o.Error, true
+}
+
+// HasError returns a boolean if a field has been set.
+func (o *AgentTask) HasError() bool {
+	return o != nil && o.Error != nil
+}
+
+// SetError gets a reference to the given string and assigns it to the Error field.
+func (o *AgentTask) SetError(v string) {
+	o.Error = &v
+}
+
+// GetInvestigatedAt returns the InvestigatedAt field value if set, zero value otherwise.
+func (o *AgentTask) GetInvestigatedAt() time.Time {
+	if o == nil || o.InvestigatedAt == nil {
+		var ret time.Time
+		return ret
+	}
+	return *o.InvestigatedAt
+}
+
+// GetInvestigatedAtOk returns a tuple with the InvestigatedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetInvestigatedAtOk() (*time.Time, bool) {
+	if o == nil || o.InvestigatedAt == nil {
+		return nil, false
+	}
+	return o.InvestigatedAt, true
+}
+
+// HasInvestigatedAt returns a boolean if a field has been set.
+func (o *AgentTask) HasInvestigatedAt() bool {
+	return o != nil && o.InvestigatedAt != nil
+}
+
+// SetInvestigatedAt gets a reference to the given time.Time and assigns it to the InvestigatedAt field.
+func (o *AgentTask) SetInvestigatedAt(v time.Time) {
+	o.InvestigatedAt = &v
+}
+
+// MarshalJSON serializes the struct using spec logic.
+func (o AgentTask) MarshalJSON() ([]byte, error) {
+	toSerialize := map[string]interface{}{}
+	if o.UnparsedObject != nil {
+		return common.Marshal(o.UnparsedObject)
+	}
+	if o.Kind != nil {
+		toSerialize["kind"] = o.Kind
+	}
+	if o.SubjectKind != nil {
+		toSerialize["subjectKind"] = o.SubjectKind
+	}
+	if o.SubjectRef != nil {
+		toSerialize["subjectRef"] = o.SubjectRef
+	}
+	if o.SubjectName != nil {
+		toSerialize["subjectName"] = o.SubjectName
+	}
+	if o.Phase != nil {
+		toSerialize["phase"] = o.Phase
+	}
+	if o.Verdict != nil {
+		toSerialize["verdict"] = o.Verdict
+	}
+	if o.ScenarioVersion != nil {
+		toSerialize["scenarioVersion"] = o.ScenarioVersion
+	}
+	if o.TriggerKind != nil {
+		toSerialize["triggerKind"] = o.TriggerKind
+	}
+	if o.TriggerRef != nil {
+		toSerialize["triggerRef"] = o.TriggerRef
+	}
+	if o.Conclusion != nil {
+		toSerialize["conclusion"] = o.Conclusion
+	}
+	if o.Narrative != nil {
+		toSerialize["narrative"] = o.Narrative
+	}
+	if o.Error != nil {
+		toSerialize["error"] = o.Error
+	}
+	if o.InvestigatedAt != nil {
+		if o.InvestigatedAt.Nanosecond() == 0 {
+			toSerialize["investigatedAt"] = o.InvestigatedAt.Format("2006-01-02T15:04:05Z07:00")
+		} else {
+			toSerialize["investigatedAt"] = o.InvestigatedAt.Format("2006-01-02T15:04:05.000Z07:00")
+		}
+	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+	return common.Marshal(toSerialize)
+}
+
+// UnmarshalJSON deserializes the given payload.
+func (o *AgentTask) UnmarshalJSON(bytes []byte) (err error) {
+	all := struct {
+		Kind            *AgentTaskKind        `json:"kind,omitempty"`
+		SubjectKind     *AgentTaskSubjectKind `json:"subjectKind,omitempty"`
+		SubjectRef      *string               `json:"subjectRef,omitempty"`
+		SubjectName     *string               `json:"subjectName,omitempty"`
+		Phase           *AgentTaskPhase       `json:"phase,omitempty"`
+		Verdict         *AgentTaskVerdict     `json:"verdict,omitempty"`
+		ScenarioVersion *int32                `json:"scenarioVersion,omitempty"`
+		TriggerKind     *string               `json:"triggerKind,omitempty"`
+		TriggerRef      *string               `json:"triggerRef,omitempty"`
+		Conclusion      *AgentTaskConclusion  `json:"conclusion,omitempty"`
+		Narrative       *string               `json:"narrative,omitempty"`
+		Error           *string               `json:"error,omitempty"`
+		InvestigatedAt  *time.Time            `json:"investigatedAt,omitempty"`
+	}{}
+	if err = common.Unmarshal(bytes, &all); err != nil {
+		return err
+	}
+	additionalProperties := make(map[string]interface{})
+	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
+		common.DeleteKeys(additionalProperties, &[]string{"kind", "subjectKind", "subjectRef", "subjectName", "phase", "verdict", "scenarioVersion", "triggerKind", "triggerRef", "conclusion", "narrative", "error", "investigatedAt"})
+	} else {
+		return err
+	}
+
+	hasInvalidField := false
+	if all.Kind != nil && !all.Kind.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.Kind = all.Kind
+	}
+	if all.SubjectKind != nil && !all.SubjectKind.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.SubjectKind = all.SubjectKind
+	}
+	o.SubjectRef = all.SubjectRef
+	o.SubjectName = all.SubjectName
+	if all.Phase != nil && !all.Phase.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.Phase = all.Phase
+	}
+	if all.Verdict != nil && !all.Verdict.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.Verdict = all.Verdict
+	}
+	o.ScenarioVersion = all.ScenarioVersion
+	o.TriggerKind = all.TriggerKind
+	o.TriggerRef = all.TriggerRef
+	if all.Conclusion != nil && all.Conclusion.UnparsedObject != nil && o.UnparsedObject == nil {
+		hasInvalidField = true
+	}
+	o.Conclusion = all.Conclusion
+	o.Narrative = all.Narrative
+	o.Error = all.Error
+	o.InvestigatedAt = all.InvestigatedAt
+
+	if len(additionalProperties) > 0 {
+		o.AdditionalProperties = additionalProperties
+	}
+
+	if hasInvalidField {
+		return common.Unmarshal(bytes, &o.UnparsedObject)
+	}
+
+	return nil
+}
