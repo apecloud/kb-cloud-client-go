@@ -17011,6 +17011,53 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+  /admin/v1/organizations/{orgName}/agent-tasks:
+    get:
+      tags:
+        - alertObject
+      operationId: getAdminOrgAgentTask
+      summary: Get the latest agent task record for one subject in the given organization
+      description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef within the organization. 404 when the subject has no task, which is the normal case for alerts that never matched the trigger policy. Read-only; organization tasks can only be started from the organization entry points.
+      parameters:
+        - name: orgName
+          in: path
+          description: name of the Org
+          required: true
+          schema:
+            type: string
+        - name: kind
+          in: query
+          description: task kind
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskKind'
+        - name: subjectKind
+          in: query
+          description: kind of the subject the task acts on
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskSubjectKind'
+        - name: subjectRef
+          in: query
+          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTask'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
   /admin/v1/alerts/strategies:
     get:
       tags:
