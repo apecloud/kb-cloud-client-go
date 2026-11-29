@@ -20,7 +20,7 @@ type AgentTask struct {
 	SubjectName *string `json:"subjectName,omitempty"`
 	// lifecycle phase of one agent task
 	Phase *AgentTaskPhase `json:"phase,omitempty"`
-	// investigation verdict of a succeeded task; empty when the phase carries no verdict
+	// investigation verdict, present only when the task succeeded
 	Verdict *AgentTaskVerdict `json:"verdict,omitempty"`
 	// version of the scenario definition the task was created from, snapshotted at creation
 	ScenarioVersion *int32 `json:"scenarioVersion,omitempty"`
@@ -28,7 +28,7 @@ type AgentTask struct {
 	TriggerKind *string `json:"triggerKind,omitempty"`
 	// identity of the triggering object, e.g. the alert fingerprint for event triggers or the user identifier for user triggers
 	TriggerRef *string `json:"triggerRef,omitempty"`
-	// machine-readable attribution produced by the task, passed through verbatim. Evidence entries the engine emitted as plain strings surface as statement-only items.
+	// validated conclusion of a successful investigation
 	Conclusion     *AgentTaskConclusion `json:"conclusion,omitempty"`
 	Narrative      *string              `json:"narrative,omitempty"`
 	Error          *string              `json:"error,omitempty"`

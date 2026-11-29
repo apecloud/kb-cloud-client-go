@@ -39162,7 +39162,7 @@ components:
         - Cancelled
     agentTaskVerdict:
       type: string
-      description: investigation verdict of a succeeded task; empty when the phase carries no verdict
+      description: investigation verdict, present only when the task succeeded
       enum:
         - conclusive
         - inconclusive
@@ -39205,7 +39205,10 @@ components:
         - low
     agentTaskConclusion:
       type: object
-      description: machine-readable attribution produced by the task, passed through verbatim. Evidence entries the engine emitted as plain strings surface as statement-only items.
+      description: validated conclusion of a successful investigation
+      required:
+        - rootCause
+        - verdict
       properties:
         rootCause:
           type: string

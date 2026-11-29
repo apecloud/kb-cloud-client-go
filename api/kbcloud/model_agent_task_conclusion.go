@@ -4,13 +4,17 @@
 
 package kbcloud
 
-import "github.com/apecloud/kb-cloud-client-go/api/common"
+import (
+	"fmt"
 
-// AgentTaskConclusion machine-readable attribution produced by the task, passed through verbatim. Evidence entries the engine emitted as plain strings surface as statement-only items.
+	"github.com/apecloud/kb-cloud-client-go/api/common"
+)
+
+// AgentTaskConclusion validated conclusion of a successful investigation
 type AgentTaskConclusion struct {
-	RootCause *string `json:"rootCause,omitempty"`
-	// investigation verdict of a succeeded task; empty when the phase carries no verdict
-	Verdict     *AgentTaskVerdict       `json:"verdict,omitempty"`
+	RootCause string `json:"rootCause"`
+	// investigation verdict, present only when the task succeeded
+	Verdict     AgentTaskVerdict        `json:"verdict"`
 	Evidence    []AgentTaskEvidenceItem `json:"evidence,omitempty"`
 	Suggestions []string                `json:"suggestions,omitempty"`
 	// confidence the engine declares in its conclusion
@@ -24,8 +28,10 @@ type AgentTaskConclusion struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewAgentTaskConclusion() *AgentTaskConclusion {
+func NewAgentTaskConclusion(rootCause string, verdict AgentTaskVerdict) *AgentTaskConclusion {
 	this := AgentTaskConclusion{}
+	this.RootCause = rootCause
+	this.Verdict = verdict
 	return &this
 }
 
@@ -37,60 +43,50 @@ func NewAgentTaskConclusionWithDefaults() *AgentTaskConclusion {
 	return &this
 }
 
-// GetRootCause returns the RootCause field value if set, zero value otherwise.
+// GetRootCause returns the RootCause field value.
 func (o *AgentTaskConclusion) GetRootCause() string {
-	if o == nil || o.RootCause == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.RootCause
+	return o.RootCause
 }
 
-// GetRootCauseOk returns a tuple with the RootCause field value if set, nil otherwise
+// GetRootCauseOk returns a tuple with the RootCause field value
 // and a boolean to check if the value has been set.
 func (o *AgentTaskConclusion) GetRootCauseOk() (*string, bool) {
-	if o == nil || o.RootCause == nil {
+	if o == nil {
 		return nil, false
 	}
-	return o.RootCause, true
+	return &o.RootCause, true
 }
 
-// HasRootCause returns a boolean if a field has been set.
-func (o *AgentTaskConclusion) HasRootCause() bool {
-	return o != nil && o.RootCause != nil
-}
-
-// SetRootCause gets a reference to the given string and assigns it to the RootCause field.
+// SetRootCause sets field value.
 func (o *AgentTaskConclusion) SetRootCause(v string) {
-	o.RootCause = &v
+	o.RootCause = v
 }
 
-// GetVerdict returns the Verdict field value if set, zero value otherwise.
+// GetVerdict returns the Verdict field value.
 func (o *AgentTaskConclusion) GetVerdict() AgentTaskVerdict {
-	if o == nil || o.Verdict == nil {
+	if o == nil {
 		var ret AgentTaskVerdict
 		return ret
 	}
-	return *o.Verdict
+	return o.Verdict
 }
 
-// GetVerdictOk returns a tuple with the Verdict field value if set, nil otherwise
+// GetVerdictOk returns a tuple with the Verdict field value
 // and a boolean to check if the value has been set.
 func (o *AgentTaskConclusion) GetVerdictOk() (*AgentTaskVerdict, bool) {
-	if o == nil || o.Verdict == nil {
+	if o == nil {
 		return nil, false
 	}
-	return o.Verdict, true
+	return &o.Verdict, true
 }
 
-// HasVerdict returns a boolean if a field has been set.
-func (o *AgentTaskConclusion) HasVerdict() bool {
-	return o != nil && o.Verdict != nil
-}
-
-// SetVerdict gets a reference to the given AgentTaskVerdict and assigns it to the Verdict field.
+// SetVerdict sets field value.
 func (o *AgentTaskConclusion) SetVerdict(v AgentTaskVerdict) {
-	o.Verdict = &v
+	o.Verdict = v
 }
 
 // GetEvidence returns the Evidence field value if set, zero value otherwise.
@@ -183,12 +179,8 @@ func (o AgentTaskConclusion) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
-	if o.RootCause != nil {
-		toSerialize["rootCause"] = o.RootCause
-	}
-	if o.Verdict != nil {
-		toSerialize["verdict"] = o.Verdict
-	}
+	toSerialize["rootCause"] = o.RootCause
+	toSerialize["verdict"] = o.Verdict
 	if o.Evidence != nil {
 		toSerialize["evidence"] = o.Evidence
 	}
@@ -208,14 +200,20 @@ func (o AgentTaskConclusion) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *AgentTaskConclusion) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		RootCause   *string                 `json:"rootCause,omitempty"`
-		Verdict     *AgentTaskVerdict       `json:"verdict,omitempty"`
+		RootCause   *string                 `json:"rootCause"`
+		Verdict     *AgentTaskVerdict       `json:"verdict"`
 		Evidence    []AgentTaskEvidenceItem `json:"evidence,omitempty"`
 		Suggestions []string                `json:"suggestions,omitempty"`
 		Confidence  *AgentTaskConfidence    `json:"confidence,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
+	}
+	if all.RootCause == nil {
+		return fmt.Errorf("required field rootCause missing")
+	}
+	if all.Verdict == nil {
+		return fmt.Errorf("required field verdict missing")
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
@@ -225,11 +223,11 @@ func (o *AgentTaskConclusion) UnmarshalJSON(bytes []byte) (err error) {
 	}
 
 	hasInvalidField := false
-	o.RootCause = all.RootCause
-	if all.Verdict != nil && !all.Verdict.IsValid() {
+	o.RootCause = *all.RootCause
+	if !all.Verdict.IsValid() {
 		hasInvalidField = true
 	} else {
-		o.Verdict = all.Verdict
+		o.Verdict = *all.Verdict
 	}
 	o.Evidence = all.Evidence
 	o.Suggestions = all.Suggestions

@@ -10,7 +10,7 @@ import (
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
-// AgentTaskVerdict investigation verdict of a succeeded task; empty when the phase carries no verdict
+// AgentTaskVerdict investigation verdict, present only when the task succeeded
 type AgentTaskVerdict string
 
 // List of AgentTaskVerdict.
