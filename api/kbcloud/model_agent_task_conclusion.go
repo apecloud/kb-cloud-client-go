@@ -16,9 +16,9 @@ type AgentTaskConclusion struct {
 	// investigation verdict, present only when the task succeeded
 	Verdict     AgentTaskVerdict        `json:"verdict"`
 	Evidence    []AgentTaskEvidenceItem `json:"evidence,omitempty"`
-	Suggestions []string                `json:"suggestions,omitempty"`
+	Suggestions []string                `json:"suggestions"`
 	// confidence the engine declares in its conclusion
-	Confidence *AgentTaskConfidence `json:"confidence,omitempty"`
+	Confidence AgentTaskConfidence `json:"confidence"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -28,10 +28,12 @@ type AgentTaskConclusion struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewAgentTaskConclusion(rootCause string, verdict AgentTaskVerdict) *AgentTaskConclusion {
+func NewAgentTaskConclusion(rootCause string, verdict AgentTaskVerdict, suggestions []string, confidence AgentTaskConfidence) *AgentTaskConclusion {
 	this := AgentTaskConclusion{}
 	this.RootCause = rootCause
 	this.Verdict = verdict
+	this.Suggestions = suggestions
+	this.Confidence = confidence
 	return &this
 }
 
@@ -117,60 +119,50 @@ func (o *AgentTaskConclusion) SetEvidence(v []AgentTaskEvidenceItem) {
 	o.Evidence = v
 }
 
-// GetSuggestions returns the Suggestions field value if set, zero value otherwise.
+// GetSuggestions returns the Suggestions field value.
 func (o *AgentTaskConclusion) GetSuggestions() []string {
-	if o == nil || o.Suggestions == nil {
+	if o == nil {
 		var ret []string
 		return ret
 	}
 	return o.Suggestions
 }
 
-// GetSuggestionsOk returns a tuple with the Suggestions field value if set, nil otherwise
+// GetSuggestionsOk returns a tuple with the Suggestions field value
 // and a boolean to check if the value has been set.
 func (o *AgentTaskConclusion) GetSuggestionsOk() (*[]string, bool) {
-	if o == nil || o.Suggestions == nil {
+	if o == nil {
 		return nil, false
 	}
 	return &o.Suggestions, true
 }
 
-// HasSuggestions returns a boolean if a field has been set.
-func (o *AgentTaskConclusion) HasSuggestions() bool {
-	return o != nil && o.Suggestions != nil
-}
-
-// SetSuggestions gets a reference to the given []string and assigns it to the Suggestions field.
+// SetSuggestions sets field value.
 func (o *AgentTaskConclusion) SetSuggestions(v []string) {
 	o.Suggestions = v
 }
 
-// GetConfidence returns the Confidence field value if set, zero value otherwise.
+// GetConfidence returns the Confidence field value.
 func (o *AgentTaskConclusion) GetConfidence() AgentTaskConfidence {
-	if o == nil || o.Confidence == nil {
+	if o == nil {
 		var ret AgentTaskConfidence
 		return ret
 	}
-	return *o.Confidence
+	return o.Confidence
 }
 
-// GetConfidenceOk returns a tuple with the Confidence field value if set, nil otherwise
+// GetConfidenceOk returns a tuple with the Confidence field value
 // and a boolean to check if the value has been set.
 func (o *AgentTaskConclusion) GetConfidenceOk() (*AgentTaskConfidence, bool) {
-	if o == nil || o.Confidence == nil {
+	if o == nil {
 		return nil, false
 	}
-	return o.Confidence, true
+	return &o.Confidence, true
 }
 
-// HasConfidence returns a boolean if a field has been set.
-func (o *AgentTaskConclusion) HasConfidence() bool {
-	return o != nil && o.Confidence != nil
-}
-
-// SetConfidence gets a reference to the given AgentTaskConfidence and assigns it to the Confidence field.
+// SetConfidence sets field value.
 func (o *AgentTaskConclusion) SetConfidence(v AgentTaskConfidence) {
-	o.Confidence = &v
+	o.Confidence = v
 }
 
 // MarshalJSON serializes the struct using spec logic.
@@ -184,12 +176,8 @@ func (o AgentTaskConclusion) MarshalJSON() ([]byte, error) {
 	if o.Evidence != nil {
 		toSerialize["evidence"] = o.Evidence
 	}
-	if o.Suggestions != nil {
-		toSerialize["suggestions"] = o.Suggestions
-	}
-	if o.Confidence != nil {
-		toSerialize["confidence"] = o.Confidence
-	}
+	toSerialize["suggestions"] = o.Suggestions
+	toSerialize["confidence"] = o.Confidence
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -203,8 +191,8 @@ func (o *AgentTaskConclusion) UnmarshalJSON(bytes []byte) (err error) {
 		RootCause   *string                 `json:"rootCause"`
 		Verdict     *AgentTaskVerdict       `json:"verdict"`
 		Evidence    []AgentTaskEvidenceItem `json:"evidence,omitempty"`
-		Suggestions []string                `json:"suggestions,omitempty"`
-		Confidence  *AgentTaskConfidence    `json:"confidence,omitempty"`
+		Suggestions *[]string               `json:"suggestions"`
+		Confidence  *AgentTaskConfidence    `json:"confidence"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -214,6 +202,12 @@ func (o *AgentTaskConclusion) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	if all.Verdict == nil {
 		return fmt.Errorf("required field verdict missing")
+	}
+	if all.Suggestions == nil {
+		return fmt.Errorf("required field suggestions missing")
+	}
+	if all.Confidence == nil {
+		return fmt.Errorf("required field confidence missing")
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
@@ -230,11 +224,11 @@ func (o *AgentTaskConclusion) UnmarshalJSON(bytes []byte) (err error) {
 		o.Verdict = *all.Verdict
 	}
 	o.Evidence = all.Evidence
-	o.Suggestions = all.Suggestions
-	if all.Confidence != nil && !all.Confidence.IsValid() {
+	o.Suggestions = *all.Suggestions
+	if !all.Confidence.IsValid() {
 		hasInvalidField = true
 	} else {
-		o.Confidence = all.Confidence
+		o.Confidence = *all.Confidence
 	}
 
 	if len(additionalProperties) > 0 {

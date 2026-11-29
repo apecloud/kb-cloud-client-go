@@ -45391,6 +45391,8 @@ components:
       required:
         - rootCause
         - verdict
+        - confidence
+        - suggestions
       properties:
         rootCause:
           type: string
