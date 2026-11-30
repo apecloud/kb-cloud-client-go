@@ -20254,12 +20254,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: isDeleteBackup
-          in: query
-          description: whether to delete the backup of the cluster
-          required: true
-          schema:
-            type: boolean
       responses:
         '200':
           description: A successful response.
