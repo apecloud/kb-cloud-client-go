@@ -20719,7 +20719,7 @@ paths:
         - name: scheduledTaskId
           in: path
           required: true
-          description: ID of the scheduled task
+          description: Observation record ID returned by the list endpoint
           schema:
             type: string
       responses:
@@ -50371,6 +50371,7 @@ components:
       type: string
       enum:
         - taskflow
+        - cr4w
       description: Scheduler provider
     scheduledTaskLastExecutionStatus:
       type: string
