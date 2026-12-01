@@ -19,7 +19,7 @@ type EngineUpgradeResult struct {
 	TargetVersion *string `json:"targetVersion,omitempty"`
 	// status of one engine in a batch upgrade operation
 	Status EngineUpgradeStatus `json:"status"`
-	// failure detail when the upgrade failed to start
+	// failure detail when the upgrade failed to start, or the bookkeeping error when the upgrade started but its history could not be recorded
 	Message *string `json:"message,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`

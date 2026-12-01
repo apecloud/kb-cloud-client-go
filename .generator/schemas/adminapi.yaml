@@ -17846,10 +17846,10 @@ paths:
       tags:
         - engine
         - shared
-  /admin/v1/environments/{environmentName}/engines/upgrade:
+  /admin/v1/environments/{environmentName}/engineUpgrades:
     post:
       operationId: upgradeEnginesInEnv
-      summary: Upgrade all upgradeable engines in environment
+      summary: Create a batch upgrade for all upgradeable engines in environment
       description: Upgrades every enabled engine in the environment to its latest upgradeable version. Engines without a newer version are left untouched. The result reports per-engine outcome; a failed engine does not block the others.
       parameters:
         - description: name of the EnvironmentName
@@ -17938,7 +17938,7 @@ paths:
               properties:
                 version:
                   type: string
-                  description: Version of the engine, required for upgrade/enable/disable action
+                  description: Version of the engine, required for upgrade/enable action
                 action:
                   $ref: '#/components/schemas/engineActionType'
                 id:
@@ -48505,7 +48505,7 @@ components:
           $ref: '#/components/schemas/engineUpgradeStatus'
         message:
           type: string
-          description: failure detail when the upgrade failed to start
+          description: failure detail when the upgrade failed to start, or the bookkeeping error when the upgrade started but its history could not be recorded
       required:
         - engineName
         - status

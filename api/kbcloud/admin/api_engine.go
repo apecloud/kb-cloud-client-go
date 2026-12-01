@@ -3151,7 +3151,7 @@ func (a *EngineApi) UpdateEnvironmentEngineOption(ctx _context.Context, environm
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// UpgradeEnginesInEnv Upgrade all upgradeable engines in environment.
+// UpgradeEnginesInEnv Create a batch upgrade for all upgradeable engines in environment.
 // Upgrades every enabled engine in the environment to its latest upgradeable version. Engines without a newer version are left untouched. The result reports per-engine outcome; a failed engine does not block the others.
 func (a *EngineApi) UpgradeEnginesInEnv(ctx _context.Context, environmentName string) (EngineUpgradeResults, *_nethttp.Response, error) {
 	var (
@@ -3164,7 +3164,7 @@ func (a *EngineApi) UpgradeEnginesInEnv(ctx _context.Context, environmentName st
 	apiInfo := common.APIInfo{
 		Tag:         "engine",
 		OperationID: "upgradeEnginesInEnv",
-		Path:        "/admin/v1/environments/{environmentName}/engines/upgrade",
+		Path:        "/admin/v1/environments/{environmentName}/engineUpgrades",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
@@ -3174,7 +3174,7 @@ func (a *EngineApi) UpgradeEnginesInEnv(ctx _context.Context, environmentName st
 		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/v1/environments/{environmentName}/engines/upgrade"
+	localVarPath := localBasePath + "/admin/v1/environments/{environmentName}/engineUpgrades"
 	localVarPath = strings.Replace(localVarPath, "{"+"environmentName"+"}", _neturl.PathEscape(common.ParameterToString(environmentName, "")), -1)
 
 	localVarHeaderParams := make(map[string]string)
