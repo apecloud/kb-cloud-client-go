@@ -12398,6 +12398,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
       x-codegen-request-body-name: body
   /api/v1/organizations/{orgName}/agent-task-policy:
     get:
