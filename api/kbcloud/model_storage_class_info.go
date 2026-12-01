@@ -59,8 +59,8 @@ type StorageClassInfo struct {
 	UpdatedAt common.NullableTime `json:"updatedAt,omitempty"`
 	// the minimum size of the storage class
 	MinSizeGi *int32 `json:"minSizeGi,omitempty"`
-	// Resolved apelocal StorageClass capacity policy populated by environment StorageClass list/get endpoints from the cluster HostPathDefinition. Omitted for non-apelocal storage classes, other endpoints, or when unavailable.
-	ApelocalCapacityPolicy *ApelocalCapacityPolicy `json:"apelocalCapacityPolicy,omitempty"`
+	// ApeLocal HostPath StorageClass configuration resolved from the cluster HostPathDefinition by the environment StorageClass list and get endpoints. Omitted when unavailable or inapplicable.
+	Apelocal *ApelocalStorageClassInfo `json:"apelocal,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -689,32 +689,32 @@ func (o *StorageClassInfo) SetMinSizeGi(v int32) {
 	o.MinSizeGi = &v
 }
 
-// GetApelocalCapacityPolicy returns the ApelocalCapacityPolicy field value if set, zero value otherwise.
-func (o *StorageClassInfo) GetApelocalCapacityPolicy() ApelocalCapacityPolicy {
-	if o == nil || o.ApelocalCapacityPolicy == nil {
-		var ret ApelocalCapacityPolicy
+// GetApelocal returns the Apelocal field value if set, zero value otherwise.
+func (o *StorageClassInfo) GetApelocal() ApelocalStorageClassInfo {
+	if o == nil || o.Apelocal == nil {
+		var ret ApelocalStorageClassInfo
 		return ret
 	}
-	return *o.ApelocalCapacityPolicy
+	return *o.Apelocal
 }
 
-// GetApelocalCapacityPolicyOk returns a tuple with the ApelocalCapacityPolicy field value if set, nil otherwise
+// GetApelocalOk returns a tuple with the Apelocal field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *StorageClassInfo) GetApelocalCapacityPolicyOk() (*ApelocalCapacityPolicy, bool) {
-	if o == nil || o.ApelocalCapacityPolicy == nil {
+func (o *StorageClassInfo) GetApelocalOk() (*ApelocalStorageClassInfo, bool) {
+	if o == nil || o.Apelocal == nil {
 		return nil, false
 	}
-	return o.ApelocalCapacityPolicy, true
+	return o.Apelocal, true
 }
 
-// HasApelocalCapacityPolicy returns a boolean if a field has been set.
-func (o *StorageClassInfo) HasApelocalCapacityPolicy() bool {
-	return o != nil && o.ApelocalCapacityPolicy != nil
+// HasApelocal returns a boolean if a field has been set.
+func (o *StorageClassInfo) HasApelocal() bool {
+	return o != nil && o.Apelocal != nil
 }
 
-// SetApelocalCapacityPolicy gets a reference to the given ApelocalCapacityPolicy and assigns it to the ApelocalCapacityPolicy field.
-func (o *StorageClassInfo) SetApelocalCapacityPolicy(v ApelocalCapacityPolicy) {
-	o.ApelocalCapacityPolicy = &v
+// SetApelocal gets a reference to the given ApelocalStorageClassInfo and assigns it to the Apelocal field.
+func (o *StorageClassInfo) SetApelocal(v ApelocalStorageClassInfo) {
+	o.Apelocal = &v
 }
 
 // MarshalJSON serializes the struct using spec logic.
@@ -762,8 +762,8 @@ func (o StorageClassInfo) MarshalJSON() ([]byte, error) {
 	if o.MinSizeGi != nil {
 		toSerialize["minSizeGi"] = o.MinSizeGi
 	}
-	if o.ApelocalCapacityPolicy != nil {
-		toSerialize["apelocalCapacityPolicy"] = o.ApelocalCapacityPolicy
+	if o.Apelocal != nil {
+		toSerialize["apelocal"] = o.Apelocal
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -775,30 +775,30 @@ func (o StorageClassInfo) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *StorageClassInfo) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Name                   *string                 `json:"name"`
-		CreationTimestamp      *string                 `json:"creationTimestamp"`
-		Provisioner            *string                 `json:"provisioner"`
-		Parameters             map[string]string       `json:"parameters,omitempty"`
-		Labels                 map[string]string       `json:"labels,omitempty"`
-		Annotations            map[string]string       `json:"annotations,omitempty"`
-		ReclaimPolicy          *string                 `json:"reclaimPolicy"`
-		AllowVolumeExpansion   *bool                   `json:"allowVolumeExpansion"`
-		VolumeBindingMode      *string                 `json:"volumeBindingMode"`
-		PvcCount               *string                 `json:"pvcCount"`
-		AllowClone             *bool                   `json:"allowClone"`
-		AllowSnapshot          *bool                   `json:"allowSnapshot"`
-		IsDefaultClass         *bool                   `json:"isDefaultClass"`
-		Type                   *string                 `json:"type"`
-		HostPath               *string                 `json:"hostPath,omitempty"`
-		MountOptions           []string                `json:"mountOptions,omitempty"`
-		CreatedAt              common.NullableTime     `json:"createdAt,omitempty"`
-		Description            *string                 `json:"description"`
-		DisplayName            *string                 `json:"displayName"`
-		Enabled                *bool                   `json:"enabled"`
-		Id                     *string                 `json:"id"`
-		UpdatedAt              common.NullableTime     `json:"updatedAt,omitempty"`
-		MinSizeGi              *int32                  `json:"minSizeGi,omitempty"`
-		ApelocalCapacityPolicy *ApelocalCapacityPolicy `json:"apelocalCapacityPolicy,omitempty"`
+		Name                 *string                   `json:"name"`
+		CreationTimestamp    *string                   `json:"creationTimestamp"`
+		Provisioner          *string                   `json:"provisioner"`
+		Parameters           map[string]string         `json:"parameters,omitempty"`
+		Labels               map[string]string         `json:"labels,omitempty"`
+		Annotations          map[string]string         `json:"annotations,omitempty"`
+		ReclaimPolicy        *string                   `json:"reclaimPolicy"`
+		AllowVolumeExpansion *bool                     `json:"allowVolumeExpansion"`
+		VolumeBindingMode    *string                   `json:"volumeBindingMode"`
+		PvcCount             *string                   `json:"pvcCount"`
+		AllowClone           *bool                     `json:"allowClone"`
+		AllowSnapshot        *bool                     `json:"allowSnapshot"`
+		IsDefaultClass       *bool                     `json:"isDefaultClass"`
+		Type                 *string                   `json:"type"`
+		HostPath             *string                   `json:"hostPath,omitempty"`
+		MountOptions         []string                  `json:"mountOptions,omitempty"`
+		CreatedAt            common.NullableTime       `json:"createdAt,omitempty"`
+		Description          *string                   `json:"description"`
+		DisplayName          *string                   `json:"displayName"`
+		Enabled              *bool                     `json:"enabled"`
+		Id                   *string                   `json:"id"`
+		UpdatedAt            common.NullableTime       `json:"updatedAt,omitempty"`
+		MinSizeGi            *int32                    `json:"minSizeGi,omitempty"`
+		Apelocal             *ApelocalStorageClassInfo `json:"apelocal,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -850,7 +850,7 @@ func (o *StorageClassInfo) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"name", "creationTimestamp", "provisioner", "parameters", "labels", "annotations", "reclaimPolicy", "allowVolumeExpansion", "volumeBindingMode", "pvcCount", "allowClone", "allowSnapshot", "isDefaultClass", "type", "hostPath", "mountOptions", "createdAt", "description", "displayName", "enabled", "id", "updatedAt", "minSizeGi", "apelocalCapacityPolicy"})
+		common.DeleteKeys(additionalProperties, &[]string{"name", "creationTimestamp", "provisioner", "parameters", "labels", "annotations", "reclaimPolicy", "allowVolumeExpansion", "volumeBindingMode", "pvcCount", "allowClone", "allowSnapshot", "isDefaultClass", "type", "hostPath", "mountOptions", "createdAt", "description", "displayName", "enabled", "id", "updatedAt", "minSizeGi", "apelocal"})
 	} else {
 		return err
 	}
@@ -879,10 +879,10 @@ func (o *StorageClassInfo) UnmarshalJSON(bytes []byte) (err error) {
 	o.Id = *all.Id
 	o.UpdatedAt = all.UpdatedAt
 	o.MinSizeGi = all.MinSizeGi
-	if all.ApelocalCapacityPolicy != nil && all.ApelocalCapacityPolicy.UnparsedObject != nil && o.UnparsedObject == nil {
+	if all.Apelocal != nil && all.Apelocal.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
 	}
-	o.ApelocalCapacityPolicy = all.ApelocalCapacityPolicy
+	o.Apelocal = all.Apelocal
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties

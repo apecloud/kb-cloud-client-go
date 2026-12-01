@@ -65,6 +65,8 @@ tags:
     description: Metering APIs
   - name: import
     description: Data Import APIs
+  - name: proxysql
+    description: ProxySQL Backend Routing and Admin SQL APIs
   - name: SLA
     description: SLA APIs
   - name: platformComponent
@@ -6784,6 +6786,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/paramTplListItem'
           description: OK
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -20250,12 +20254,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: isDeleteBackup
-          in: query
-          description: whether to delete the backup of the cluster
-          required: true
-          schema:
-            type: boolean
       responses:
         '200':
           description: A successful response.
@@ -20719,7 +20717,7 @@ paths:
         - name: scheduledTaskId
           in: path
           required: true
-          description: ID of the scheduled task
+          description: Observation record ID returned by the list endpoint
           schema:
             type: string
       responses:
@@ -30152,6 +30150,200 @@ paths:
           $ref: '#/components/responses/404'
         '500':
           $ref: '#/components/responses/500'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/backends:
+    get:
+      summary: List bound backend clusters of a ProxySQL cluster
+      operationId: listProxySQLBackends
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLBackendList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+    post:
+      summary: Bind a MySQL or PostgreSQL backend cluster to ProxySQL
+      operationId: createProxySQLBackend
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxySQLBackendCreate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLBackend'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '503':
+          $ref: '#/components/responses/503'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/backends/sync:
+    post:
+      summary: Synchronize backend endpoints and credentials into ProxySQL
+      operationId: syncProxySQLBackends
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: targetClusterName
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLBackendList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '503':
+          $ref: '#/components/responses/503'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/backends/{targetClusterName}:
+    delete:
+      summary: Unbind a backend cluster from ProxySQL
+      operationId: deleteProxySQLBackend
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: targetClusterName
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No Content
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/sql:
+    post:
+      summary: Execute pass-through SQL on ProxySQL Admin interface
+      operationId: executeProxySQLAdminSQL
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxySQLAdminSQLRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLAdminSQLResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
   /admin/v1/keys:
     get:
       tags:
@@ -37723,7 +37915,10 @@ components:
       description: paramTplUpdate is the payload to update a parameter template
       properties:
         specName:
-          description: Specify parameters belongs to which spec. Currently, only one configuration file corresponds to a specName, so the configuration file name is omitted.
+          description: The configuration spec that contains the file to update.
+          type: string
+        fileName:
+          description: The configuration file to update. Required when modifying the content of a spec that contains multiple files.
           type: string
         parameters:
           additionalProperties:
@@ -41605,8 +41800,8 @@ components:
         - fixed
         - unlimited
       description: CSI capacity policy; unlimited does not represent physical capacity.
-    apelocalCapacityPolicy:
-      description: Resolved apelocal StorageClass capacity policy populated by environment StorageClass list/get endpoints from the cluster HostPathDefinition. Omitted for non-apelocal storage classes, other endpoints, or when unavailable.
+    apelocalStorageClassInfo:
+      description: ApeLocal HostPath StorageClass configuration resolved from the cluster HostPathDefinition by the environment StorageClass list and get endpoints. Omitted when unavailable or inapplicable.
       type: object
       properties:
         definitionName:
@@ -41711,8 +41906,8 @@ components:
         minSizeGi:
           type: integer
           description: the minimum size of the storage class
-        apelocalCapacityPolicy:
-          $ref: '#/components/schemas/apelocalCapacityPolicy'
+        apelocal:
+          $ref: '#/components/schemas/apelocalStorageClassInfo'
       required:
         - name
         - creationTimestamp
@@ -45536,6 +45731,15 @@ components:
           type: array
           items:
             type: string
+        exposeAllInstances:
+          type: boolean
+          description: |
+            Expose every instance of the component on the primary endpoint instead of
+            selecting `roleOrder[0]`. Use it for engines whose clients can connect to
+            any instance. KubeBlocks requires a roleSelector or podSelector for a
+            component that defines roles; when this is true the expose operation uses
+            a component-level podSelector.
+            The read-only endpoint still selects its configured role.
         version:
           type: object
           required:
@@ -50395,6 +50599,7 @@ components:
       type: string
       enum:
         - taskflow
+        - cr4w
       description: Scheduler provider
     scheduledTaskLastExecutionStatus:
       type: string
@@ -56884,6 +57089,118 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PgCreateExtensionResult'
+    ProxySQLProtocol:
+      type: string
+      enum:
+        - mysql
+        - pgsql
+    ProxySQLEndpointSummary:
+      type: object
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+          format: int32
+        serviceName:
+          type: string
+        status:
+          type: string
+    ProxySQLBackend:
+      type: object
+      required:
+        - clusterId
+        - clusterName
+        - engine
+        - protocol
+        - writerHostgroup
+        - readerHostgroup
+        - syncDefaultAccount
+      properties:
+        clusterId:
+          type: string
+        clusterName:
+          type: string
+        engine:
+          type: string
+        protocol:
+          $ref: '#/components/schemas/ProxySQLProtocol'
+        mode:
+          type: string
+        version:
+          type: string
+        clusterStatus:
+          type: string
+        writerHostgroup:
+          type: integer
+          format: int32
+        readerHostgroup:
+          type: integer
+          format: int32
+        syncDefaultAccount:
+          type: boolean
+        defaultAccountUsername:
+          type: string
+        syncedAt:
+          type: string
+          format: date-time
+        readWriteEndpoint:
+          $ref: '#/components/schemas/ProxySQLEndpointSummary'
+        readOnlyEndpoint:
+          $ref: '#/components/schemas/ProxySQLEndpointSummary'
+    ProxySQLBackendList:
+      type: object
+      required:
+        - proxyReachable
+        - items
+      properties:
+        proxyReachable:
+          type: boolean
+        proxyWarning:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProxySQLBackend'
+    ProxySQLBackendCreate:
+      type: object
+      required:
+        - targetClusterName
+      properties:
+        targetClusterName:
+          type: string
+        syncDefaultAccount:
+          type: boolean
+          x-nullable: true
+    ProxySQLAdminSQLRequest:
+      type: object
+      required:
+        - sql
+      properties:
+        sql:
+          type: string
+          minLength: 1
+          maxLength: 65536
+    ProxySQLAdminSQLResponse:
+      type: object
+      required:
+        - columns
+        - rows
+        - durationMs
+      properties:
+        columns:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        durationMs:
+          type: integer
+          format: int64
     encryptionAlgorithm:
       description: the encryption algorithm
       type: string
