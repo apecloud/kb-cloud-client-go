@@ -41375,8 +41375,13 @@ components:
           description: Region of the node
           type: string
         nodeGroup:
-          description: Node Group of the node
+          description: Deprecated. Legacy single node group name, when present. Use nodeGroups instead.
           type: string
+        nodeGroups:
+          description: Node groups the node belongs to in this environment, sorted by name. Empty when querying Kubernetes outside a managed environment.
+          type: array
+          items:
+            type: string
         controlPlane:
           description: node is in control plane
           type: boolean
@@ -43943,7 +43948,8 @@ components:
       properties:
         name:
           type: string
-          description: The full, unique name of this Object, name part must consist of alphanumeric characters, '-', '_' or '.', and must start and end with an alphanumeric character (e.g. 'MyName',  or 'my.name',  or '123-abc'
+          description: Unique group name consisting of lowercase letters, digits or hyphens, starting and ending with a letter or digit.
+          maxLength: 63
           pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
           format: string
         description:
