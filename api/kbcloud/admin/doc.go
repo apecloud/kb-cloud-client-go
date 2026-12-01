@@ -491,6 +491,7 @@
 //   - [engineApi.patchEngineVersion]
 //   - [engineApi.updateEngineResourceConstraint]
 //   - [engineApi.updateEnvironmentEngineOption]
+//   - [engineApi.upgradeEnginesInEnv]
 //   - [engineLicenseApi.createEngineLicense]
 //   - [engineLicenseApi.deleteEngineLicense]
 //   - [engineLicenseApi.engineLicense]

@@ -17846,6 +17846,33 @@ paths:
       tags:
         - engine
         - shared
+  /admin/v1/environments/{environmentName}/engines/upgrade:
+    post:
+      operationId: upgradeEnginesInEnv
+      summary: Upgrade all upgradeable engines in environment
+      description: Upgrades every enabled engine in the environment to its latest upgradeable version. Engines without a newer version are left untouched. The result reports per-engine outcome; a failed engine does not block the others.
+      parameters:
+        - description: name of the EnvironmentName
+          in: path
+          name: environmentName
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/engineUpgradeResults'
+          description: Per-engine upgrade results.
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      tags:
+        - engine
   /admin/v1/environments/{environmentName}/engines/{engineName}:
     get:
       operationId: getEngineByNameInEnv
@@ -48423,6 +48450,12 @@ components:
           description: engine available versions
           items:
             type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: engine versions the installed version can upgrade to, sorted from high to low; empty when no newer version exists or the engine is not installed
+          items:
+            type: string
         upgradeHistory:
           title: upgradeHistory
           type: string
@@ -48450,6 +48483,41 @@ components:
       items:
         $ref: '#/components/schemas/engine'
       type: array
+    engineUpgradeStatus:
+      type: string
+      description: status of one engine in a batch upgrade operation
+      enum:
+        - Upgrading
+        - Failed
+    engineUpgradeResult:
+      type: object
+      properties:
+        engineName:
+          type: string
+          description: engine name
+        previousVersion:
+          type: string
+          description: the engine version before upgrade
+        targetVersion:
+          type: string
+          description: the target version the engine is upgrading to
+        status:
+          $ref: '#/components/schemas/engineUpgradeStatus'
+        message:
+          type: string
+          description: failure detail when the upgrade failed to start
+      required:
+        - engineName
+        - status
+    engineUpgradeResults:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/engineUpgradeResult'
+      required:
+        - results
     engineActionType:
       type: string
       description: engine action type
