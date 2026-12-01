@@ -15,19 +15,11 @@ type AgentTaskEvidenceSourceType string
 
 // List of AgentTaskEvidenceSourceType.
 const (
-	AgentTaskEvidenceSourceTypeLogQuery      AgentTaskEvidenceSourceType = "log_query"
-	AgentTaskEvidenceSourceTypeMetricQuery   AgentTaskEvidenceSourceType = "metric_query"
-	AgentTaskEvidenceSourceTypeK8sObject     AgentTaskEvidenceSourceType = "k8s_object"
-	AgentTaskEvidenceSourceTypeClusterRecord AgentTaskEvidenceSourceType = "cluster_record"
-	AgentTaskEvidenceSourceTypeAlertPayload  AgentTaskEvidenceSourceType = "alert_payload"
+	AgentTaskEvidenceSourceTypeToolCall AgentTaskEvidenceSourceType = "tool_call"
 )
 
 var allowedAgentTaskEvidenceSourceTypeEnumValues = []AgentTaskEvidenceSourceType{
-	AgentTaskEvidenceSourceTypeLogQuery,
-	AgentTaskEvidenceSourceTypeMetricQuery,
-	AgentTaskEvidenceSourceTypeK8sObject,
-	AgentTaskEvidenceSourceTypeClusterRecord,
-	AgentTaskEvidenceSourceTypeAlertPayload,
+	AgentTaskEvidenceSourceTypeToolCall,
 }
 
 // GetAllowedValues returns the list of possible values.

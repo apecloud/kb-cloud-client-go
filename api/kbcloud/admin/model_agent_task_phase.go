@@ -15,7 +15,6 @@ type AgentTaskPhase string
 
 // List of AgentTaskPhase.
 const (
-	AgentTaskPhasePending   AgentTaskPhase = "Pending"
 	AgentTaskPhaseRunning   AgentTaskPhase = "Running"
 	AgentTaskPhaseSucceeded AgentTaskPhase = "Succeeded"
 	AgentTaskPhaseFailed    AgentTaskPhase = "Failed"
@@ -24,7 +23,6 @@ const (
 )
 
 var allowedAgentTaskPhaseEnumValues = []AgentTaskPhase{
-	AgentTaskPhasePending,
 	AgentTaskPhaseRunning,
 	AgentTaskPhaseSucceeded,
 	AgentTaskPhaseFailed,

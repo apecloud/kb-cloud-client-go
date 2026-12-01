@@ -45601,7 +45601,6 @@ components:
       type: string
       description: lifecycle phase of one agent task
       enum:
-        - Pending
         - Running
         - Succeeded
         - Failed
@@ -45617,11 +45616,7 @@ components:
       type: string
       description: kind of source an evidence item was observed in
       enum:
-        - log_query
-        - metric_query
-        - k8s_object
-        - cluster_record
-        - alert_payload
+        - tool_call
     agentTaskEvidenceSource:
       type: object
       description: verifiable reference behind one evidence item
@@ -45630,7 +45625,7 @@ components:
           $ref: '#/components/schemas/agentTaskEvidenceSourceType'
         ref:
           type: string
-          description: locator of the source, e.g. the query, object identity or record reference
+          description: exact tool_call_id of the successful call that returned the observation
     agentTaskEvidenceItem:
       type: object
       description: one verifiable fact backing the conclusion
