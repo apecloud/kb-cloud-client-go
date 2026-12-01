@@ -34772,6 +34772,15 @@ components:
           type: array
           items:
             type: string
+        exposeAllInstances:
+          type: boolean
+          description: |
+            Expose every instance of the component on the primary endpoint instead of
+            selecting `roleOrder[0]`. Use it for engines whose clients can connect to
+            any instance. KubeBlocks requires a roleSelector or podSelector for a
+            component that defines roles; when this is true the expose operation uses
+            a component-level podSelector.
+            The read-only endpoint still selects its configured role.
         version:
           type: object
           required:
