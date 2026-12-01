@@ -65,6 +65,8 @@ tags:
     description: Metering APIs
   - name: import
     description: Data Import APIs
+  - name: proxysql
+    description: ProxySQL Backend Routing and Admin SQL APIs
   - name: SLA
     description: SLA APIs
   - name: platformComponent
@@ -6784,6 +6786,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/paramTplListItem'
           description: OK
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -16976,7 +16980,7 @@ paths:
         - alertObject
       operationId: getAdminAgentTask
       summary: Get the latest agent task record for one platform subject
-      description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task, which is the normal case for alerts that never matched the trigger policy.
+      description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef across organizations, ordered by investigatedAt and then internal ID, both descending. The response does not identify the organization. 404 when the subject has no task, which is the normal case for alerts that never matched the trigger policy.
       parameters:
         - name: kind
           in: query
@@ -17058,6 +17062,70 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+  /admin/v1/organizations/{orgName}/agent-task-policy:
+    get:
+      tags:
+        - alertObject
+      operationId: getAdminAgentTaskPolicy
+      summary: Get an organization's agent task diagnosis policy
+      description: Returns the effective per-organization policy for agent task diagnosis for platform operators. Organizations without a persisted policy use the service defaults.
+      parameters:
+        - name: orgName
+          in: path
+          description: name of the Org
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTaskPolicy'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+    put:
+      tags:
+        - alertObject
+      operationId: updateAdminAgentTaskPolicy
+      summary: Replace an organization's agent task diagnosis policy
+      description: Replaces the whole per-organization policy for agent task diagnosis as a platform operator. The endpoint remains available without the AI license so diagnosis can be disabled during an incident.
+      parameters:
+        - name: orgName
+          in: path
+          description: name of the Org
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/agentTaskPolicy'
+        required: true
+      responses:
+        '200':
+          description: The updated policy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTaskPolicy'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      x-codegen-request-body-name: body
   /admin/v1/alerts/strategies:
     get:
       tags:
@@ -20338,12 +20406,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: isDeleteBackup
-          in: query
-          description: whether to delete the backup of the cluster
-          required: true
-          schema:
-            type: boolean
       responses:
         '200':
           description: A successful response.
@@ -20807,7 +20869,7 @@ paths:
         - name: scheduledTaskId
           in: path
           required: true
-          description: ID of the scheduled task
+          description: Observation record ID returned by the list endpoint
           schema:
             type: string
       responses:
@@ -30240,6 +30302,200 @@ paths:
           $ref: '#/components/responses/404'
         '500':
           $ref: '#/components/responses/500'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/backends:
+    get:
+      summary: List bound backend clusters of a ProxySQL cluster
+      operationId: listProxySQLBackends
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLBackendList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+    post:
+      summary: Bind a MySQL or PostgreSQL backend cluster to ProxySQL
+      operationId: createProxySQLBackend
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxySQLBackendCreate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLBackend'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '503':
+          $ref: '#/components/responses/503'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/backends/sync:
+    post:
+      summary: Synchronize backend endpoints and credentials into ProxySQL
+      operationId: syncProxySQLBackends
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: targetClusterName
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLBackendList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '503':
+          $ref: '#/components/responses/503'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/backends/{targetClusterName}:
+    delete:
+      summary: Unbind a backend cluster from ProxySQL
+      operationId: deleteProxySQLBackend
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: targetClusterName
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No Content
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/sql:
+    post:
+      summary: Execute pass-through SQL on ProxySQL Admin interface
+      operationId: executeProxySQLAdminSQL
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxySQLAdminSQLRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLAdminSQLResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
   /admin/v1/keys:
     get:
       tags:
@@ -37811,7 +38067,10 @@ components:
       description: paramTplUpdate is the payload to update a parameter template
       properties:
         specName:
-          description: Specify parameters belongs to which spec. Currently, only one configuration file corresponds to a specName, so the configuration file name is omitted.
+          description: The configuration spec that contains the file to update.
+          type: string
+        fileName:
+          description: The configuration file to update. Required when modifying the content of a spec that contains multiple files.
           type: string
         parameters:
           additionalProperties:
@@ -41268,8 +41527,13 @@ components:
           description: Region of the node
           type: string
         nodeGroup:
-          description: Node Group of the node
+          description: Deprecated. Legacy single node group name, when present. Use nodeGroups instead.
           type: string
+        nodeGroups:
+          description: Node groups the node belongs to in this environment, sorted by name. Empty when querying Kubernetes outside a managed environment.
+          type: array
+          items:
+            type: string
         controlPlane:
           description: node is in control plane
           type: boolean
@@ -43836,7 +44100,8 @@ components:
       properties:
         name:
           type: string
-          description: The full, unique name of this Object, name part must consist of alphanumeric characters, '-', '_' or '.', and must start and end with an alphanumeric character (e.g. 'MyName',  or 'my.name',  or '123-abc'
+          description: Unique group name consisting of lowercase letters, digits or hyphens, starting and ending with a letter or digit.
+          maxLength: 63
           pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
           format: string
         description:
@@ -45444,6 +45709,34 @@ components:
         investigatedAt:
           type: string
           format: date-time
+    agentTaskPolicy:
+      type: object
+      description: per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Diagnosis is disabled by default until runtime target and read-only restrictions are enforced.
+      required:
+        - enabled
+        - autoEnabled
+        - maxConcurrent
+        - maxPerHour
+        - maxPerDay
+      properties:
+        enabled:
+          type: boolean
+          description: master switch for both automatic and manual diagnosis. Defaults to false.
+        autoEnabled:
+          type: boolean
+          description: additional kill switch for automatically triggered diagnoses. Manual diagnoses remain available when false and enabled is true.
+        maxConcurrent:
+          type: integer
+          minimum: 0
+          description: maximum simultaneously Running automatic tasks in the organization. 0 means unlimited.
+        maxPerHour:
+          type: integer
+          minimum: 0
+          description: maximum automatic admissions considering all accepted executions within the trailing hour, including manual executions. 0 means unlimited.
+        maxPerDay:
+          type: integer
+          minimum: 0
+          description: maximum automatic admissions considering all accepted executions within the trailing 24 hours, including manual executions. 0 means unlimited.
     alertReceiverCategory:
       type: string
       enum:
@@ -45720,6 +46013,15 @@ components:
           type: array
           items:
             type: string
+        exposeAllInstances:
+          type: boolean
+          description: |
+            Expose every instance of the component on the primary endpoint instead of
+            selecting `roleOrder[0]`. Use it for engines whose clients can connect to
+            any instance. KubeBlocks requires a roleSelector or podSelector for a
+            component that defines roles; when this is true the expose operation uses
+            a component-level podSelector.
+            The read-only endpoint still selects its configured role.
         version:
           type: object
           required:
@@ -50579,6 +50881,7 @@ components:
       type: string
       enum:
         - taskflow
+        - cr4w
       description: Scheduler provider
     scheduledTaskLastExecutionStatus:
       type: string
@@ -57068,6 +57371,129 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PgCreateExtensionResult'
+    ProxySQLProtocol:
+      type: string
+      enum:
+        - mysql
+        - pgsql
+    ProxySQLEndpointSummary:
+      type: object
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+          format: int32
+        serviceName:
+          type: string
+        status:
+          type: string
+    ProxySQLBackendSyncStatus:
+      type: string
+      enum:
+        - Synced
+        - OutOfSync
+        - Unknown
+    ProxySQLBackend:
+      type: object
+      required:
+        - clusterId
+        - clusterName
+        - engine
+        - protocol
+        - writerHostgroup
+        - readerHostgroup
+        - syncDefaultAccount
+        - syncStatus
+      properties:
+        clusterId:
+          type: string
+        clusterName:
+          type: string
+        engine:
+          type: string
+        protocol:
+          $ref: '#/components/schemas/ProxySQLProtocol'
+        mode:
+          type: string
+        version:
+          type: string
+        clusterStatus:
+          type: string
+        writerHostgroup:
+          type: integer
+          format: int32
+        readerHostgroup:
+          type: integer
+          format: int32
+        syncDefaultAccount:
+          type: boolean
+        defaultAccountUsername:
+          type: string
+        syncedAt:
+          type: string
+          format: date-time
+        readWriteEndpoint:
+          $ref: '#/components/schemas/ProxySQLEndpointSummary'
+        readOnlyEndpoint:
+          $ref: '#/components/schemas/ProxySQLEndpointSummary'
+        syncStatus:
+          $ref: '#/components/schemas/ProxySQLBackendSyncStatus'
+        syncMessage:
+          type: string
+    ProxySQLBackendList:
+      type: object
+      required:
+        - proxyReachable
+        - items
+      properties:
+        proxyReachable:
+          type: boolean
+        proxyWarning:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProxySQLBackend'
+    ProxySQLBackendCreate:
+      type: object
+      required:
+        - targetClusterName
+      properties:
+        targetClusterName:
+          type: string
+        syncDefaultAccount:
+          type: boolean
+          x-nullable: true
+    ProxySQLAdminSQLRequest:
+      type: object
+      required:
+        - sql
+      properties:
+        sql:
+          type: string
+          minLength: 1
+          maxLength: 65536
+    ProxySQLAdminSQLResponse:
+      type: object
+      required:
+        - columns
+        - rows
+        - durationMs
+      properties:
+        columns:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        durationMs:
+          type: integer
+          format: int64
     encryptionAlgorithm:
       description: the encryption algorithm
       type: string
