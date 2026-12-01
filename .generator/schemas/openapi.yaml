@@ -32960,10 +32960,10 @@ components:
           description: Region of the node
           type: string
         nodeGroup:
-          description: Deprecated. Value of the legacy node group label, when present. Use nodeGroups for all memberships.
+          description: Deprecated. Legacy single node group name, when present. Use nodeGroups instead.
           type: string
         nodeGroups:
-          description: Registered groups whose label matches this node, sorted by name. Empty when querying Kubernetes without a registered environment.
+          description: Node groups the node belongs to in this environment, sorted by name. Empty when querying Kubernetes outside a managed environment.
           type: array
           items:
             type: string
@@ -39629,6 +39629,15 @@ components:
           type: array
           items:
             type: string
+        exposeAllInstances:
+          type: boolean
+          description: |
+            Expose every instance of the component on the primary endpoint instead of
+            selecting `roleOrder[0]`. Use it for engines whose clients can connect to
+            any instance. KubeBlocks requires a roleSelector or podSelector for a
+            component that defines roles; when this is true the expose operation uses
+            a component-level podSelector.
+            The read-only endpoint still selects its configured role.
         version:
           type: object
           required:

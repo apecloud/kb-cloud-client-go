@@ -35,9 +35,9 @@ type Node struct {
 	Zone *string `json:"zone,omitempty"`
 	// Region of the node
 	Region *string `json:"region,omitempty"`
-	// Deprecated. Value of the legacy node group label, when present. Use nodeGroups for all memberships.
+	// Deprecated. Legacy single node group name, when present. Use nodeGroups instead.
 	NodeGroup *string `json:"nodeGroup,omitempty"`
-	// Registered groups whose label matches this node, sorted by name. Empty when querying Kubernetes without a registered environment.
+	// Node groups the node belongs to in this environment, sorted by name. Empty when querying Kubernetes outside a managed environment.
 	NodeGroups []string `json:"nodeGroups,omitempty"`
 	// node is in control plane
 	ControlPlane *bool `json:"controlPlane,omitempty"`
