@@ -57088,6 +57088,12 @@ components:
           type: string
         status:
           type: string
+    ProxySQLBackendSyncStatus:
+      type: string
+      enum:
+        - Synced
+        - OutOfSync
+        - Unknown
     ProxySQLBackend:
       type: object
       required:
@@ -57098,6 +57104,7 @@ components:
         - writerHostgroup
         - readerHostgroup
         - syncDefaultAccount
+        - syncStatus
       properties:
         clusterId:
           type: string
@@ -57130,6 +57137,10 @@ components:
           $ref: '#/components/schemas/ProxySQLEndpointSummary'
         readOnlyEndpoint:
           $ref: '#/components/schemas/ProxySQLEndpointSummary'
+        syncStatus:
+          $ref: '#/components/schemas/ProxySQLBackendSyncStatus'
+        syncMessage:
+          type: string
     ProxySQLBackendList:
       type: object
       required:
