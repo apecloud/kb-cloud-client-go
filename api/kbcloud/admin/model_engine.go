@@ -28,7 +28,7 @@ type Engine struct {
 	Status *EngineStatus `json:"status,omitempty"`
 	// engine available versions
 	AvailableVersion []string `json:"availableVersion,omitempty"`
-	// engine versions the installed version can upgrade to, sorted from high to low; empty when no newer version exists or the engine is not installed
+	// catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
 	UpgradeableVersions []string `json:"upgradeableVersions,omitempty"`
 	// engine upgrade history
 	UpgradeHistory *string `json:"upgradeHistory,omitempty"`
