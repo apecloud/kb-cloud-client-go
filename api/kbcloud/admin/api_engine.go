@@ -3151,14 +3151,39 @@ func (a *EngineApi) UpdateEnvironmentEngineOption(ctx _context.Context, environm
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// UpgradeEnginesInEnv Create a batch upgrade for all upgradeable engines in environment.
-// Upgrades every enabled engine in the environment to its latest upgradeable version. Engines without a newer version are left untouched. The result reports per-engine outcome; a failed engine does not block the others.
-func (a *EngineApi) UpgradeEnginesInEnv(ctx _context.Context, environmentName string) (EngineUpgradeResults, *_nethttp.Response, error) {
+// UpgradeEnginesInEnvOptionalParameters holds optional parameters for UpgradeEnginesInEnv.
+type UpgradeEnginesInEnvOptionalParameters struct {
+	Body *EngineUpgradeRequest
+}
+
+// NewUpgradeEnginesInEnvOptionalParameters creates an empty struct for parameters.
+func NewUpgradeEnginesInEnvOptionalParameters() *UpgradeEnginesInEnvOptionalParameters {
+	this := UpgradeEnginesInEnvOptionalParameters{}
+	return &this
+}
+
+// WithBody sets the corresponding parameter name and returns the struct.
+func (r *UpgradeEnginesInEnvOptionalParameters) WithBody(body EngineUpgradeRequest) *UpgradeEnginesInEnvOptionalParameters {
+	r.Body = &body
+	return r
+}
+
+// UpgradeEnginesInEnv Create a batch upgrade for engines in environment.
+// Upgrades enabled engines in the environment. When the request body or upgrades field is omitted, every enabled engine with a newer version is upgraded to its latest upgradeable version. When upgrades is provided, only the selected engines are upgraded; each selection may omit version to use its latest upgradeable version. The result reports per-engine outcome; a failed engine does not block the others.
+func (a *EngineApi) UpgradeEnginesInEnv(ctx _context.Context, environmentName string, o ...UpgradeEnginesInEnvOptionalParameters) (EngineUpgradeResults, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost
 		localVarPostBody    interface{}
 		localVarReturnValue EngineUpgradeResults
+		optionalParams      UpgradeEnginesInEnvOptionalParameters
 	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type UpgradeEnginesInEnvOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
 
 	// Add api info to context
 	apiInfo := common.APIInfo{
@@ -3180,8 +3205,13 @@ func (a *EngineApi) UpgradeEnginesInEnv(ctx _context.Context, environmentName st
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
+	localVarHeaderParams["Content-Type"] = "application/json"
 	localVarHeaderParams["Accept"] = "application/json"
 
+	// body params
+	if optionalParams.Body != nil {
+		localVarPostBody = &optionalParams.Body
+	}
 	common.SetAuthKeys(
 		ctx,
 		&localVarHeaderParams,

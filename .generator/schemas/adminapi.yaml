@@ -17849,8 +17849,8 @@ paths:
   /admin/v1/environments/{environmentName}/engineUpgrades:
     post:
       operationId: upgradeEnginesInEnv
-      summary: Create a batch upgrade for all upgradeable engines in environment
-      description: Upgrades every enabled engine in the environment to its latest upgradeable version. Engines without a newer version are left untouched. The result reports per-engine outcome; a failed engine does not block the others.
+      summary: Create a batch upgrade for engines in environment
+      description: Upgrades enabled engines in the environment. When the request body or upgrades field is omitted, every enabled engine with a newer version is upgraded to its latest upgradeable version. When upgrades is provided, only the selected engines are upgraded; each selection may omit version to use its latest upgradeable version. The result reports per-engine outcome; a failed engine does not block the others.
       parameters:
         - description: name of the EnvironmentName
           in: path
@@ -17858,6 +17858,13 @@ paths:
           required: true
           schema:
             type: string
+      requestBody:
+        description: Optional engine selection for the batch upgrade
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/engineUpgradeRequest'
+        required: false
       responses:
         '200':
           content:
@@ -48483,6 +48490,25 @@ components:
       items:
         $ref: '#/components/schemas/engine'
       type: array
+    engineUpgradeSelection:
+      type: object
+      properties:
+        engineName:
+          type: string
+          description: engine name to upgrade
+        version:
+          type: string
+          description: target engine version; omit to use the latest upgradeable version
+      required:
+        - engineName
+    engineUpgradeRequest:
+      type: object
+      properties:
+        upgrades:
+          type: array
+          description: engines to upgrade; omit to upgrade all enabled engines with newer versions
+          items:
+            $ref: '#/components/schemas/engineUpgradeSelection'
     engineUpgradeStatus:
       type: string
       description: status of one engine in a batch upgrade operation
