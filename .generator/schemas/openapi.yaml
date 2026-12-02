@@ -12316,7 +12316,7 @@ paths:
   /api/v1/organizations/{orgName}/agent-tasks:
     get:
       tags:
-        - alertObject
+        - agentTask
       operationId: getAgentTask
       summary: Get the latest agent task record for one subject
       description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident.
@@ -12362,7 +12362,7 @@ paths:
           $ref: '#/components/responses/404'
     post:
       tags:
-        - alertObject
+        - agentTask
       operationId: createAgentTask
       summary: Start an agent task for one subject
       description: Starts an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org. 429 when the organization's execution policy rejects admission.
@@ -12408,7 +12408,7 @@ paths:
   /api/v1/organizations/{orgName}/agent-task-policy:
     get:
       tags:
-        - alertObject
+        - agentTask
       operationId: getAgentTaskPolicy
       summary: Get the organization's agent task diagnosis policy
       description: Returns the effective per-organization policy for agent task diagnosis. Organizations without a persisted policy use the service defaults.
@@ -12436,7 +12436,7 @@ paths:
           $ref: '#/components/responses/404'
     put:
       tags:
-        - alertObject
+        - agentTask
       operationId: updateAgentTaskPolicy
       summary: Replace the organization's agent task diagnosis policy
       description: Replaces the whole per-organization policy for agent task diagnosis. The endpoint remains available without the AI license so diagnosis can be disabled during an incident.

@@ -16977,7 +16977,7 @@ paths:
   /admin/v1/agent-tasks:
     get:
       tags:
-        - alertObject
+        - agentTask
       operationId: getAdminAgentTask
       summary: Get the latest agent task record for one platform subject
       description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef across organizations, ordered by investigatedAt and then internal ID, both descending. The response does not identify the organization. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident.
@@ -17018,7 +17018,7 @@ paths:
   /admin/v1/organizations/{orgName}/agent-tasks:
     get:
       tags:
-        - alertObject
+        - agentTask
       operationId: getAdminOrgAgentTask
       summary: Get the latest agent task record for one subject in the given organization
       description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef within the organization. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident. Read-only; organization tasks can only be started from the organization entry points.
@@ -17065,7 +17065,7 @@ paths:
   /admin/v1/organizations/{orgName}/agent-task-policy:
     get:
       tags:
-        - alertObject
+        - agentTask
       operationId: getAdminAgentTaskPolicy
       summary: Get an organization's agent task diagnosis policy
       description: Returns the effective per-organization policy for agent task diagnosis for platform operators. Organizations without a persisted policy use the service defaults.
@@ -17093,7 +17093,7 @@ paths:
           $ref: '#/components/responses/404'
     put:
       tags:
-        - alertObject
+        - agentTask
       operationId: updateAdminAgentTaskPolicy
       summary: Replace an organization's agent task diagnosis policy
       description: Replaces the whole per-organization policy for agent task diagnosis as a platform operator. The endpoint remains available without the AI license so diagnosis can be disabled during an incident.
