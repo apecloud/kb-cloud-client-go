@@ -48447,6 +48447,12 @@ components:
           description: engine available versions
           items:
             type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: engine versions the installed version can upgrade to, sorted from high to low; empty when no newer version exists or the engine is not installed
+          items:
+            type: string
         upgradeHistory:
           title: upgradeHistory
           type: string
@@ -50437,6 +50443,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step
