@@ -41797,6 +41797,36 @@ components:
           description: The base64 encoded kubeconfig file contents to connect to this Kubernetes
           format: byte
           type: string
+    apelocalCapacityMode:
+      type: string
+      enum:
+        - asIs
+        - multiplier
+        - fixed
+        - unlimited
+      description: CSI capacity policy; unlimited does not represent physical capacity.
+    apelocalStorageClassInfo:
+      description: ApeLocal HostPath StorageClass configuration resolved from the cluster HostPathDefinition by the environment StorageClass list and get endpoints. Omitted when unavailable or inapplicable.
+      type: object
+      properties:
+        definitionName:
+          type: string
+          description: Resolved apelocal HostPathDefinition name.
+        backendType:
+          type: string
+          description: apelocal storage backend (HostDir, RawDisk or RawDiskGroup).
+        capacityMode:
+          $ref: '#/components/schemas/apelocalCapacityMode'
+        capacityMultiplier:
+          type: number
+          format: double
+          x-nullable: true
+          description: Capacity multiplier (1.2 means 120 percent).
+        fixedCapacity:
+          type: number
+          format: double
+          x-nullable: true
+          description: Configured fixed capacity per node in GiB.
     storageClassInfo:
       description: StorageClassInfo provides detailed information about a specific storage class.
       properties:
@@ -41881,6 +41911,8 @@ components:
         minSizeGi:
           type: integer
           description: the minimum size of the storage class
+        apelocal:
+          $ref: '#/components/schemas/apelocalStorageClassInfo'
       required:
         - name
         - creationTimestamp
@@ -43817,14 +43849,6 @@ components:
           format: double
           x-nullable: true
           description: Remaining logical capacity in GiB on ready schedulable nodes only.
-    apelocalCapacityMode:
-      type: string
-      enum:
-        - asIs
-        - multiplier
-        - fixed
-        - unlimited
-      description: CSI capacity policy; unlimited does not represent physical capacity.
     apelocalStorageClassStats:
       description: apelocal-specific StorageClass capacity policy and measurements.
       type: object
@@ -57088,6 +57112,12 @@ components:
           type: string
         status:
           type: string
+    ProxySQLBackendSyncStatus:
+      type: string
+      enum:
+        - Synced
+        - OutOfSync
+        - Unknown
     ProxySQLBackend:
       type: object
       required:
@@ -57098,6 +57128,7 @@ components:
         - writerHostgroup
         - readerHostgroup
         - syncDefaultAccount
+        - syncStatus
       properties:
         clusterId:
           type: string
@@ -57130,6 +57161,10 @@ components:
           $ref: '#/components/schemas/ProxySQLEndpointSummary'
         readOnlyEndpoint:
           $ref: '#/components/schemas/ProxySQLEndpointSummary'
+        syncStatus:
+          $ref: '#/components/schemas/ProxySQLBackendSyncStatus'
+        syncMessage:
+          type: string
     ProxySQLBackendList:
       type: object
       required:

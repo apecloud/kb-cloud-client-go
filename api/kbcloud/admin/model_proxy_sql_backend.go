@@ -12,20 +12,22 @@ import (
 )
 
 type ProxySQLBackend struct {
-	ClusterId              string                   `json:"clusterId"`
-	ClusterName            string                   `json:"clusterName"`
-	Engine                 string                   `json:"engine"`
-	Protocol               ProxySQLProtocol         `json:"protocol"`
-	Mode                   *string                  `json:"mode,omitempty"`
-	Version                *string                  `json:"version,omitempty"`
-	ClusterStatus          *string                  `json:"clusterStatus,omitempty"`
-	WriterHostgroup        int32                    `json:"writerHostgroup"`
-	ReaderHostgroup        int32                    `json:"readerHostgroup"`
-	SyncDefaultAccount     bool                     `json:"syncDefaultAccount"`
-	DefaultAccountUsername *string                  `json:"defaultAccountUsername,omitempty"`
-	SyncedAt               *time.Time               `json:"syncedAt,omitempty"`
-	ReadWriteEndpoint      *ProxySQLEndpointSummary `json:"readWriteEndpoint,omitempty"`
-	ReadOnlyEndpoint       *ProxySQLEndpointSummary `json:"readOnlyEndpoint,omitempty"`
+	ClusterId              string                    `json:"clusterId"`
+	ClusterName            string                    `json:"clusterName"`
+	Engine                 string                    `json:"engine"`
+	Protocol               ProxySQLProtocol          `json:"protocol"`
+	Mode                   *string                   `json:"mode,omitempty"`
+	Version                *string                   `json:"version,omitempty"`
+	ClusterStatus          *string                   `json:"clusterStatus,omitempty"`
+	WriterHostgroup        int32                     `json:"writerHostgroup"`
+	ReaderHostgroup        int32                     `json:"readerHostgroup"`
+	SyncDefaultAccount     bool                      `json:"syncDefaultAccount"`
+	DefaultAccountUsername *string                   `json:"defaultAccountUsername,omitempty"`
+	SyncedAt               *time.Time                `json:"syncedAt,omitempty"`
+	ReadWriteEndpoint      *ProxySQLEndpointSummary  `json:"readWriteEndpoint,omitempty"`
+	ReadOnlyEndpoint       *ProxySQLEndpointSummary  `json:"readOnlyEndpoint,omitempty"`
+	SyncStatus             ProxySQLBackendSyncStatus `json:"syncStatus"`
+	SyncMessage            *string                   `json:"syncMessage,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -35,7 +37,7 @@ type ProxySQLBackend struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewProxySQLBackend(clusterId string, clusterName string, engine string, protocol ProxySQLProtocol, writerHostgroup int32, readerHostgroup int32, syncDefaultAccount bool) *ProxySQLBackend {
+func NewProxySQLBackend(clusterId string, clusterName string, engine string, protocol ProxySQLProtocol, writerHostgroup int32, readerHostgroup int32, syncDefaultAccount bool, syncStatus ProxySQLBackendSyncStatus) *ProxySQLBackend {
 	this := ProxySQLBackend{}
 	this.ClusterId = clusterId
 	this.ClusterName = clusterName
@@ -44,6 +46,7 @@ func NewProxySQLBackend(clusterId string, clusterName string, engine string, pro
 	this.WriterHostgroup = writerHostgroup
 	this.ReaderHostgroup = readerHostgroup
 	this.SyncDefaultAccount = syncDefaultAccount
+	this.SyncStatus = syncStatus
 	return &this
 }
 
@@ -412,6 +415,57 @@ func (o *ProxySQLBackend) SetReadOnlyEndpoint(v ProxySQLEndpointSummary) {
 	o.ReadOnlyEndpoint = &v
 }
 
+// GetSyncStatus returns the SyncStatus field value.
+func (o *ProxySQLBackend) GetSyncStatus() ProxySQLBackendSyncStatus {
+	if o == nil {
+		var ret ProxySQLBackendSyncStatus
+		return ret
+	}
+	return o.SyncStatus
+}
+
+// GetSyncStatusOk returns a tuple with the SyncStatus field value
+// and a boolean to check if the value has been set.
+func (o *ProxySQLBackend) GetSyncStatusOk() (*ProxySQLBackendSyncStatus, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.SyncStatus, true
+}
+
+// SetSyncStatus sets field value.
+func (o *ProxySQLBackend) SetSyncStatus(v ProxySQLBackendSyncStatus) {
+	o.SyncStatus = v
+}
+
+// GetSyncMessage returns the SyncMessage field value if set, zero value otherwise.
+func (o *ProxySQLBackend) GetSyncMessage() string {
+	if o == nil || o.SyncMessage == nil {
+		var ret string
+		return ret
+	}
+	return *o.SyncMessage
+}
+
+// GetSyncMessageOk returns a tuple with the SyncMessage field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ProxySQLBackend) GetSyncMessageOk() (*string, bool) {
+	if o == nil || o.SyncMessage == nil {
+		return nil, false
+	}
+	return o.SyncMessage, true
+}
+
+// HasSyncMessage returns a boolean if a field has been set.
+func (o *ProxySQLBackend) HasSyncMessage() bool {
+	return o != nil && o.SyncMessage != nil
+}
+
+// SetSyncMessage gets a reference to the given string and assigns it to the SyncMessage field.
+func (o *ProxySQLBackend) SetSyncMessage(v string) {
+	o.SyncMessage = &v
+}
+
 // MarshalJSON serializes the struct using spec logic.
 func (o ProxySQLBackend) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
@@ -450,6 +504,10 @@ func (o ProxySQLBackend) MarshalJSON() ([]byte, error) {
 	if o.ReadOnlyEndpoint != nil {
 		toSerialize["readOnlyEndpoint"] = o.ReadOnlyEndpoint
 	}
+	toSerialize["syncStatus"] = o.SyncStatus
+	if o.SyncMessage != nil {
+		toSerialize["syncMessage"] = o.SyncMessage
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -460,20 +518,22 @@ func (o ProxySQLBackend) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ProxySQLBackend) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		ClusterId              *string                  `json:"clusterId"`
-		ClusterName            *string                  `json:"clusterName"`
-		Engine                 *string                  `json:"engine"`
-		Protocol               *ProxySQLProtocol        `json:"protocol"`
-		Mode                   *string                  `json:"mode,omitempty"`
-		Version                *string                  `json:"version,omitempty"`
-		ClusterStatus          *string                  `json:"clusterStatus,omitempty"`
-		WriterHostgroup        *int32                   `json:"writerHostgroup"`
-		ReaderHostgroup        *int32                   `json:"readerHostgroup"`
-		SyncDefaultAccount     *bool                    `json:"syncDefaultAccount"`
-		DefaultAccountUsername *string                  `json:"defaultAccountUsername,omitempty"`
-		SyncedAt               *time.Time               `json:"syncedAt,omitempty"`
-		ReadWriteEndpoint      *ProxySQLEndpointSummary `json:"readWriteEndpoint,omitempty"`
-		ReadOnlyEndpoint       *ProxySQLEndpointSummary `json:"readOnlyEndpoint,omitempty"`
+		ClusterId              *string                    `json:"clusterId"`
+		ClusterName            *string                    `json:"clusterName"`
+		Engine                 *string                    `json:"engine"`
+		Protocol               *ProxySQLProtocol          `json:"protocol"`
+		Mode                   *string                    `json:"mode,omitempty"`
+		Version                *string                    `json:"version,omitempty"`
+		ClusterStatus          *string                    `json:"clusterStatus,omitempty"`
+		WriterHostgroup        *int32                     `json:"writerHostgroup"`
+		ReaderHostgroup        *int32                     `json:"readerHostgroup"`
+		SyncDefaultAccount     *bool                      `json:"syncDefaultAccount"`
+		DefaultAccountUsername *string                    `json:"defaultAccountUsername,omitempty"`
+		SyncedAt               *time.Time                 `json:"syncedAt,omitempty"`
+		ReadWriteEndpoint      *ProxySQLEndpointSummary   `json:"readWriteEndpoint,omitempty"`
+		ReadOnlyEndpoint       *ProxySQLEndpointSummary   `json:"readOnlyEndpoint,omitempty"`
+		SyncStatus             *ProxySQLBackendSyncStatus `json:"syncStatus"`
+		SyncMessage            *string                    `json:"syncMessage,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -499,9 +559,12 @@ func (o *ProxySQLBackend) UnmarshalJSON(bytes []byte) (err error) {
 	if all.SyncDefaultAccount == nil {
 		return fmt.Errorf("required field syncDefaultAccount missing")
 	}
+	if all.SyncStatus == nil {
+		return fmt.Errorf("required field syncStatus missing")
+	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"clusterId", "clusterName", "engine", "protocol", "mode", "version", "clusterStatus", "writerHostgroup", "readerHostgroup", "syncDefaultAccount", "defaultAccountUsername", "syncedAt", "readWriteEndpoint", "readOnlyEndpoint"})
+		common.DeleteKeys(additionalProperties, &[]string{"clusterId", "clusterName", "engine", "protocol", "mode", "version", "clusterStatus", "writerHostgroup", "readerHostgroup", "syncDefaultAccount", "defaultAccountUsername", "syncedAt", "readWriteEndpoint", "readOnlyEndpoint", "syncStatus", "syncMessage"})
 	} else {
 		return err
 	}
@@ -531,6 +594,12 @@ func (o *ProxySQLBackend) UnmarshalJSON(bytes []byte) (err error) {
 		hasInvalidField = true
 	}
 	o.ReadOnlyEndpoint = all.ReadOnlyEndpoint
+	if !all.SyncStatus.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.SyncStatus = *all.SyncStatus
+	}
+	o.SyncMessage = all.SyncMessage
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties
