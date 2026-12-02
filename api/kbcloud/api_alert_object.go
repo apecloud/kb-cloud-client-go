@@ -18,7 +18,7 @@ import (
 type AlertObjectApi common.Service
 
 // CreateAgentTask Start an agent task for one subject.
-// Starts an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org.
+// Starts an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org. 429 when the organization's execution policy rejects admission.
 func (a *AlertObjectApi) CreateAgentTask(ctx _context.Context, orgName string, body CreateAgentTaskRequest) (AgentTask, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost
@@ -76,7 +76,7 @@ func (a *AlertObjectApi) CreateAgentTask(ctx _context.Context, orgName string, b
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 503 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 429 || localVarHTTPResponse.StatusCode == 503 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

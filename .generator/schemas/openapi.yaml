@@ -3527,6 +3527,8 @@ paths:
               schema:
                 type: string
           description: Returned when the resource does not exist.
+        '500':
+          $ref: '#/components/responses/500'
       tags:
         - storageClass
   /api/v1/organizations/{orgName}/environments/{environmentName}/koordinatorReservations/summary:
@@ -12363,7 +12365,7 @@ paths:
         - alertObject
       operationId: createAgentTask
       summary: Start an agent task for one subject
-      description: Starts an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org.
+      description: Starts an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org. 429 when the organization's execution policy rejects admission.
       parameters:
         - name: orgName
           in: path
@@ -12398,6 +12400,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '429':
+          $ref: '#/components/responses/429'
         '503':
           $ref: '#/components/responses/503'
       x-codegen-request-body-name: body
@@ -29753,6 +29757,36 @@ components:
             $ref: '#/components/schemas/ipPoolProviderList'
       required:
         - providers
+    apelocalCapacityMode:
+      type: string
+      enum:
+        - asIs
+        - multiplier
+        - fixed
+        - unlimited
+      description: CSI capacity policy; unlimited does not represent physical capacity.
+    apelocalStorageClassInfo:
+      description: ApeLocal HostPath StorageClass configuration resolved from the cluster HostPathDefinition by the environment StorageClass list and get endpoints. Omitted when unavailable or inapplicable.
+      type: object
+      properties:
+        definitionName:
+          type: string
+          description: Resolved apelocal HostPathDefinition name.
+        backendType:
+          type: string
+          description: apelocal storage backend (HostDir, RawDisk or RawDiskGroup).
+        capacityMode:
+          $ref: '#/components/schemas/apelocalCapacityMode'
+        capacityMultiplier:
+          type: number
+          format: double
+          x-nullable: true
+          description: Capacity multiplier (1.2 means 120 percent).
+        fixedCapacity:
+          type: number
+          format: double
+          x-nullable: true
+          description: Configured fixed capacity per node in GiB.
     storageClassInfo:
       description: StorageClassInfo provides detailed information about a specific storage class.
       properties:
@@ -29837,6 +29871,8 @@ components:
         minSizeGi:
           type: integer
           description: the minimum size of the storage class
+        apelocal:
+          $ref: '#/components/schemas/apelocalStorageClassInfo'
       required:
         - name
         - creationTimestamp
@@ -39511,10 +39547,10 @@ components:
           description: version of the scenario definition the task was created from, snapshotted at creation
         triggerKind:
           type: string
-          description: trigger source of the task, e.g. event or user
+          description: trigger source of the task, currently always user
         triggerRef:
           type: string
-          description: identity of the triggering object, e.g. the alert fingerprint for event triggers or the user identifier for user triggers
+          description: identity of the triggering object, e.g. the user identifier for user triggers
         conclusion:
           $ref: '#/components/schemas/agentTaskConclusion'
         narrative:
@@ -39541,32 +39577,28 @@ components:
           description: stable identity of the subject within its kind, e.g. the alert fingerprint
     agentTaskPolicy:
       type: object
-      description: per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Diagnosis is disabled by default until runtime target and read-only restrictions are enforced.
+      description: per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Diagnosis is disabled by default.
       required:
         - enabled
-        - autoEnabled
         - maxConcurrent
         - maxPerHour
         - maxPerDay
       properties:
         enabled:
           type: boolean
-          description: master switch for both automatic and manual diagnosis. Defaults to false.
-        autoEnabled:
-          type: boolean
-          description: additional kill switch for automatically triggered diagnoses. Manual diagnoses remain available when false and enabled is true.
+          description: master switch for diagnosis. Defaults to false.
         maxConcurrent:
           type: integer
           minimum: 0
-          description: maximum simultaneously Running automatic tasks in the organization. 0 means unlimited.
+          description: maximum simultaneously Running executions in the organization, counting only executions that may still be alive remotely. 0 means unlimited.
         maxPerHour:
           type: integer
           minimum: 0
-          description: maximum automatic admissions considering all accepted executions within the trailing hour, including manual executions. 0 means unlimited.
+          description: maximum accepted executions within the trailing hour. 0 means unlimited.
         maxPerDay:
           type: integer
           minimum: 0
-          description: maximum automatic admissions considering all accepted executions within the trailing 24 hours, including manual executions. 0 means unlimited.
+          description: maximum accepted executions within the trailing 24 hours. 0 means unlimited.
     clusterAlertSummary:
       type: object
       properties:

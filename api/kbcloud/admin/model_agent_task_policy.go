@@ -10,17 +10,15 @@ import (
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
-// AgentTaskPolicy per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Diagnosis is disabled by default until runtime target and read-only restrictions are enforced.
+// AgentTaskPolicy per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Diagnosis is disabled by default.
 type AgentTaskPolicy struct {
-	// master switch for both automatic and manual diagnosis. Defaults to false.
+	// master switch for diagnosis. Defaults to false.
 	Enabled bool `json:"enabled"`
-	// additional kill switch for automatically triggered diagnoses. Manual diagnoses remain available when false and enabled is true.
-	AutoEnabled bool `json:"autoEnabled"`
-	// maximum simultaneously Running automatic tasks in the organization. 0 means unlimited.
+	// maximum simultaneously Running executions in the organization, counting only executions that may still be alive remotely. 0 means unlimited.
 	MaxConcurrent int32 `json:"maxConcurrent"`
-	// maximum automatic admissions considering all accepted executions within the trailing hour, including manual executions. 0 means unlimited.
+	// maximum accepted executions within the trailing hour. 0 means unlimited.
 	MaxPerHour int32 `json:"maxPerHour"`
-	// maximum automatic admissions considering all accepted executions within the trailing 24 hours, including manual executions. 0 means unlimited.
+	// maximum accepted executions within the trailing 24 hours. 0 means unlimited.
 	MaxPerDay int32 `json:"maxPerDay"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
@@ -31,10 +29,9 @@ type AgentTaskPolicy struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewAgentTaskPolicy(enabled bool, autoEnabled bool, maxConcurrent int32, maxPerHour int32, maxPerDay int32) *AgentTaskPolicy {
+func NewAgentTaskPolicy(enabled bool, maxConcurrent int32, maxPerHour int32, maxPerDay int32) *AgentTaskPolicy {
 	this := AgentTaskPolicy{}
 	this.Enabled = enabled
-	this.AutoEnabled = autoEnabled
 	this.MaxConcurrent = maxConcurrent
 	this.MaxPerHour = maxPerHour
 	this.MaxPerDay = maxPerDay
@@ -70,29 +67,6 @@ func (o *AgentTaskPolicy) GetEnabledOk() (*bool, bool) {
 // SetEnabled sets field value.
 func (o *AgentTaskPolicy) SetEnabled(v bool) {
 	o.Enabled = v
-}
-
-// GetAutoEnabled returns the AutoEnabled field value.
-func (o *AgentTaskPolicy) GetAutoEnabled() bool {
-	if o == nil {
-		var ret bool
-		return ret
-	}
-	return o.AutoEnabled
-}
-
-// GetAutoEnabledOk returns a tuple with the AutoEnabled field value
-// and a boolean to check if the value has been set.
-func (o *AgentTaskPolicy) GetAutoEnabledOk() (*bool, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.AutoEnabled, true
-}
-
-// SetAutoEnabled sets field value.
-func (o *AgentTaskPolicy) SetAutoEnabled(v bool) {
-	o.AutoEnabled = v
 }
 
 // GetMaxConcurrent returns the MaxConcurrent field value.
@@ -171,7 +145,6 @@ func (o AgentTaskPolicy) MarshalJSON() ([]byte, error) {
 		return common.Marshal(o.UnparsedObject)
 	}
 	toSerialize["enabled"] = o.Enabled
-	toSerialize["autoEnabled"] = o.AutoEnabled
 	toSerialize["maxConcurrent"] = o.MaxConcurrent
 	toSerialize["maxPerHour"] = o.MaxPerHour
 	toSerialize["maxPerDay"] = o.MaxPerDay
@@ -186,7 +159,6 @@ func (o AgentTaskPolicy) MarshalJSON() ([]byte, error) {
 func (o *AgentTaskPolicy) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Enabled       *bool  `json:"enabled"`
-		AutoEnabled   *bool  `json:"autoEnabled"`
 		MaxConcurrent *int32 `json:"maxConcurrent"`
 		MaxPerHour    *int32 `json:"maxPerHour"`
 		MaxPerDay     *int32 `json:"maxPerDay"`
@@ -196,9 +168,6 @@ func (o *AgentTaskPolicy) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	if all.Enabled == nil {
 		return fmt.Errorf("required field enabled missing")
-	}
-	if all.AutoEnabled == nil {
-		return fmt.Errorf("required field autoEnabled missing")
 	}
 	if all.MaxConcurrent == nil {
 		return fmt.Errorf("required field maxConcurrent missing")
@@ -211,12 +180,11 @@ func (o *AgentTaskPolicy) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"enabled", "autoEnabled", "maxConcurrent", "maxPerHour", "maxPerDay"})
+		common.DeleteKeys(additionalProperties, &[]string{"enabled", "maxConcurrent", "maxPerHour", "maxPerDay"})
 	} else {
 		return err
 	}
 	o.Enabled = *all.Enabled
-	o.AutoEnabled = *all.AutoEnabled
 	o.MaxConcurrent = *all.MaxConcurrent
 	o.MaxPerHour = *all.MaxPerHour
 	o.MaxPerDay = *all.MaxPerDay
