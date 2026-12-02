@@ -12319,7 +12319,7 @@ paths:
         - alertObject
       operationId: getAgentTask
       summary: Get the latest agent task record for one subject
-      description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task, which is the normal case for alerts that never matched the trigger policy.
+      description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident.
       parameters:
         - name: orgName
           in: path
@@ -42638,6 +42638,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step

@@ -100,7 +100,7 @@ func (a *AlertObjectApi) CreateAgentTask(ctx _context.Context, orgName string, b
 }
 
 // GetAgentTask Get the latest agent task record for one subject.
-// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task, which is the normal case for alerts that never matched the trigger policy.
+// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident.
 func (a *AlertObjectApi) GetAgentTask(ctx _context.Context, orgName string, kind AgentTaskKind, subjectKind AgentTaskSubjectKind, subjectRef string) (AgentTask, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet

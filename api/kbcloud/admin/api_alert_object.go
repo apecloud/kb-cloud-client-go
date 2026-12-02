@@ -18,7 +18,7 @@ import (
 type AlertObjectApi common.Service
 
 // GetAdminAgentTask Get the latest agent task record for one platform subject.
-// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef across organizations, ordered by investigatedAt and then internal ID, both descending. The response does not identify the organization. 404 when the subject has no task, which is the normal case for alerts that never matched the trigger policy.
+// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef across organizations, ordered by investigatedAt and then internal ID, both descending. The response does not identify the organization. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident.
 func (a *AlertObjectApi) GetAdminAgentTask(ctx _context.Context, kind AgentTaskKind, subjectKind AgentTaskSubjectKind, subjectRef string) (AgentTask, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
@@ -178,7 +178,7 @@ func (a *AlertObjectApi) GetAdminAgentTaskPolicy(ctx _context.Context, orgName s
 }
 
 // GetAdminOrgAgentTask Get the latest agent task record for one subject in the given organization.
-// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef within the organization. 404 when the subject has no task, which is the normal case for alerts that never matched the trigger policy. Read-only; organization tasks can only be started from the organization entry points.
+// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef within the organization. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident. Read-only; organization tasks can only be started from the organization entry points.
 func (a *AlertObjectApi) GetAdminOrgAgentTask(ctx _context.Context, orgName string, kind AgentTaskKind, subjectKind AgentTaskSubjectKind, subjectRef string) (AgentTask, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
