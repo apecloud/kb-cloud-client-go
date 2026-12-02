@@ -17850,7 +17850,7 @@ paths:
     post:
       operationId: upgradeEnginesInEnv
       summary: Create a batch upgrade for engines in environment
-      description: Upgrades enabled engines in the environment. When the request body or upgrades field is omitted, every enabled engine with a newer version is upgraded to its latest upgradeable version. When upgrades is provided, only the selected engines are upgraded; each selection may omit version to use its latest upgradeable version. The result reports per-engine outcome; a failed engine does not block the others.
+      description: Upgrades enabled engines in the environment. When the request body is omitted, every enabled engine with a newer version is upgraded to its latest upgradeable version. When the body is an array, only the selected engines are upgraded; each selection may omit version to use its latest upgradeable version. The result reports per-engine outcome; a failed engine does not block the others.
       parameters:
         - description: name of the EnvironmentName
           in: path
@@ -17863,7 +17863,10 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/engineUpgradeRequest'
+              type: array
+              description: engines to upgrade; use an empty array to upgrade none
+              items:
+                $ref: '#/components/schemas/engineUpgradeSelection'
         required: false
       responses:
         '200':
@@ -41833,6 +41836,36 @@ components:
           description: The base64 encoded kubeconfig file contents to connect to this Kubernetes
           format: byte
           type: string
+    apelocalCapacityMode:
+      type: string
+      enum:
+        - asIs
+        - multiplier
+        - fixed
+        - unlimited
+      description: CSI capacity policy; unlimited does not represent physical capacity.
+    apelocalStorageClassInfo:
+      description: ApeLocal HostPath StorageClass configuration resolved from the cluster HostPathDefinition by the environment StorageClass list and get endpoints. Omitted when unavailable or inapplicable.
+      type: object
+      properties:
+        definitionName:
+          type: string
+          description: Resolved apelocal HostPathDefinition name.
+        backendType:
+          type: string
+          description: apelocal storage backend (HostDir, RawDisk or RawDiskGroup).
+        capacityMode:
+          $ref: '#/components/schemas/apelocalCapacityMode'
+        capacityMultiplier:
+          type: number
+          format: double
+          x-nullable: true
+          description: Capacity multiplier (1.2 means 120 percent).
+        fixedCapacity:
+          type: number
+          format: double
+          x-nullable: true
+          description: Configured fixed capacity per node in GiB.
     storageClassInfo:
       description: StorageClassInfo provides detailed information about a specific storage class.
       properties:
@@ -41917,6 +41950,8 @@ components:
         minSizeGi:
           type: integer
           description: the minimum size of the storage class
+        apelocal:
+          $ref: '#/components/schemas/apelocalStorageClassInfo'
       required:
         - name
         - creationTimestamp
@@ -43853,14 +43888,6 @@ components:
           format: double
           x-nullable: true
           description: Remaining logical capacity in GiB on ready schedulable nodes only.
-    apelocalCapacityMode:
-      type: string
-      enum:
-        - asIs
-        - multiplier
-        - fixed
-        - unlimited
-      description: CSI capacity policy; unlimited does not represent physical capacity.
     apelocalStorageClassStats:
       description: apelocal-specific StorageClass capacity policy and measurements.
       type: object
@@ -48503,14 +48530,6 @@ components:
           description: target engine version; omit to use the latest upgradeable version
       required:
         - engineName
-    engineUpgradeRequest:
-      type: object
-      properties:
-        upgrades:
-          type: array
-          description: engines to upgrade; omit to upgrade all enabled engines with newer versions
-          items:
-            $ref: '#/components/schemas/engineUpgradeSelection'
     engineUpgradeStatus:
       type: string
       description: status of one engine in a batch upgrade operation
@@ -50509,6 +50528,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step

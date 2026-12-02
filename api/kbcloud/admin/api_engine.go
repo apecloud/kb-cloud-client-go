@@ -3153,7 +3153,7 @@ func (a *EngineApi) UpdateEnvironmentEngineOption(ctx _context.Context, environm
 
 // UpgradeEnginesInEnvOptionalParameters holds optional parameters for UpgradeEnginesInEnv.
 type UpgradeEnginesInEnvOptionalParameters struct {
-	Body *EngineUpgradeRequest
+	Body *[]EngineUpgradeSelection
 }
 
 // NewUpgradeEnginesInEnvOptionalParameters creates an empty struct for parameters.
@@ -3163,13 +3163,13 @@ func NewUpgradeEnginesInEnvOptionalParameters() *UpgradeEnginesInEnvOptionalPara
 }
 
 // WithBody sets the corresponding parameter name and returns the struct.
-func (r *UpgradeEnginesInEnvOptionalParameters) WithBody(body EngineUpgradeRequest) *UpgradeEnginesInEnvOptionalParameters {
+func (r *UpgradeEnginesInEnvOptionalParameters) WithBody(body []EngineUpgradeSelection) *UpgradeEnginesInEnvOptionalParameters {
 	r.Body = &body
 	return r
 }
 
 // UpgradeEnginesInEnv Create a batch upgrade for engines in environment.
-// Upgrades enabled engines in the environment. When the request body or upgrades field is omitted, every enabled engine with a newer version is upgraded to its latest upgradeable version. When upgrades is provided, only the selected engines are upgraded; each selection may omit version to use its latest upgradeable version. The result reports per-engine outcome; a failed engine does not block the others.
+// Upgrades enabled engines in the environment. When the request body is omitted, every enabled engine with a newer version is upgraded to its latest upgradeable version. When the body is an array, only the selected engines are upgraded; each selection may omit version to use its latest upgradeable version. The result reports per-engine outcome; a failed engine does not block the others.
 func (a *EngineApi) UpgradeEnginesInEnv(ctx _context.Context, environmentName string, o ...UpgradeEnginesInEnvOptionalParameters) (EngineUpgradeResults, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost
