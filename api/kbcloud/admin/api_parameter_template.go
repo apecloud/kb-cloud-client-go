@@ -17,6 +17,88 @@ import (
 // ParameterTemplateApi service type
 type ParameterTemplateApi common.Service
 
+// CopyParameterTemplate Copy parameter template to one or more organizations.
+// Copy a non-private custom parameter template identified by paramTplID to one or more target organizations using a new template name. Copying requires a valid platform license. Source preconditions (valid template ID, active source organization, custom non-private source template on a licensed engine, and name differing from the source template name) are validated before copying. Target organizations are then processed independently, returning HTTP 200 once the batch is processed with successfully created templates (items) and per-organization failures (failures). HTTP 200 may contain an empty items list when every target organization fails. Target organizations must not be the system organization, and created templates are always non-private.
+func (a *ParameterTemplateApi) CopyParameterTemplate(ctx _context.Context, paramTplId string, body ParamTplCopy) (ParamTplCopyResult, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodPost
+		localVarPostBody    interface{}
+		localVarReturnValue ParamTplCopyResult
+	)
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "parameterTemplate",
+		OperationID: "copyParameterTemplate",
+		Path:        "/admin/v1/parameterTemplates/{paramTplID}/copy",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".ParameterTemplateApi.CopyParameterTemplate")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/v1/parameterTemplates/{paramTplID}/copy"
+	localVarPath = strings.Replace(localVarPath, "{"+"paramTplID"+"}", _neturl.PathEscape(common.ParameterToString(paramTplId, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	localVarHeaderParams["Content-Type"] = "application/json"
+	localVarHeaderParams["Accept"] = "application/json"
+
+	// body params
+	localVarPostBody = &body
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 500 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 // CreateParameterTemplateOptionalParameters holds optional parameters for CreateParameterTemplate.
 type CreateParameterTemplateOptionalParameters struct {
 	OriOrgName *string

@@ -7022,6 +7022,44 @@ paths:
           $ref: '#/components/responses/409'
         '413':
           $ref: '#/components/responses/413'
+  /admin/v1/parameterTemplates/{paramTplID}/copy:
+    post:
+      operationId: copyParameterTemplate
+      summary: Copy parameter template to one or more organizations
+      description: Copy a non-private custom parameter template identified by paramTplID to one or more target organizations using a new template name. Copying requires a valid platform license. Source preconditions (valid template ID, active source organization, custom non-private source template on a licensed engine, and name differing from the source template name) are validated before copying. Target organizations are then processed independently, returning HTTP 200 once the batch is processed with successfully created templates (items) and per-organization failures (failures). HTTP 200 may contain an empty items list when every target organization fails. Target organizations must not be the system organization, and created templates are always non-private.
+      parameters:
+        - name: paramTplID
+          in: path
+          required: true
+          description: Source template ID returned by the parameter template list.
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/paramTplCopy'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/paramTplCopyResult'
+          description: Batch copy processed. Contains created templates in items and per-organization errors in failures; items may be empty if all target organizations failed.
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+      tags:
+        - parameterTemplate
+      x-codegen-request-body-name: body
   /admin/v1/databaseParameters:
     get:
       operationId: listDatabaseParameters
@@ -38078,6 +38116,73 @@ components:
           type: array
           items:
             type: string
+    paramTplCopy:
+      description: Copy a custom parameter template to one or more target organizations
+      type: object
+      required:
+        - targetOrgNames
+        - name
+        - description
+      properties:
+        targetOrgNames:
+          description: Target organization names to copy the parameter template to. Duplicates are removed in the order of first occurrence.
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+        name:
+          description: Name of the copied parameter template. Must differ from the source template name and be unique within each target organization.
+          maxLength: 64
+          minLength: 3
+          pattern: ^[a-z]([-a-z0-9]*[a-z0-9])?$
+          type: string
+        description:
+          description: Description of the copied parameter template
+          maxLength: 128
+          minLength: 3
+          type: string
+    paramTplCopyFailureReason:
+      description: Machine-readable reason why copying to a target organization failed
+      type: string
+      enum:
+        - AlreadyExists
+        - NotFound
+        - BadRequest
+        - InternalError
+    paramTplCopyFailure:
+      description: Failure detail when copying a parameter template to a target organization
+      type: object
+      required:
+        - orgName
+        - reason
+        - message
+      properties:
+        orgName:
+          description: Name of the target organization where copying failed
+          type: string
+        reason:
+          $ref: '#/components/schemas/paramTplCopyFailureReason'
+        message:
+          description: User-facing error message describing why copying to this organization failed
+          type: string
+    paramTplCopyResult:
+      description: Result of copying a parameter template to target organizations. HTTP 200 indicates the batch was processed; items may be empty when every target organization fails.
+      type: object
+      required:
+        - items
+        - failures
+      properties:
+        items:
+          description: Parameter templates successfully created in target organizations
+          type: array
+          items:
+            $ref: '#/components/schemas/paramTplListItem'
+        failures:
+          description: Target organizations where copying failed
+          type: array
+          items:
+            $ref: '#/components/schemas/paramTplCopyFailure'
     databaseParameterType:
       type: string
       description: The type of the parameter value
@@ -48447,6 +48552,12 @@ components:
           description: engine available versions
           items:
             type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
+          items:
+            type: string
         upgradeHistory:
           title: upgradeHistory
           type: string
@@ -50437,6 +50548,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step
