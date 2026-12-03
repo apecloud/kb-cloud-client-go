@@ -18,7 +18,7 @@ import (
 type AgentTaskApi common.Service
 
 // GetAdminAgentTask Get the latest agent task record for one platform subject.
-// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef across organizations, ordered by investigatedAt and then internal ID, both descending. The response does not identify the organization. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident.
+// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef across organizations, ordered by investigatedAt and then internal ID, both descending. The response does not identify the organization. 404 when the subject has no task. The stored report belongs to the subject itself: it stays visible after the alert fires again or its inventory row updates, carries investigatedAt as the execution time, and a new manual diagnosis replaces it.
 func (a *AgentTaskApi) GetAdminAgentTask(ctx _context.Context, kind AgentTaskKind, subjectKind AgentTaskSubjectKind, subjectRef string) (AgentTask, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
@@ -178,7 +178,7 @@ func (a *AgentTaskApi) GetAdminAgentTaskPolicy(ctx _context.Context, orgName str
 }
 
 // GetAdminOrgAgentTask Get the latest agent task record for one subject in the given organization.
-// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef within the organization. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident. Read-only; organization tasks can only be started from the organization entry points.
+// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef within the organization. 404 when the subject has no task. The stored report belongs to the subject itself: it stays visible after the alert fires again or its inventory row updates, carries investigatedAt as the execution time, and a new manual diagnosis replaces it. Read-only; organization tasks can only be started from the organization entry points.
 func (a *AgentTaskApi) GetAdminOrgAgentTask(ctx _context.Context, orgName string, kind AgentTaskKind, subjectKind AgentTaskSubjectKind, subjectRef string) (AgentTask, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet

@@ -12319,7 +12319,7 @@ paths:
         - agentTask
       operationId: getAgentTask
       summary: Get the latest agent task record for one subject
-      description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident.
+      description: 'Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task. The stored report belongs to the subject itself: it stays visible after the alert fires again or its inventory row updates, carries investigatedAt as the execution time, and a new manual diagnosis replaces it.'
       parameters:
         - name: orgName
           in: path

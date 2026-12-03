@@ -16980,7 +16980,7 @@ paths:
         - agentTask
       operationId: getAdminAgentTask
       summary: Get the latest agent task record for one platform subject
-      description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef across organizations, ordered by investigatedAt and then internal ID, both descending. The response does not identify the organization. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident.
+      description: 'Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef across organizations, ordered by investigatedAt and then internal ID, both descending. The response does not identify the organization. 404 when the subject has no task. The stored report belongs to the subject itself: it stays visible after the alert fires again or its inventory row updates, carries investigatedAt as the execution time, and a new manual diagnosis replaces it.'
       parameters:
         - name: kind
           in: query
@@ -17021,7 +17021,7 @@ paths:
         - agentTask
       operationId: getAdminOrgAgentTask
       summary: Get the latest agent task record for one subject in the given organization
-      description: Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef within the organization. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident. Read-only; organization tasks can only be started from the organization entry points.
+      description: 'Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef within the organization. 404 when the subject has no task. The stored report belongs to the subject itself: it stays visible after the alert fires again or its inventory row updates, carries investigatedAt as the execution time, and a new manual diagnosis replaces it. Read-only; organization tasks can only be started from the organization entry points.'
       parameters:
         - name: orgName
           in: path

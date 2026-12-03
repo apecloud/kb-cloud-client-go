@@ -100,7 +100,7 @@ func (a *AgentTaskApi) CreateAgentTask(ctx _context.Context, orgName string, bod
 }
 
 // GetAgentTask Get the latest agent task record for one subject.
-// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task or its stored diagnosis belongs to an earlier incident.
+// Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef. 404 when the subject has no task. The stored report belongs to the subject itself: it stays visible after the alert fires again or its inventory row updates, carries investigatedAt as the execution time, and a new manual diagnosis replaces it.
 func (a *AgentTaskApi) GetAgentTask(ctx _context.Context, orgName string, kind AgentTaskKind, subjectKind AgentTaskSubjectKind, subjectRef string) (AgentTask, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
