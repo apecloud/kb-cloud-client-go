@@ -39520,6 +39520,12 @@ components:
           description: engine available versions
           items:
             type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
+          items:
+            type: string
         upgradeHistory:
           title: upgradeHistory
           type: string
@@ -42022,6 +42028,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/componentOpsOption'
+        supportsCredentialKeys:
+          type: boolean
+          description: Supports platform-managed credential encryption keys.
         needAddonlicense:
           type: boolean
           description: Whether the cluster chart consumes the platform license through the standard addon-license.existingSecret name/key values.
@@ -42328,6 +42337,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step

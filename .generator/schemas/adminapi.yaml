@@ -17574,6 +17574,111 @@ paths:
           $ref: '#/components/responses/403'
       tags:
         - engineOption
+  /admin/v1/credentialKeyEngines/{engineName}/keys:
+    get:
+      operationId: listEngineCredentialKeys
+      summary: List credential key versions
+      tags:
+        - credentialKey
+      responses:
+        '200':
+          description: List credential key versions
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/credentialKeyMetadata'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+    post:
+      operationId: generateEngineCredentialKey
+      summary: Generate a credential key
+      tags:
+        - credentialKey
+      responses:
+        '201':
+          description: The newly generated key is returned only in this response.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - credentialKey
+                properties:
+                  credentialKey:
+                    type: string
+                    format: byte
+                    description: Base64 encoding of the generated 32-byte key.
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/credentialKeyGenerate'
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+  /admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}/default:
+    put:
+      operationId: setDefaultEngineCredentialKey
+      summary: Select the default credential key for new clusters
+      tags:
+        - credentialKey
+      responses:
+        '204':
+          description: Select the default credential key for new clusters
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: keyId
+          in: path
+          required: true
+          schema:
+            type: string
   /admin/v1/engineLicenses:
     get:
       description: list all engineLicenses
@@ -48096,6 +48201,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/componentOpsOption'
+        supportsCredentialKeys:
+          type: boolean
+          description: Supports platform-managed credential encryption keys.
         needAddonlicense:
           type: boolean
           description: Whether the cluster chart consumes the platform license through the standard addon-license.existingSecret name/key values.
@@ -48239,6 +48347,33 @@ components:
           description: Items is the list of engineOptionHistory objects in the list
           items:
             $ref: '#/components/schemas/engineOptionHistory'
+    credentialKeyMetadata:
+      type: object
+      required:
+        - id
+        - name
+        - isCurrent
+        - createdAt
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        isCurrent:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    credentialKeyGenerate:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 128
     engineLicense:
       type: object
       required:
@@ -48445,6 +48580,12 @@ components:
           title: availableVersion
           type: array
           description: engine available versions
+          items:
+            type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
           items:
             type: string
         upgradeHistory:
@@ -50437,6 +50578,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step

@@ -39,6 +39,8 @@ type EngineOption struct {
 	Restart      []ComponentOpsOption    `json:"restart"`
 	Hscale       []ComponentOpsOption    `json:"hscale"`
 	Vscale       []ComponentOpsOption    `json:"vscale"`
+	// Supports platform-managed credential encryption keys.
+	SupportsCredentialKeys *bool `json:"supportsCredentialKeys,omitempty"`
 	// Whether the cluster chart consumes the platform license through the standard addon-license.existingSecret name/key values.
 	NeedAddonlicense *bool                   `json:"needAddonlicense,omitempty"`
 	License          *EngineOptionLicense    `json:"license,omitempty"`
@@ -664,6 +666,34 @@ func (o *EngineOption) SetVscale(v []ComponentOpsOption) {
 	o.Vscale = v
 }
 
+// GetSupportsCredentialKeys returns the SupportsCredentialKeys field value if set, zero value otherwise.
+func (o *EngineOption) GetSupportsCredentialKeys() bool {
+	if o == nil || o.SupportsCredentialKeys == nil {
+		var ret bool
+		return ret
+	}
+	return *o.SupportsCredentialKeys
+}
+
+// GetSupportsCredentialKeysOk returns a tuple with the SupportsCredentialKeys field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EngineOption) GetSupportsCredentialKeysOk() (*bool, bool) {
+	if o == nil || o.SupportsCredentialKeys == nil {
+		return nil, false
+	}
+	return o.SupportsCredentialKeys, true
+}
+
+// HasSupportsCredentialKeys returns a boolean if a field has been set.
+func (o *EngineOption) HasSupportsCredentialKeys() bool {
+	return o != nil && o.SupportsCredentialKeys != nil
+}
+
+// SetSupportsCredentialKeys gets a reference to the given bool and assigns it to the SupportsCredentialKeys field.
+func (o *EngineOption) SetSupportsCredentialKeys(v bool) {
+	o.SupportsCredentialKeys = &v
+}
+
 // GetNeedAddonlicense returns the NeedAddonlicense field value if set, zero value otherwise.
 func (o *EngineOption) GetNeedAddonlicense() bool {
 	if o == nil || o.NeedAddonlicense == nil {
@@ -1182,6 +1212,9 @@ func (o EngineOption) MarshalJSON() ([]byte, error) {
 	toSerialize["restart"] = o.Restart
 	toSerialize["hscale"] = o.Hscale
 	toSerialize["vscale"] = o.Vscale
+	if o.SupportsCredentialKeys != nil {
+		toSerialize["supportsCredentialKeys"] = o.SupportsCredentialKeys
+	}
 	if o.NeedAddonlicense != nil {
 		toSerialize["needAddonlicense"] = o.NeedAddonlicense
 	}
@@ -1233,45 +1266,46 @@ func (o EngineOption) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *EngineOption) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		EngineName          *string                          `json:"engineName"`
-		MaturityLevel       *string                          `json:"maturityLevel,omitempty"`
-		Title               *string                          `json:"title"`
-		Status              *EngineOptionStatus              `json:"status,omitempty"`
-		Description         *LocalizedDescription            `json:"description"`
-		Versions            []string                         `json:"versions,omitempty"`
-		Components          *[]ComponentOption               `json:"components"`
-		Modes               *[]ModeOption                    `json:"modes"`
-		DefaultMode         common.NullableString            `json:"defaultMode,omitempty"`
-		Account             *AccountOption                   `json:"account,omitempty"`
-		Database            *DatabaseOption                  `json:"database,omitempty"`
-		Dms                 *DmsOption                       `json:"dms"`
-		Backup              *BackupOption                    `json:"backup,omitempty"`
-		Bench               *BenchOption                     `json:"bench,omitempty"`
-		Endpoints           *[]EndpointOption                `json:"endpoints"`
-		NetworkModes        []NetworkModeOptionItem          `json:"networkModes,omitempty"`
-		Promote             *[]ComponentOpsOption            `json:"promote"`
-		Stop                *[]ComponentOpsOption            `json:"stop"`
-		Start               *[]ComponentOpsOption            `json:"start"`
-		Restart             *[]ComponentOpsOption            `json:"restart"`
-		Hscale              *[]ComponentOpsOption            `json:"hscale"`
-		Vscale              *[]ComponentOpsOption            `json:"vscale"`
-		NeedAddonlicense    *bool                            `json:"needAddonlicense,omitempty"`
-		License             *EngineOptionLicense             `json:"license,omitempty"`
-		StorageExpansion    []ComponentOpsOption             `json:"storageExpansion,omitempty"`
-		RebuildInstance     []ComponentOpsOption             `json:"rebuildInstance,omitempty"`
-		Upgrade             []ComponentOpsOption             `json:"upgrade,omitempty"`
-		Metrics             *MetricsOption                   `json:"metrics,omitempty"`
-		Dashboards          *[]DashboardOption               `json:"dashboards"`
-		Logs                *[]LogOption                     `json:"logs"`
-		Parameters          *[]ParameterOption               `json:"parameters"`
-		DisasterRecovery    *DisasterRecoveryOption          `json:"disasterRecovery,omitempty"`
-		Cdc                 []CdcOption                      `json:"cdc,omitempty"`
-		DataReplication     *DataReplicationOption           `json:"dataReplication,omitempty"`
-		Import              *ImportOption                    `json:"import,omitempty"`
-		Architectures       common.NullableList[string]      `json:"architectures,omitempty"`
-		BlueGreenDeployment *BlueGreenDeploymentEngineOption `json:"blueGreenDeployment,omitempty"`
-		Tls                 *EngineTlsOption                 `json:"tls,omitempty"`
-		Tde                 []TdeOption                      `json:"tde,omitempty"`
+		EngineName             *string                          `json:"engineName"`
+		MaturityLevel          *string                          `json:"maturityLevel,omitempty"`
+		Title                  *string                          `json:"title"`
+		Status                 *EngineOptionStatus              `json:"status,omitempty"`
+		Description            *LocalizedDescription            `json:"description"`
+		Versions               []string                         `json:"versions,omitempty"`
+		Components             *[]ComponentOption               `json:"components"`
+		Modes                  *[]ModeOption                    `json:"modes"`
+		DefaultMode            common.NullableString            `json:"defaultMode,omitempty"`
+		Account                *AccountOption                   `json:"account,omitempty"`
+		Database               *DatabaseOption                  `json:"database,omitempty"`
+		Dms                    *DmsOption                       `json:"dms"`
+		Backup                 *BackupOption                    `json:"backup,omitempty"`
+		Bench                  *BenchOption                     `json:"bench,omitempty"`
+		Endpoints              *[]EndpointOption                `json:"endpoints"`
+		NetworkModes           []NetworkModeOptionItem          `json:"networkModes,omitempty"`
+		Promote                *[]ComponentOpsOption            `json:"promote"`
+		Stop                   *[]ComponentOpsOption            `json:"stop"`
+		Start                  *[]ComponentOpsOption            `json:"start"`
+		Restart                *[]ComponentOpsOption            `json:"restart"`
+		Hscale                 *[]ComponentOpsOption            `json:"hscale"`
+		Vscale                 *[]ComponentOpsOption            `json:"vscale"`
+		SupportsCredentialKeys *bool                            `json:"supportsCredentialKeys,omitempty"`
+		NeedAddonlicense       *bool                            `json:"needAddonlicense,omitempty"`
+		License                *EngineOptionLicense             `json:"license,omitempty"`
+		StorageExpansion       []ComponentOpsOption             `json:"storageExpansion,omitempty"`
+		RebuildInstance        []ComponentOpsOption             `json:"rebuildInstance,omitempty"`
+		Upgrade                []ComponentOpsOption             `json:"upgrade,omitempty"`
+		Metrics                *MetricsOption                   `json:"metrics,omitempty"`
+		Dashboards             *[]DashboardOption               `json:"dashboards"`
+		Logs                   *[]LogOption                     `json:"logs"`
+		Parameters             *[]ParameterOption               `json:"parameters"`
+		DisasterRecovery       *DisasterRecoveryOption          `json:"disasterRecovery,omitempty"`
+		Cdc                    []CdcOption                      `json:"cdc,omitempty"`
+		DataReplication        *DataReplicationOption           `json:"dataReplication,omitempty"`
+		Import                 *ImportOption                    `json:"import,omitempty"`
+		Architectures          common.NullableList[string]      `json:"architectures,omitempty"`
+		BlueGreenDeployment    *BlueGreenDeploymentEngineOption `json:"blueGreenDeployment,omitempty"`
+		Tls                    *EngineTlsOption                 `json:"tls,omitempty"`
+		Tde                    []TdeOption                      `json:"tde,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -1370,6 +1404,7 @@ func (o *EngineOption) UnmarshalJSON(bytes []byte) (err error) {
 	o.Restart = *all.Restart
 	o.Hscale = *all.Hscale
 	o.Vscale = *all.Vscale
+	o.SupportsCredentialKeys = all.SupportsCredentialKeys
 	o.NeedAddonlicense = all.NeedAddonlicense
 	if all.License != nil && all.License.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
