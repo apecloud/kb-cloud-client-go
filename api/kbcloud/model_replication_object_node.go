@@ -7,8 +7,10 @@ package kbcloud
 import "github.com/apecloud/kb-cloud-client-go/api/common"
 
 type ReplicationObjectNode struct {
-	NodeName  *string `json:"nodeName,omitempty"`
-	NodeValue *string `json:"nodeValue,omitempty"`
+	// Full object path with each identifier escaped for the engine and joined by dots. Pass this value as nodeValue when expanding the node.
+	FullNodeName *string `json:"fullNodeName,omitempty"`
+	NodeName     *string `json:"nodeName,omitempty"`
+	NodeValue    *string `json:"nodeValue,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -29,6 +31,34 @@ func NewReplicationObjectNode() *ReplicationObjectNode {
 func NewReplicationObjectNodeWithDefaults() *ReplicationObjectNode {
 	this := ReplicationObjectNode{}
 	return &this
+}
+
+// GetFullNodeName returns the FullNodeName field value if set, zero value otherwise.
+func (o *ReplicationObjectNode) GetFullNodeName() string {
+	if o == nil || o.FullNodeName == nil {
+		var ret string
+		return ret
+	}
+	return *o.FullNodeName
+}
+
+// GetFullNodeNameOk returns a tuple with the FullNodeName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ReplicationObjectNode) GetFullNodeNameOk() (*string, bool) {
+	if o == nil || o.FullNodeName == nil {
+		return nil, false
+	}
+	return o.FullNodeName, true
+}
+
+// HasFullNodeName returns a boolean if a field has been set.
+func (o *ReplicationObjectNode) HasFullNodeName() bool {
+	return o != nil && o.FullNodeName != nil
+}
+
+// SetFullNodeName gets a reference to the given string and assigns it to the FullNodeName field.
+func (o *ReplicationObjectNode) SetFullNodeName(v string) {
+	o.FullNodeName = &v
 }
 
 // GetNodeName returns the NodeName field value if set, zero value otherwise.
@@ -93,6 +123,9 @@ func (o ReplicationObjectNode) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.FullNodeName != nil {
+		toSerialize["fullNodeName"] = o.FullNodeName
+	}
 	if o.NodeName != nil {
 		toSerialize["nodeName"] = o.NodeName
 	}
@@ -109,18 +142,20 @@ func (o ReplicationObjectNode) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ReplicationObjectNode) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		NodeName  *string `json:"nodeName,omitempty"`
-		NodeValue *string `json:"nodeValue,omitempty"`
+		FullNodeName *string `json:"fullNodeName,omitempty"`
+		NodeName     *string `json:"nodeName,omitempty"`
+		NodeValue    *string `json:"nodeValue,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"nodeName", "nodeValue"})
+		common.DeleteKeys(additionalProperties, &[]string{"fullNodeName", "nodeName", "nodeValue"})
 	} else {
 		return err
 	}
+	o.FullNodeName = all.FullNodeName
 	o.NodeName = all.NodeName
 	o.NodeValue = all.NodeValue
 
