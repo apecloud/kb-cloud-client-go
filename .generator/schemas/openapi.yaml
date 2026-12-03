@@ -29294,6 +29294,11 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        iops:
+          type: number
+          description: Maximum available IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          nullable: true
+          x-go-name: IOPS
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -29322,6 +29327,11 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        iops:
+          type: number
+          description: Maximum available IOPS. if set to -1, no limit
+          nullable: true
+          x-go-name: IOPS
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -39520,6 +39530,12 @@ components:
           description: engine available versions
           items:
             type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
+          items:
+            type: string
         upgradeHistory:
           title: upgradeHistory
           type: string
@@ -42328,6 +42344,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step
