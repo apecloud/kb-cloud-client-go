@@ -39520,6 +39520,12 @@ components:
           description: engine available versions
           items:
             type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
+          items:
+            type: string
         upgradeHistory:
           title: upgradeHistory
           type: string
