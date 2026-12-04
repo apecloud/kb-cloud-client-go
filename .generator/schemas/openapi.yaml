@@ -29297,10 +29297,12 @@ components:
         readIOPS:
           type: number
           description: Maximum available read IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
           nullable: true
         writeIOPS:
           type: number
           description: Maximum available write IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
           nullable: true
         clusters:
           type: object
@@ -29333,10 +29335,12 @@ components:
         readIOPS:
           type: number
           description: Maximum available read IOPS. if set to -1, no limit
+          minimum: -1
           nullable: true
         writeIOPS:
           type: number
           description: Maximum available write IOPS. if set to -1, no limit
+          minimum: -1
           nullable: true
         clusters:
           type: object
