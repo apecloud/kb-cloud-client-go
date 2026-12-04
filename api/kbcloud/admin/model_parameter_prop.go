@@ -17,10 +17,12 @@ type ParameterProp struct {
 	Description *string `json:"description,omitempty"`
 	// The type of the parameter value
 	Type string `json:"type"`
-	// The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
+	// The configured value. List parameters return a native array.
 	Value interface{} `json:"value,omitempty"`
-	// The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
+	// The default value, when defined. List parameters return a native array.
 	Default interface{} `json:"default,omitempty"`
+	// The type of each element for a list parameter, including an empty list.
+	ElementType *string `json:"elementType,omitempty"`
 	// Whether the parameter requires a restart to take effect
 	NeedRestart bool `json:"needRestart"`
 	// Whether the parameter is an immutable parameter, immutable parameters cannot be modified
@@ -187,6 +189,34 @@ func (o *ParameterProp) HasDefault() bool {
 // SetDefault gets a reference to the given interface{} and assigns it to the Default field.
 func (o *ParameterProp) SetDefault(v interface{}) {
 	o.Default = v
+}
+
+// GetElementType returns the ElementType field value if set, zero value otherwise.
+func (o *ParameterProp) GetElementType() string {
+	if o == nil || o.ElementType == nil {
+		var ret string
+		return ret
+	}
+	return *o.ElementType
+}
+
+// GetElementTypeOk returns a tuple with the ElementType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ParameterProp) GetElementTypeOk() (*string, bool) {
+	if o == nil || o.ElementType == nil {
+		return nil, false
+	}
+	return o.ElementType, true
+}
+
+// HasElementType returns a boolean if a field has been set.
+func (o *ParameterProp) HasElementType() bool {
+	return o != nil && o.ElementType != nil
+}
+
+// SetElementType gets a reference to the given string and assigns it to the ElementType field.
+func (o *ParameterProp) SetElementType(v string) {
+	o.ElementType = &v
 }
 
 // GetNeedRestart returns the NeedRestart field value.
@@ -364,6 +394,9 @@ func (o ParameterProp) MarshalJSON() ([]byte, error) {
 	if o.Default != nil {
 		toSerialize["default"] = o.Default
 	}
+	if o.ElementType != nil {
+		toSerialize["elementType"] = o.ElementType
+	}
 	toSerialize["needRestart"] = o.NeedRestart
 	toSerialize["immutable"] = o.Immutable
 	if o.Maximum != nil {
@@ -393,6 +426,7 @@ func (o *ParameterProp) UnmarshalJSON(bytes []byte) (err error) {
 		Type        *string       `json:"type"`
 		Value       interface{}   `json:"value,omitempty"`
 		Default     interface{}   `json:"default,omitempty"`
+		ElementType *string       `json:"elementType,omitempty"`
 		NeedRestart *bool         `json:"needRestart"`
 		Immutable   *bool         `json:"immutable"`
 		Maximum     *string       `json:"maximum,omitempty"`
@@ -417,7 +451,7 @@ func (o *ParameterProp) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"name", "description", "type", "value", "default", "needRestart", "immutable", "maximum", "minimum", "enum", "unit"})
+		common.DeleteKeys(additionalProperties, &[]string{"name", "description", "type", "value", "default", "elementType", "needRestart", "immutable", "maximum", "minimum", "enum", "unit"})
 	} else {
 		return err
 	}
@@ -426,6 +460,7 @@ func (o *ParameterProp) UnmarshalJSON(bytes []byte) (err error) {
 	o.Type = *all.Type
 	o.Value = all.Value
 	o.Default = all.Default
+	o.ElementType = all.ElementType
 	o.NeedRestart = *all.NeedRestart
 	o.Immutable = *all.Immutable
 	o.Maximum = all.Maximum

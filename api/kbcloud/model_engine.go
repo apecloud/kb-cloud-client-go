@@ -28,6 +28,8 @@ type Engine struct {
 	Status *EngineStatus `json:"status,omitempty"`
 	// engine available versions
 	AvailableVersion []string `json:"availableVersion,omitempty"`
+	// catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
+	UpgradeableVersions []string `json:"upgradeableVersions,omitempty"`
 	// engine upgrade history
 	UpgradeHistory *string `json:"upgradeHistory,omitempty"`
 	// engine error messages when the engine status is failed
@@ -340,6 +342,34 @@ func (o *Engine) SetAvailableVersion(v []string) {
 	o.AvailableVersion = v
 }
 
+// GetUpgradeableVersions returns the UpgradeableVersions field value if set, zero value otherwise.
+func (o *Engine) GetUpgradeableVersions() []string {
+	if o == nil || o.UpgradeableVersions == nil {
+		var ret []string
+		return ret
+	}
+	return o.UpgradeableVersions
+}
+
+// GetUpgradeableVersionsOk returns a tuple with the UpgradeableVersions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Engine) GetUpgradeableVersionsOk() (*[]string, bool) {
+	if o == nil || o.UpgradeableVersions == nil {
+		return nil, false
+	}
+	return &o.UpgradeableVersions, true
+}
+
+// HasUpgradeableVersions returns a boolean if a field has been set.
+func (o *Engine) HasUpgradeableVersions() bool {
+	return o != nil && o.UpgradeableVersions != nil
+}
+
+// SetUpgradeableVersions gets a reference to the given []string and assigns it to the UpgradeableVersions field.
+func (o *Engine) SetUpgradeableVersions(v []string) {
+	o.UpgradeableVersions = v
+}
+
 // GetUpgradeHistory returns the UpgradeHistory field value if set, zero value otherwise.
 func (o *Engine) GetUpgradeHistory() string {
 	if o == nil || o.UpgradeHistory == nil {
@@ -517,6 +547,9 @@ func (o Engine) MarshalJSON() ([]byte, error) {
 	if o.AvailableVersion != nil {
 		toSerialize["availableVersion"] = o.AvailableVersion
 	}
+	if o.UpgradeableVersions != nil {
+		toSerialize["upgradeableVersions"] = o.UpgradeableVersions
+	}
 	if o.UpgradeHistory != nil {
 		toSerialize["upgradeHistory"] = o.UpgradeHistory
 	}
@@ -552,6 +585,7 @@ func (o *Engine) UnmarshalJSON(bytes []byte) (err error) {
 		Provider            *string                `json:"provider,omitempty"`
 		Status              *EngineStatus          `json:"status,omitempty"`
 		AvailableVersion    []string               `json:"availableVersion,omitempty"`
+		UpgradeableVersions []string               `json:"upgradeableVersions,omitempty"`
 		UpgradeHistory      *string                `json:"upgradeHistory,omitempty"`
 		ErrMsg              *string                `json:"errMsg,omitempty"`
 		ClusterVersions     []string               `json:"clusterVersions,omitempty"`
@@ -563,7 +597,7 @@ func (o *Engine) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"id", "description", "name", "version", "kbVersionConstraint", "type", "installed", "provider", "status", "availableVersion", "upgradeHistory", "errMsg", "clusterVersions", "maturityLevel", "extra"})
+		common.DeleteKeys(additionalProperties, &[]string{"id", "description", "name", "version", "kbVersionConstraint", "type", "installed", "provider", "status", "availableVersion", "upgradeableVersions", "upgradeHistory", "errMsg", "clusterVersions", "maturityLevel", "extra"})
 	} else {
 		return err
 	}
@@ -583,6 +617,7 @@ func (o *Engine) UnmarshalJSON(bytes []byte) (err error) {
 		o.Status = all.Status
 	}
 	o.AvailableVersion = all.AvailableVersion
+	o.UpgradeableVersions = all.UpgradeableVersions
 	o.UpgradeHistory = all.UpgradeHistory
 	o.ErrMsg = all.ErrMsg
 	o.ClusterVersions = all.ClusterVersions

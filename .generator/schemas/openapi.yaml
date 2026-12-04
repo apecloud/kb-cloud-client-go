@@ -32809,6 +32809,22 @@ components:
           type: integer
           format: int64
           x-omitempty: false
+    parameterEditElement:
+      description: A list element of the type specified by the parameter catalog.
+      oneOf:
+        - type: string
+        - type: integer
+          format: int64
+    parameterEditList:
+      type: array
+      x-generate-alias-as-model: true
+      items:
+        $ref: '#/components/schemas/parameterEditElement'
+    parameterEditValue:
+      description: Scalar configuration text or a list of elements of the type specified by the parameter catalog.
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/parameterEditList'
     reconfigureCreate:
       description: ReconfigureCreate is the payload to reconfigure a KubeBlocks cluster
       properties:
@@ -32821,8 +32837,8 @@ components:
           type: string
         parameters:
           additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+            $ref: '#/components/schemas/parameterEditValue'
+          description: Parameter edits by name. Use native arrays for list parameters. The parameter catalog defines the element type and allowed values.
           type: object
         rawContent:
           description: The raw content of the configuration file
@@ -38639,11 +38655,12 @@ components:
           description: The type of the parameter value
           type: string
         value:
-          description: The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
-          type: object
+          description: The configured value. List parameters return a native array.
         default:
-          description: The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
-          type: object
+          description: The default value, when defined. List parameters return a native array.
+        elementType:
+          description: The type of each element for a list parameter, including an empty list.
+          type: string
         needRestart:
           description: Whether the parameter requires a restart to take effect
           type: boolean
@@ -38806,8 +38823,8 @@ components:
           type: string
         parameters:
           additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+            $ref: '#/components/schemas/parameterEditValue'
+          description: Parameter edits by name. Use native arrays for list parameters. The parameter catalog defines the element type and allowed values.
           type: object
         parametersToRemove:
           description: Specify parameters list to be removed from the template
@@ -39518,6 +39535,12 @@ components:
           title: availableVersion
           type: array
           description: engine available versions
+          items:
+            type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
           items:
             type: string
         upgradeHistory:
@@ -42328,6 +42351,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step

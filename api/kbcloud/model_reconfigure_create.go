@@ -16,8 +16,8 @@ type ReconfigureCreate struct {
 	Component string `json:"component"`
 	// config file name
 	ConfigFileName *string `json:"configFileName,omitempty"`
-	// Specify parameters list to be updated
-	Parameters map[string]string `json:"parameters,omitempty"`
+	// Parameter edits by name. Use native arrays for list parameters. The parameter catalog defines the element type and allowed values.
+	Parameters map[string]ParameterEditValue `json:"parameters,omitempty"`
 	// The raw content of the configuration file
 	RawContent *string       `json:"rawContent,omitempty"`
 	Schedule   *TaskSchedule `json:"schedule,omitempty"`
@@ -96,9 +96,9 @@ func (o *ReconfigureCreate) SetConfigFileName(v string) {
 }
 
 // GetParameters returns the Parameters field value if set, zero value otherwise.
-func (o *ReconfigureCreate) GetParameters() map[string]string {
+func (o *ReconfigureCreate) GetParameters() map[string]ParameterEditValue {
 	if o == nil || o.Parameters == nil {
-		var ret map[string]string
+		var ret map[string]ParameterEditValue
 		return ret
 	}
 	return o.Parameters
@@ -106,7 +106,7 @@ func (o *ReconfigureCreate) GetParameters() map[string]string {
 
 // GetParametersOk returns a tuple with the Parameters field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ReconfigureCreate) GetParametersOk() (*map[string]string, bool) {
+func (o *ReconfigureCreate) GetParametersOk() (*map[string]ParameterEditValue, bool) {
 	if o == nil || o.Parameters == nil {
 		return nil, false
 	}
@@ -118,8 +118,8 @@ func (o *ReconfigureCreate) HasParameters() bool {
 	return o != nil && o.Parameters != nil
 }
 
-// SetParameters gets a reference to the given map[string]string and assigns it to the Parameters field.
-func (o *ReconfigureCreate) SetParameters(v map[string]string) {
+// SetParameters gets a reference to the given map[string]ParameterEditValue and assigns it to the Parameters field.
+func (o *ReconfigureCreate) SetParameters(v map[string]ParameterEditValue) {
 	o.Parameters = v
 }
 
@@ -208,11 +208,11 @@ func (o ReconfigureCreate) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ReconfigureCreate) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Component      *string           `json:"component"`
-		ConfigFileName *string           `json:"configFileName,omitempty"`
-		Parameters     map[string]string `json:"parameters,omitempty"`
-		RawContent     *string           `json:"rawContent,omitempty"`
-		Schedule       *TaskSchedule     `json:"schedule,omitempty"`
+		Component      *string                       `json:"component"`
+		ConfigFileName *string                       `json:"configFileName,omitempty"`
+		Parameters     map[string]ParameterEditValue `json:"parameters,omitempty"`
+		RawContent     *string                       `json:"rawContent,omitempty"`
+		Schedule       *TaskSchedule                 `json:"schedule,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
