@@ -18,8 +18,10 @@ type OrgResourceQuota struct {
 	Memory float64 `json:"memory"`
 	// Maximum available storage in GB. if set to 0, no limit
 	Storage float64 `json:"storage"`
-	// Maximum available IOPS. if set to -1, no limit. Omit it to keep the current limit.
-	Iops common.NullableFloat64 `json:"iops,omitempty"`
+	// Maximum available read IOPS. if set to -1, no limit. Omit it to keep the current limit.
+	ReadIops common.NullableFloat64 `json:"readIOPS,omitempty"`
+	// Maximum available write IOPS. if set to -1, no limit. Omit it to keep the current limit.
+	WriteIops common.NullableFloat64 `json:"writeIOPS,omitempty"`
 	// Number of the clusters. key is engine type, values is the maximum number of engine
 	Clusters map[string]int32 `json:"clusters"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
@@ -117,43 +119,82 @@ func (o *OrgResourceQuota) SetStorage(v float64) {
 	o.Storage = v
 }
 
-// GetIops returns the Iops field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *OrgResourceQuota) GetIops() float64 {
-	if o == nil || o.Iops.Get() == nil {
+// GetReadIops returns the ReadIops field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *OrgResourceQuota) GetReadIops() float64 {
+	if o == nil || o.ReadIops.Get() == nil {
 		var ret float64
 		return ret
 	}
-	return *o.Iops.Get()
+	return *o.ReadIops.Get()
 }
 
-// GetIopsOk returns a tuple with the Iops field value if set, nil otherwise
+// GetReadIopsOk returns a tuple with the ReadIops field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned.
-func (o *OrgResourceQuota) GetIopsOk() (*float64, bool) {
+func (o *OrgResourceQuota) GetReadIopsOk() (*float64, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Iops.Get(), o.Iops.IsSet()
+	return o.ReadIops.Get(), o.ReadIops.IsSet()
 }
 
-// HasIops returns a boolean if a field has been set.
-func (o *OrgResourceQuota) HasIops() bool {
-	return o != nil && o.Iops.IsSet()
+// HasReadIops returns a boolean if a field has been set.
+func (o *OrgResourceQuota) HasReadIops() bool {
+	return o != nil && o.ReadIops.IsSet()
 }
 
-// SetIops gets a reference to the given common.NullableFloat64 and assigns it to the Iops field.
-func (o *OrgResourceQuota) SetIops(v float64) {
-	o.Iops.Set(&v)
+// SetReadIops gets a reference to the given common.NullableFloat64 and assigns it to the ReadIops field.
+func (o *OrgResourceQuota) SetReadIops(v float64) {
+	o.ReadIops.Set(&v)
 }
 
-// SetIopsNil sets the value for Iops to be an explicit nil.
-func (o *OrgResourceQuota) SetIopsNil() {
-	o.Iops.Set(nil)
+// SetReadIopsNil sets the value for ReadIops to be an explicit nil.
+func (o *OrgResourceQuota) SetReadIopsNil() {
+	o.ReadIops.Set(nil)
 }
 
-// UnsetIops ensures that no value is present for Iops, not even an explicit nil.
-func (o *OrgResourceQuota) UnsetIops() {
-	o.Iops.Unset()
+// UnsetReadIops ensures that no value is present for ReadIops, not even an explicit nil.
+func (o *OrgResourceQuota) UnsetReadIops() {
+	o.ReadIops.Unset()
+}
+
+// GetWriteIops returns the WriteIops field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *OrgResourceQuota) GetWriteIops() float64 {
+	if o == nil || o.WriteIops.Get() == nil {
+		var ret float64
+		return ret
+	}
+	return *o.WriteIops.Get()
+}
+
+// GetWriteIopsOk returns a tuple with the WriteIops field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned.
+func (o *OrgResourceQuota) GetWriteIopsOk() (*float64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.WriteIops.Get(), o.WriteIops.IsSet()
+}
+
+// HasWriteIops returns a boolean if a field has been set.
+func (o *OrgResourceQuota) HasWriteIops() bool {
+	return o != nil && o.WriteIops.IsSet()
+}
+
+// SetWriteIops gets a reference to the given common.NullableFloat64 and assigns it to the WriteIops field.
+func (o *OrgResourceQuota) SetWriteIops(v float64) {
+	o.WriteIops.Set(&v)
+}
+
+// SetWriteIopsNil sets the value for WriteIops to be an explicit nil.
+func (o *OrgResourceQuota) SetWriteIopsNil() {
+	o.WriteIops.Set(nil)
+}
+
+// UnsetWriteIops ensures that no value is present for WriteIops, not even an explicit nil.
+func (o *OrgResourceQuota) UnsetWriteIops() {
+	o.WriteIops.Unset()
 }
 
 // GetClusters returns the Clusters field value.
@@ -188,8 +229,11 @@ func (o OrgResourceQuota) MarshalJSON() ([]byte, error) {
 	toSerialize["cpu"] = o.Cpu
 	toSerialize["memory"] = o.Memory
 	toSerialize["storage"] = o.Storage
-	if o.Iops.IsSet() {
-		toSerialize["iops"] = o.Iops.Get()
+	if o.ReadIops.IsSet() {
+		toSerialize["readIOPS"] = o.ReadIops.Get()
+	}
+	if o.WriteIops.IsSet() {
+		toSerialize["writeIOPS"] = o.WriteIops.Get()
 	}
 	toSerialize["clusters"] = o.Clusters
 
@@ -202,11 +246,12 @@ func (o OrgResourceQuota) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *OrgResourceQuota) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Cpu      *float64               `json:"cpu"`
-		Memory   *float64               `json:"memory"`
-		Storage  *float64               `json:"storage"`
-		Iops     common.NullableFloat64 `json:"iops,omitempty"`
-		Clusters *map[string]int32      `json:"clusters"`
+		Cpu       *float64               `json:"cpu"`
+		Memory    *float64               `json:"memory"`
+		Storage   *float64               `json:"storage"`
+		ReadIops  common.NullableFloat64 `json:"readIOPS,omitempty"`
+		WriteIops common.NullableFloat64 `json:"writeIOPS,omitempty"`
+		Clusters  *map[string]int32      `json:"clusters"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -225,14 +270,15 @@ func (o *OrgResourceQuota) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"cpu", "memory", "storage", "iops", "clusters"})
+		common.DeleteKeys(additionalProperties, &[]string{"cpu", "memory", "storage", "readIOPS", "writeIOPS", "clusters"})
 	} else {
 		return err
 	}
 	o.Cpu = *all.Cpu
 	o.Memory = *all.Memory
 	o.Storage = *all.Storage
-	o.Iops = all.Iops
+	o.ReadIops = all.ReadIops
+	o.WriteIops = all.WriteIops
 	o.Clusters = *all.Clusters
 
 	if len(additionalProperties) > 0 {

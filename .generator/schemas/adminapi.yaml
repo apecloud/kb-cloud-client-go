@@ -34721,11 +34721,14 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
-        iops:
+        readIOPS:
           type: number
-          description: Maximum available IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          description: Maximum available read IOPS. if set to -1, no limit. Omit it to keep the current limit.
           nullable: true
-          x-go-name: IOPS
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -34754,11 +34757,14 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
-        iops:
+        readIOPS:
           type: number
-          description: Maximum available IOPS. if set to -1, no limit
+          description: Maximum available read IOPS. if set to -1, no limit
           nullable: true
-          x-go-name: IOPS
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
