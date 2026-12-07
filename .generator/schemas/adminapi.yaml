@@ -34721,6 +34721,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -34749,6 +34759,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -36186,8 +36206,13 @@ components:
           items:
             $ref: '#/components/schemas/componentVolumeItem'
         codeShort:
-          description: Cluster main component codeShort
+          description: Component codeShort
           type: string
+        isMain:
+          description: Present and true only on the component selected as primary for the current cluster mode.
+          type: boolean
+          readOnly: true
+          x-omitempty: true
         systemAccountSecretName:
           description: The name of the secret that contains the system account credentials
           type: string
@@ -37714,6 +37739,9 @@ components:
         type:
           description: The type of the parameter value
           type: string
+        itemType:
+          description: The element type when type is array (string, integer, number, or boolean)
+          type: string
         value:
           description: The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
           type: object
@@ -37921,9 +37949,8 @@ components:
           description: The configuration file to update. Required when modifying the content of a spec that contains multiple files.
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         parametersToRemove:
           description: Specify parameters list to be removed from the template
@@ -41184,9 +41211,8 @@ components:
           description: config file name
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         rawContent:
           description: The raw content of the configuration file
@@ -48447,6 +48473,12 @@ components:
           description: engine available versions
           items:
             type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
+          items:
+            type: string
         upgradeHistory:
           title: upgradeHistory
           type: string
@@ -50437,6 +50469,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step
