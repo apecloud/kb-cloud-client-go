@@ -268,6 +268,7 @@
 //   - [computeGroupApi.setDefaultComputeGroup]
 //   - [computeGroupApi.startComputeGroup]
 //   - [computeGroupApi.stopComputeGroup]
+//   - [credentialKeyApi.deleteEngineCredentialKey]
 //   - [credentialKeyApi.generateEngineCredentialKey]
 //   - [credentialKeyApi.listEngineCredentialKeys]
 //   - [credentialKeyApi.setDefaultEngineCredentialKey]

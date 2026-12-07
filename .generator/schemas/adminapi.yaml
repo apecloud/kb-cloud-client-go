@@ -17651,6 +17651,36 @@ paths:
           required: true
           schema:
             type: string
+  /admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}:
+    delete:
+      operationId: deleteEngineCredentialKey
+      summary: Delete an unused, non-default credential key
+      tags:
+        - credentialKey
+      responses:
+        '204':
+          description: Delete an unused, non-default credential key
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: keyId
+          in: path
+          required: true
+          schema:
+            type: string
   /admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}/default:
     put:
       operationId: setDefaultEngineCredentialKey
@@ -48373,6 +48403,7 @@ components:
         - id
         - name
         - isCurrent
+        - inUse
         - createdAt
       properties:
         id:
@@ -48381,6 +48412,9 @@ components:
           type: string
         isCurrent:
           type: boolean
+        inUse:
+          type: boolean
+          description: A live or recoverable cluster is bound to this key.
         createdAt:
           type: string
           format: date-time
