@@ -16,6 +16,8 @@ type TaskStep struct {
 	StepId string `json:"stepId"`
 	// Name of the step
 	StepName string `json:"stepName"`
+	// Names of the direct predecessors recorded for this step in this task
+	ParentStepNames []string `json:"parentStepNames,omitempty"`
 	// Method to be executed in this step
 	MethodName string `json:"methodName"`
 	// Input parameters for the step
@@ -114,6 +116,34 @@ func (o *TaskStep) GetStepNameOk() (*string, bool) {
 // SetStepName sets field value.
 func (o *TaskStep) SetStepName(v string) {
 	o.StepName = v
+}
+
+// GetParentStepNames returns the ParentStepNames field value if set, zero value otherwise.
+func (o *TaskStep) GetParentStepNames() []string {
+	if o == nil || o.ParentStepNames == nil {
+		var ret []string
+		return ret
+	}
+	return o.ParentStepNames
+}
+
+// GetParentStepNamesOk returns a tuple with the ParentStepNames field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TaskStep) GetParentStepNamesOk() (*[]string, bool) {
+	if o == nil || o.ParentStepNames == nil {
+		return nil, false
+	}
+	return &o.ParentStepNames, true
+}
+
+// HasParentStepNames returns a boolean if a field has been set.
+func (o *TaskStep) HasParentStepNames() bool {
+	return o != nil && o.ParentStepNames != nil
+}
+
+// SetParentStepNames gets a reference to the given []string and assigns it to the ParentStepNames field.
+func (o *TaskStep) SetParentStepNames(v []string) {
+	o.ParentStepNames = v
 }
 
 // GetMethodName returns the MethodName field value.
@@ -468,6 +498,9 @@ func (o TaskStep) MarshalJSON() ([]byte, error) {
 	}
 	toSerialize["stepId"] = o.StepId
 	toSerialize["stepName"] = o.StepName
+	if o.ParentStepNames != nil {
+		toSerialize["parentStepNames"] = o.ParentStepNames
+	}
 	toSerialize["methodName"] = o.MethodName
 	if o.Inputs != nil {
 		toSerialize["inputs"] = o.Inputs
@@ -525,21 +558,22 @@ func (o TaskStep) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *TaskStep) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		StepId         *string                `json:"stepId"`
-		StepName       *string                `json:"stepName"`
-		MethodName     *string                `json:"methodName"`
-		Inputs         map[string]interface{} `json:"inputs,omitempty"`
-		Outputs        map[string]interface{} `json:"outputs,omitempty"`
-		RetryLimit     *int32                 `json:"retryLimit,omitempty"`
-		CurrRetryCount *int32                 `json:"currRetryCount,omitempty"`
-		TimeoutSecond  *int32                 `json:"timeoutSecond,omitempty"`
-		Status         *TaskStatus            `json:"status"`
-		Message        *string                `json:"message,omitempty"`
-		CreatedAt      *time.Time             `json:"createdAt"`
-		UpdatedAt      *time.Time             `json:"updatedAt"`
-		StartedAt      *time.Time             `json:"startedAt,omitempty"`
-		CompletionTime *time.Time             `json:"completionTime,omitempty"`
-		Detail         map[string]interface{} `json:"detail,omitempty"`
+		StepId          *string                `json:"stepId"`
+		StepName        *string                `json:"stepName"`
+		ParentStepNames []string               `json:"parentStepNames,omitempty"`
+		MethodName      *string                `json:"methodName"`
+		Inputs          map[string]interface{} `json:"inputs,omitempty"`
+		Outputs         map[string]interface{} `json:"outputs,omitempty"`
+		RetryLimit      *int32                 `json:"retryLimit,omitempty"`
+		CurrRetryCount  *int32                 `json:"currRetryCount,omitempty"`
+		TimeoutSecond   *int32                 `json:"timeoutSecond,omitempty"`
+		Status          *TaskStatus            `json:"status"`
+		Message         *string                `json:"message,omitempty"`
+		CreatedAt       *time.Time             `json:"createdAt"`
+		UpdatedAt       *time.Time             `json:"updatedAt"`
+		StartedAt       *time.Time             `json:"startedAt,omitempty"`
+		CompletionTime  *time.Time             `json:"completionTime,omitempty"`
+		Detail          map[string]interface{} `json:"detail,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -564,7 +598,7 @@ func (o *TaskStep) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"stepId", "stepName", "methodName", "inputs", "outputs", "retryLimit", "currRetryCount", "timeoutSecond", "status", "message", "createdAt", "updatedAt", "startedAt", "completionTime", "detail"})
+		common.DeleteKeys(additionalProperties, &[]string{"stepId", "stepName", "parentStepNames", "methodName", "inputs", "outputs", "retryLimit", "currRetryCount", "timeoutSecond", "status", "message", "createdAt", "updatedAt", "startedAt", "completionTime", "detail"})
 	} else {
 		return err
 	}
@@ -572,6 +606,7 @@ func (o *TaskStep) UnmarshalJSON(bytes []byte) (err error) {
 	hasInvalidField := false
 	o.StepId = *all.StepId
 	o.StepName = *all.StepName
+	o.ParentStepNames = all.ParentStepNames
 	o.MethodName = *all.MethodName
 	o.Inputs = all.Inputs
 	o.Outputs = all.Outputs
