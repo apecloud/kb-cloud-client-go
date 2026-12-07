@@ -17607,28 +17607,17 @@ paths:
           schema:
             type: string
     post:
-      operationId: generateEngineCredentialKey
-      summary: Generate a credential key
+      operationId: createEngineCredentialKey
+      summary: Create a credential key version
       tags:
         - credentialKey
       responses:
         '201':
-          description: The newly generated key is returned only in this response.
-          headers:
-            Cache-Control:
-              schema:
-                type: string
+          description: Metadata of the new credential key version.
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - credentialKey
-                properties:
-                  credentialKey:
-                    type: string
-                    format: byte
-                    description: Base64 encoding of the generated 32-byte key.
+                $ref: '#/components/schemas/credentialKeyMetadata'
         '400':
           $ref: '#/components/responses/400'
         '401':
@@ -17644,39 +17633,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/credentialKeyGenerate'
+              $ref: '#/components/schemas/credentialKeyCreate'
       parameters:
         - name: engineName
-          in: path
-          required: true
-          schema:
-            type: string
-  /admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}:
-    delete:
-      operationId: deleteEngineCredentialKey
-      summary: Delete an unused, non-default credential key
-      tags:
-        - credentialKey
-      responses:
-        '204':
-          description: Delete an unused, non-default credential key
-        '400':
-          $ref: '#/components/responses/400'
-        '401':
-          $ref: '#/components/responses/401'
-        '403':
-          $ref: '#/components/responses/403'
-        '404':
-          $ref: '#/components/responses/404'
-        '409':
-          $ref: '#/components/responses/409'
-      parameters:
-        - name: engineName
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: keyId
           in: path
           required: true
           schema:
@@ -48403,7 +48362,6 @@ components:
         - id
         - name
         - isCurrent
-        - inUse
         - createdAt
       properties:
         id:
@@ -48412,13 +48370,16 @@ components:
           type: string
         isCurrent:
           type: boolean
-        inUse:
-          type: boolean
-          description: A live or recoverable cluster is bound to this key.
         createdAt:
           type: string
           format: date-time
-    credentialKeyGenerate:
+    credentialKeySource:
+      type: string
+      enum:
+        - generated
+        - manual
+      description: Defaults to generated when omitted.
+    credentialKeyCreate:
       type: object
       additionalProperties: false
       required:
@@ -48428,6 +48389,12 @@ components:
           type: string
           minLength: 1
           maxLength: 128
+        source:
+          $ref: '#/components/schemas/credentialKeySource'
+        credentialKey:
+          type: string
+          x-nullable: true
+          description: Required for manual input. Standard padded Base64 encoding of exactly 32 bytes.
     engineLicense:
       type: object
       required:

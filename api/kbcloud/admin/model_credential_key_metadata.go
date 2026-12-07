@@ -12,11 +12,9 @@ import (
 )
 
 type CredentialKeyMetadata struct {
-	Id        string `json:"id"`
-	Name      string `json:"name"`
-	IsCurrent bool   `json:"isCurrent"`
-	// A live or recoverable cluster is bound to this key.
-	InUse     bool      `json:"inUse"`
+	Id        string    `json:"id"`
+	Name      string    `json:"name"`
+	IsCurrent bool      `json:"isCurrent"`
 	CreatedAt time.Time `json:"createdAt"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
@@ -27,12 +25,11 @@ type CredentialKeyMetadata struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewCredentialKeyMetadata(id string, name string, isCurrent bool, inUse bool, createdAt time.Time) *CredentialKeyMetadata {
+func NewCredentialKeyMetadata(id string, name string, isCurrent bool, createdAt time.Time) *CredentialKeyMetadata {
 	this := CredentialKeyMetadata{}
 	this.Id = id
 	this.Name = name
 	this.IsCurrent = isCurrent
-	this.InUse = inUse
 	this.CreatedAt = createdAt
 	return &this
 }
@@ -114,29 +111,6 @@ func (o *CredentialKeyMetadata) SetIsCurrent(v bool) {
 	o.IsCurrent = v
 }
 
-// GetInUse returns the InUse field value.
-func (o *CredentialKeyMetadata) GetInUse() bool {
-	if o == nil {
-		var ret bool
-		return ret
-	}
-	return o.InUse
-}
-
-// GetInUseOk returns a tuple with the InUse field value
-// and a boolean to check if the value has been set.
-func (o *CredentialKeyMetadata) GetInUseOk() (*bool, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.InUse, true
-}
-
-// SetInUse sets field value.
-func (o *CredentialKeyMetadata) SetInUse(v bool) {
-	o.InUse = v
-}
-
 // GetCreatedAt returns the CreatedAt field value.
 func (o *CredentialKeyMetadata) GetCreatedAt() time.Time {
 	if o == nil {
@@ -169,7 +143,6 @@ func (o CredentialKeyMetadata) MarshalJSON() ([]byte, error) {
 	toSerialize["id"] = o.Id
 	toSerialize["name"] = o.Name
 	toSerialize["isCurrent"] = o.IsCurrent
-	toSerialize["inUse"] = o.InUse
 	if o.CreatedAt.Nanosecond() == 0 {
 		toSerialize["createdAt"] = o.CreatedAt.Format("2006-01-02T15:04:05Z07:00")
 	} else {
@@ -188,7 +161,6 @@ func (o *CredentialKeyMetadata) UnmarshalJSON(bytes []byte) (err error) {
 		Id        *string    `json:"id"`
 		Name      *string    `json:"name"`
 		IsCurrent *bool      `json:"isCurrent"`
-		InUse     *bool      `json:"inUse"`
 		CreatedAt *time.Time `json:"createdAt"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
@@ -203,22 +175,18 @@ func (o *CredentialKeyMetadata) UnmarshalJSON(bytes []byte) (err error) {
 	if all.IsCurrent == nil {
 		return fmt.Errorf("required field isCurrent missing")
 	}
-	if all.InUse == nil {
-		return fmt.Errorf("required field inUse missing")
-	}
 	if all.CreatedAt == nil {
 		return fmt.Errorf("required field createdAt missing")
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"id", "name", "isCurrent", "inUse", "createdAt"})
+		common.DeleteKeys(additionalProperties, &[]string{"id", "name", "isCurrent", "createdAt"})
 	} else {
 		return err
 	}
 	o.Id = *all.Id
 	o.Name = *all.Name
 	o.IsCurrent = *all.IsCurrent
-	o.InUse = *all.InUse
 	o.CreatedAt = *all.CreatedAt
 
 	if len(additionalProperties) > 0 {
