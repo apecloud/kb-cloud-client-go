@@ -41,10 +41,8 @@ type Cluster struct {
 	// Hash of cluster. Name must be unique within an Org
 	Hash *string `json:"hash,omitempty"`
 	// Cluster Application Engine
-	Engine string `json:"engine"`
-	// Name of the credential key version bound to this cluster, returned in admin cluster details.
-	CredentialKeyVersionName *string         `json:"credentialKeyVersionName,omitempty"`
-	License                  *ClusterLicense `json:"license,omitempty"`
+	Engine  string          `json:"engine"`
+	License *ClusterLicense `json:"license,omitempty"`
 	// Items is the list of parameter template in the list
 	ParamTpls []ParamTplsItem `json:"paramTpls,omitempty"`
 	// Cluster Application Version
@@ -623,34 +621,6 @@ func (o *Cluster) GetEngineOk() (*string, bool) {
 // SetEngine sets field value.
 func (o *Cluster) SetEngine(v string) {
 	o.Engine = v
-}
-
-// GetCredentialKeyVersionName returns the CredentialKeyVersionName field value if set, zero value otherwise.
-func (o *Cluster) GetCredentialKeyVersionName() string {
-	if o == nil || o.CredentialKeyVersionName == nil {
-		var ret string
-		return ret
-	}
-	return *o.CredentialKeyVersionName
-}
-
-// GetCredentialKeyVersionNameOk returns a tuple with the CredentialKeyVersionName field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *Cluster) GetCredentialKeyVersionNameOk() (*string, bool) {
-	if o == nil || o.CredentialKeyVersionName == nil {
-		return nil, false
-	}
-	return o.CredentialKeyVersionName, true
-}
-
-// HasCredentialKeyVersionName returns a boolean if a field has been set.
-func (o *Cluster) HasCredentialKeyVersionName() bool {
-	return o != nil && o.CredentialKeyVersionName != nil
-}
-
-// SetCredentialKeyVersionName gets a reference to the given string and assigns it to the CredentialKeyVersionName field.
-func (o *Cluster) SetCredentialKeyVersionName(v string) {
-	o.CredentialKeyVersionName = &v
 }
 
 // GetLicense returns the License field value if set, zero value otherwise.
@@ -1560,9 +1530,6 @@ func (o Cluster) MarshalJSON() ([]byte, error) {
 		toSerialize["hash"] = o.Hash
 	}
 	toSerialize["engine"] = o.Engine
-	if o.CredentialKeyVersionName != nil {
-		toSerialize["credentialKeyVersionName"] = o.CredentialKeyVersionName
-	}
 	if o.License != nil {
 		toSerialize["license"] = o.License
 	}
@@ -1686,7 +1653,6 @@ func (o *Cluster) UnmarshalJSON(bytes []byte) (err error) {
 		Name                     *string                              `json:"name"`
 		Hash                     *string                              `json:"hash,omitempty"`
 		Engine                   *string                              `json:"engine"`
-		CredentialKeyVersionName *string                              `json:"credentialKeyVersionName,omitempty"`
 		License                  *ClusterLicense                      `json:"license,omitempty"`
 		ParamTpls                []ParamTplsItem                      `json:"paramTpls,omitempty"`
 		Version                  *string                              `json:"version,omitempty"`
@@ -1732,7 +1698,7 @@ func (o *Cluster) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"id", "parentId", "parentName", "parentDisplayName", "clusterType", "delay", "orgName", "cloudProvider", "environmentId", "environmentName", "cloudRegion", "project", "name", "hash", "engine", "credentialKeyVersionName", "license", "paramTpls", "version", "terminationPolicy", "tlsEnabled", "nodePortEnabled", "status", "createdAt", "updatedAt", "mode", "proxyEnabled", "components", "extra", "initOptions", "singleZone", "availabilityZones", "podAntiAffinityEnabled", "backup", "nodeGroup", "codeShort", "displayName", "static", "networkMode", "serviceRefs", "referencedBy", "objectStorageConfig", "maintainceWindow", "schedulingPolicy", "schedulerName", "reservationResourceClass"})
+		common.DeleteKeys(additionalProperties, &[]string{"id", "parentId", "parentName", "parentDisplayName", "clusterType", "delay", "orgName", "cloudProvider", "environmentId", "environmentName", "cloudRegion", "project", "name", "hash", "engine", "license", "paramTpls", "version", "terminationPolicy", "tlsEnabled", "nodePortEnabled", "status", "createdAt", "updatedAt", "mode", "proxyEnabled", "components", "extra", "initOptions", "singleZone", "availabilityZones", "podAntiAffinityEnabled", "backup", "nodeGroup", "codeShort", "displayName", "static", "networkMode", "serviceRefs", "referencedBy", "objectStorageConfig", "maintainceWindow", "schedulingPolicy", "schedulerName", "reservationResourceClass"})
 	} else {
 		return err
 	}
@@ -1757,7 +1723,6 @@ func (o *Cluster) UnmarshalJSON(bytes []byte) (err error) {
 	o.Name = *all.Name
 	o.Hash = all.Hash
 	o.Engine = *all.Engine
-	o.CredentialKeyVersionName = all.CredentialKeyVersionName
 	if all.License != nil && all.License.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
 	}

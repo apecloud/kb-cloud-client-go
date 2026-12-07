@@ -31587,9 +31587,6 @@ components:
           title: Engine
           type: string
           description: Cluster Application Engine
-        credentialKeyVersionName:
-          type: string
-          description: Name of the credential key version bound to this cluster, returned in admin cluster details.
         license:
           $ref: '#/components/schemas/clusterLicense'
         paramTpls:
