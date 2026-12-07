@@ -32840,9 +32840,8 @@ components:
           description: config file name
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         rawContent:
           description: The raw content of the configuration file
@@ -38658,6 +38657,9 @@ components:
         type:
           description: The type of the parameter value
           type: string
+        itemType:
+          description: The element type when type is array (string, integer, number, or boolean)
+          type: string
         value:
           description: The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
           type: object
@@ -38825,9 +38827,8 @@ components:
           description: The configuration file to update. Required when modifying the content of a spec that contains multiple files.
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         parametersToRemove:
           description: Specify parameters list to be removed from the template
