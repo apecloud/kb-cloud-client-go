@@ -34721,6 +34721,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -34749,6 +34759,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -44286,6 +44306,50 @@ components:
         - Mount
         - Tool
       type: string
+    backupRepoCapacityHistoryStatus:
+      description: Availability of historical backup repository capacity samples.
+      type: string
+      enum:
+        - available
+        - no_data
+        - unavailable
+    backupRepoCapacityPoint:
+      description: Bucket usage and cluster capacity at a given time.
+      type: object
+      required:
+        - time
+        - usedSize
+        - totalCapacity
+      properties:
+        time:
+          description: Time of the sample.
+          type: string
+          format: date-time
+        usedSize:
+          description: Total size of objects in the bucket in bytes.
+          type: string
+        totalCapacity:
+          description: MinIO cluster usable capacity in bytes.
+          type: string
+    backupRepoCapacity:
+      description: Current and historical MinIO bucket object usage and cluster usable capacity in bytes.
+      type: object
+      properties:
+        usedSize:
+          description: Current bucket object size in bytes, omitted when unavailable.
+          type: string
+        totalCapacity:
+          description: Current MinIO cluster usable capacity in bytes, omitted when unavailable.
+          type: string
+        historyStatus:
+          description: Availability of historical capacity samples on the detail endpoint.
+          $ref: '#/components/schemas/backupRepoCapacityHistoryStatus'
+        history:
+          description: Matching bucket and cluster samples; missing timestamps are omitted.
+          type: array
+          x-omitempty: true
+          items:
+            $ref: '#/components/schemas/backupRepoCapacityPoint'
     storageDisplayName:
       type: object
       description: the storage displayName
@@ -44325,6 +44389,10 @@ components:
         backupNums:
           description: backupNums specifies the number of backups in the backupRepo
           type: integer
+        capacity:
+          description: Capacity information for Admin backup repositories. Bucket usage may include data from other repositories; history is returned on the detail endpoint.
+          readOnly: true
+          $ref: '#/components/schemas/backupRepoCapacity'
         config:
           additionalProperties:
             type: string
@@ -48447,6 +48515,12 @@ components:
           description: engine available versions
           items:
             type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
+          items:
+            type: string
         upgradeHistory:
           title: upgradeHistory
           type: string
@@ -50437,6 +50511,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step

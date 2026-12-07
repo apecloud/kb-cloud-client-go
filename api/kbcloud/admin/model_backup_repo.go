@@ -20,6 +20,8 @@ type BackupRepo struct {
 	Id *string `json:"id,omitempty"`
 	// backupNums specifies the number of backups in the backupRepo
 	BackupNums *int32 `json:"backupNums,omitempty"`
+	// Current and historical MinIO bucket object usage and cluster usable capacity in bytes.
+	Capacity *BackupRepoCapacity `json:"capacity,omitempty"`
 	// config specifies the configuration of the backupRepo
 	Config map[string]string `json:"config"`
 	// createdAt specifies the creation time of the backupRepo
@@ -165,6 +167,34 @@ func (o *BackupRepo) HasBackupNums() bool {
 // SetBackupNums gets a reference to the given int32 and assigns it to the BackupNums field.
 func (o *BackupRepo) SetBackupNums(v int32) {
 	o.BackupNums = &v
+}
+
+// GetCapacity returns the Capacity field value if set, zero value otherwise.
+func (o *BackupRepo) GetCapacity() BackupRepoCapacity {
+	if o == nil || o.Capacity == nil {
+		var ret BackupRepoCapacity
+		return ret
+	}
+	return *o.Capacity
+}
+
+// GetCapacityOk returns a tuple with the Capacity field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BackupRepo) GetCapacityOk() (*BackupRepoCapacity, bool) {
+	if o == nil || o.Capacity == nil {
+		return nil, false
+	}
+	return o.Capacity, true
+}
+
+// HasCapacity returns a boolean if a field has been set.
+func (o *BackupRepo) HasCapacity() bool {
+	return o != nil && o.Capacity != nil
+}
+
+// SetCapacity gets a reference to the given BackupRepoCapacity and assigns it to the Capacity field.
+func (o *BackupRepo) SetCapacity(v BackupRepoCapacity) {
+	o.Capacity = &v
 }
 
 // GetConfig returns the Config field value.
@@ -567,6 +597,9 @@ func (o BackupRepo) MarshalJSON() ([]byte, error) {
 	if o.BackupNums != nil {
 		toSerialize["backupNums"] = o.BackupNums
 	}
+	if o.Capacity != nil {
+		toSerialize["capacity"] = o.Capacity
+	}
 	toSerialize["config"] = o.Config
 	if o.CreatedAt.Nanosecond() == 0 {
 		toSerialize["createdAt"] = o.CreatedAt.Format("2006-01-02T15:04:05Z07:00")
@@ -615,6 +648,7 @@ func (o *BackupRepo) UnmarshalJSON(bytes []byte) (err error) {
 		AccessMethod               *BackupRepoAccessMethod `json:"accessMethod,omitempty"`
 		Id                         *string                 `json:"id,omitempty"`
 		BackupNums                 *int32                  `json:"backupNums,omitempty"`
+		Capacity                   *BackupRepoCapacity     `json:"capacity,omitempty"`
 		Config                     *map[string]string      `json:"config"`
 		CreatedAt                  *time.Time              `json:"createdAt"`
 		Default                    *bool                   `json:"default"`
@@ -657,7 +691,7 @@ func (o *BackupRepo) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"accessMethod", "id", "backupNums", "config", "createdAt", "default", "environmentId", "environmentName", "name", "status", "storageName", "storageID", "storageProvider", "storageProviderDisplayName", "totalSize", "check", "failedReason", "failedMessage"})
+		common.DeleteKeys(additionalProperties, &[]string{"accessMethod", "id", "backupNums", "capacity", "config", "createdAt", "default", "environmentId", "environmentName", "name", "status", "storageName", "storageID", "storageProvider", "storageProviderDisplayName", "totalSize", "check", "failedReason", "failedMessage"})
 	} else {
 		return err
 	}
@@ -670,6 +704,10 @@ func (o *BackupRepo) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	o.Id = all.Id
 	o.BackupNums = all.BackupNums
+	if all.Capacity != nil && all.Capacity.UnparsedObject != nil && o.UnparsedObject == nil {
+		hasInvalidField = true
+	}
+	o.Capacity = all.Capacity
 	o.Config = *all.Config
 	o.CreatedAt = *all.CreatedAt
 	o.Default = *all.Default
