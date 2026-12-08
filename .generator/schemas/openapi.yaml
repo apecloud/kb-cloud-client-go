@@ -4835,7 +4835,26 @@ paths:
           schema:
             type: string
         - in: query
+          name: instanceNames
+          description: Filter by multiple instance names (VictoriaLogs only). Supports repeated params or comma-separated values.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
           name: filename
+          schema:
+            type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels (VictoriaLogs only): FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: templateId
+          description: Filter by error template identifier (VictoriaLogs only).
           schema:
             type: string
         - in: query
@@ -4854,10 +4873,8 @@ paths:
           name: limit
           schema:
             type: string
-        - in: query
-          name: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: sortType
           schema:
@@ -4869,12 +4886,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/clusterRawLogResponse'
           description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -6047,9 +6070,31 @@ paths:
           schema:
             type: string
         - in: query
-          name: query
+          name: instanceNames
+          description: Filter by multiple instance names when logType is runninglog or errorlog.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: filename
+          description: Filter by source log filename when logType is runninglog or errorlog.
           schema:
             type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels when logType is runninglog or errorlog: FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: groupBy
+          description: 'Optional bucket breakdown dimension (supported value: level for runninglog and errorlog).'
+          schema:
+            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: minExecutionTime
           description: Minimum slow log execution time in seconds. Only applies when logType=slow.
@@ -6137,6 +6182,10 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -6165,7 +6214,26 @@ paths:
           schema:
             type: string
         - in: query
+          name: instanceNames
+          description: Filter by multiple instance names (VictoriaLogs only). Supports repeated params or comma-separated values.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
           name: filename
+          schema:
+            type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels (VictoriaLogs only): FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: templateId
+          description: Filter by error template identifier (VictoriaLogs only).
           schema:
             type: string
         - in: query
@@ -6180,10 +6248,8 @@ paths:
           required: true
           schema:
             type: string
-        - in: query
-          name: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: limit
           schema:
@@ -6199,12 +6265,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/clusterRawLogResponse'
           description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -6312,11 +6384,8 @@ paths:
             type: string
             default: csv
           description: 'Export format: csv, raw, jsonl. The JSON-style slow log export format is newline-delimited JSON (jsonl), not a single JSON array.'
-        - in: query
-          name: query
-          schema:
-            type: string
-          description: Optional search query
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: filename
           schema:
@@ -6332,6 +6401,20 @@ paths:
           schema:
             type: string
           description: Optional instance name filter
+        - in: query
+          name: instanceNames
+          description: Filter by multiple instance names when logType is runninglog or errorlog (VictoriaLogs only).
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels when logType is runninglog or errorlog (VictoriaLogs only): FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
         - in: query
           name: minExecutionTime
           description: Minimum slow log execution time in seconds. Only applies when logType=slow.
@@ -6409,7 +6492,9 @@ paths:
           schema:
             type: integer
             format: int64
-          description: Maximum number of lines to export. Defaults to 100000 if omitted
+            minimum: 1
+            maximum: 100000
+          description: Maximum number of lines to export, from 1 to 100000. Defaults to 100000 if omitted
       responses:
         '200':
           content:
@@ -6417,7 +6502,7 @@ paths:
               schema:
                 type: string
                 format: binary
-          description: File download
+          description: File download. If the export fails after the download starts, the transfer is interrupted instead of completing.
         '400':
           $ref: '#/components/responses/400'
         '401':
@@ -6426,6 +6511,10 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -6653,10 +6742,12 @@ paths:
         - $ref: '#/components/parameters/instanceName'
         - in: query
           name: maxLines
-          description: Maximum number of lines to export. Defaults to 100000 if omitted
+          description: Maximum number of lines to export, from 1 to 100000. Defaults to 100000 if omitted
           schema:
             type: integer
             format: int64
+            minimum: 1
+            maximum: 100000
       responses:
         '200':
           description: File download
@@ -25494,7 +25585,7 @@ paths:
     patch:
       operationId: updateDataChannel
       summary: Update a data channel
-      description: Update a new data channel.
+      description: Update a data channel. When isRestart is true, success means the update and restart request have been submitted to the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -25527,6 +25618,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
       x-codegen-request-body-name: body
@@ -25534,7 +25627,7 @@ paths:
     post:
       operationId: createDataChannelOps
       summary: Create a new data channel ops
-      description: Create a new data channel ops.
+      description: Submit an operation for a data channel. A successful restart request is processed asynchronously by the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -25557,13 +25650,15 @@ paths:
       responses:
         '204':
           content: {}
-          description: Returned when operation is completed successfully.
+          description: The operation was submitted successfully.
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
   /api/v1/organizations/{orgName}/replication/channel/{channelID}/events:
@@ -29294,6 +29389,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -29322,6 +29427,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -32223,6 +32338,22 @@ components:
         timestamp:
           type: integer
           format: int64
+        instanceName:
+          type: string
+          description: Instance name that produced the log entry
+          x-omitempty: true
+        componentName:
+          type: string
+          description: Component name that produced the log entry
+          x-omitempty: true
+        filename:
+          type: string
+          description: Source log filename
+          x-omitempty: true
+        level:
+          type: string
+          description: 'Normalized log level when recognized: FATAL, ERROR, WARNING, INFO, DEBUG'
+          x-omitempty: true
     clusterLogPagination:
       type: object
       description: Cluster log pagination is the pagination of the cluster log
@@ -32797,6 +32928,13 @@ components:
           format: double
           description: Average slow log execution time in seconds for this time bucket. Only returned for slow logs.
           x-omitempty: true
+        levelCounts:
+          type: object
+          description: Log counts grouped by level in this time bucket when groupBy=level
+          additionalProperties:
+            type: integer
+            format: int64
+          x-omitempty: true
     clusterLogHitsResponse:
       type: object
       description: Log hits histogram response with time-bucketed counts
@@ -32809,6 +32947,13 @@ components:
           type: integer
           format: int64
           x-omitempty: false
+        levelSummary:
+          type: object
+          description: Total log counts grouped by level across the queried window when groupBy=level
+          additionalProperties:
+            type: integer
+            format: int64
+          x-omitempty: true
     reconfigureCreate:
       description: ReconfigureCreate is the payload to reconfigure a KubeBlocks cluster
       properties:
@@ -32820,9 +32965,8 @@ components:
           description: config file name
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         rawContent:
           description: The raw content of the configuration file
@@ -38638,6 +38782,9 @@ components:
         type:
           description: The type of the parameter value
           type: string
+        itemType:
+          description: The element type when type is array (string, integer, number, or boolean)
+          type: string
         value:
           description: The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
           type: object
@@ -38805,9 +38952,8 @@ components:
           description: The configuration file to update. Required when modifying the content of a spec that contains multiple files.
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         parametersToRemove:
           description: Specify parameters list to be removed from the template
@@ -39518,6 +39664,12 @@ components:
           title: availableVersion
           type: array
           description: engine available versions
+          items:
+            type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
           items:
             type: string
         upgradeHistory:
@@ -42328,6 +42480,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step
@@ -48574,6 +48731,7 @@ components:
         - Pausing
         - Paused
         - Deleting
+        - Restarting
       type: string
     dataReplicationEndpointType:
       enum:
@@ -48918,6 +49076,9 @@ components:
     replicationObjectNode:
       type: object
       properties:
+        fullNodeName:
+          type: string
+          description: Full object path with each identifier escaped for the engine and joined by dots. Pass this value as nodeValue when expanding the node.
         nodeName:
           type: string
         nodeValue:
@@ -50496,6 +50657,18 @@ components:
         type: boolean
       required: false
       default: true
+    rawLogQuery:
+      in: query
+      name: query
+      description: Search text. For VictoriaLogs running and error logs, the whole query is matched as one phrase by default. Set queryMode to expression to combine search conditions.
+      schema:
+        type: string
+    rawLogQueryMode:
+      in: query
+      name: queryMode
+      description: 'Set to expression to use the supported subset of AIP-160 when searching VictoriaLogs running or error logs. Bare words and double-quoted phrases search the log message, just like the text field. Phrases containing Chinese, Japanese or Korean characters match as substrings. The : and = operators are interchangeable. The field determines how values match. The level field accepts severity names and engine aliases. The fields instance, component, filename and template_id require an exact, case-sensitive value. Use double quotes for phrases and complex values such as "pg-0" or "postgresql.log". Combine conditions with whitespace (implicit AND), uppercase AND, or uppercase OR. Negate with uppercase NOT or a leading minus (-). OR binds more tightly than AND or whitespace. Use parentheses to group conditions (up to 16 levels). Example: level:ERROR "connection refused" -checkpoint.'
+      schema:
+        type: string
     orgName:
       in: path
       name: orgName
