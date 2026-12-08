@@ -7022,6 +7022,44 @@ paths:
           $ref: '#/components/responses/409'
         '413':
           $ref: '#/components/responses/413'
+  /admin/v1/parameterTemplates/{paramTplID}/copy:
+    post:
+      operationId: copyParameterTemplate
+      summary: Copy parameter template to one or more organizations
+      description: Copy a non-private custom parameter template identified by paramTplID to one or more target organizations using a new template name. Copying requires a valid platform license. Source preconditions (valid template ID, active source organization, custom non-private source template on a licensed engine, and name differing from the source template name) are validated before copying. Target organizations are then processed independently, returning HTTP 200 once the batch is processed with successfully created templates (items) and per-organization failures (failures). HTTP 200 may contain an empty items list when every target organization fails. Target organizations must not be the system organization, and created templates are always non-private.
+      parameters:
+        - name: paramTplID
+          in: path
+          required: true
+          description: Source template ID returned by the parameter template list.
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/paramTplCopy'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/paramTplCopyResult'
+          description: Batch copy processed. Contains created templates in items and per-organization errors in failures; items may be empty if all target organizations failed.
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+      tags:
+        - parameterTemplate
+      x-codegen-request-body-name: body
   /admin/v1/databaseParameters:
     get:
       operationId: listDatabaseParameters
@@ -32252,7 +32290,7 @@ paths:
     patch:
       operationId: updateDataChannel
       summary: Update a data channel
-      description: Update a new data channel.
+      description: Update a data channel. When isRestart is true, success means the update and restart request have been submitted to the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -32285,6 +32323,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
       x-codegen-request-body-name: body
@@ -32972,7 +33012,7 @@ paths:
     post:
       operationId: createDataChannelOps
       summary: Create a new data channel ops
-      description: Create a new data channel ops.
+      description: Submit an operation for a data channel. A successful restart request is processed asynchronously by the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -32995,13 +33035,15 @@ paths:
       responses:
         '204':
           content: {}
-          description: Returned when operation is completed successfully.
+          description: The operation was submitted successfully.
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
   /admin/v1/organizations/{orgName}/replication/channel/{channelID}/events:
@@ -34721,6 +34763,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -34749,6 +34801,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -37714,6 +37776,9 @@ components:
         type:
           description: The type of the parameter value
           type: string
+        itemType:
+          description: The element type when type is array (string, integer, number, or boolean)
+          type: string
         value:
           description: The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
           type: object
@@ -37921,9 +37986,8 @@ components:
           description: The configuration file to update. Required when modifying the content of a spec that contains multiple files.
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         parametersToRemove:
           description: Specify parameters list to be removed from the template
@@ -38078,6 +38142,73 @@ components:
           type: array
           items:
             type: string
+    paramTplCopy:
+      description: Copy a custom parameter template to one or more target organizations
+      type: object
+      required:
+        - targetOrgNames
+        - name
+        - description
+      properties:
+        targetOrgNames:
+          description: Target organization names to copy the parameter template to. Duplicates are removed in the order of first occurrence.
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+        name:
+          description: Name of the copied parameter template. Must differ from the source template name and be unique within each target organization.
+          maxLength: 64
+          minLength: 3
+          pattern: ^[a-z]([-a-z0-9]*[a-z0-9])?$
+          type: string
+        description:
+          description: Description of the copied parameter template
+          maxLength: 128
+          minLength: 3
+          type: string
+    paramTplCopyFailureReason:
+      description: Machine-readable reason why copying to a target organization failed
+      type: string
+      enum:
+        - AlreadyExists
+        - NotFound
+        - BadRequest
+        - InternalError
+    paramTplCopyFailure:
+      description: Failure detail when copying a parameter template to a target organization
+      type: object
+      required:
+        - orgName
+        - reason
+        - message
+      properties:
+        orgName:
+          description: Name of the target organization where copying failed
+          type: string
+        reason:
+          $ref: '#/components/schemas/paramTplCopyFailureReason'
+        message:
+          description: User-facing error message describing why copying to this organization failed
+          type: string
+    paramTplCopyResult:
+      description: Result of copying a parameter template to target organizations. HTTP 200 indicates the batch was processed; items may be empty when every target organization fails.
+      type: object
+      required:
+        - items
+        - failures
+      properties:
+        items:
+          description: Parameter templates successfully created in target organizations
+          type: array
+          items:
+            $ref: '#/components/schemas/paramTplListItem'
+        failures:
+          description: Target organizations where copying failed
+          type: array
+          items:
+            $ref: '#/components/schemas/paramTplCopyFailure'
     databaseParameterType:
       type: string
       description: The type of the parameter value
@@ -41184,9 +41315,8 @@ components:
           description: config file name
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         rawContent:
           description: The raw content of the configuration file
@@ -48447,6 +48577,12 @@ components:
           description: engine available versions
           items:
             type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
+          items:
+            type: string
         upgradeHistory:
           title: upgradeHistory
           type: string
@@ -50437,6 +50573,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step
@@ -57443,6 +57584,9 @@ components:
     replicationObjectNode:
       type: object
       properties:
+        fullNodeName:
+          type: string
+          description: Full object path with each identifier escaped for the engine and joined by dots. Pass this value as nodeValue when expanding the node.
         nodeName:
           type: string
         nodeValue:
@@ -58514,6 +58658,7 @@ components:
         - Pausing
         - Paused
         - Deleting
+        - Restarting
       type: string
     dataReplicationEndpointType:
       enum:
