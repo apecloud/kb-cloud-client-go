@@ -664,6 +664,7 @@
 //   - [paramTplApi.importParameterTemplate]
 //   - [parameterApi.listParameterProps]
 //   - [parameterApi.listParametersHistory]
+//   - [parameterTemplateApi.copyParameterTemplate]
 //   - [parameterTemplateApi.createParameterTemplate]
 //   - [parameterTemplateApi.deleteParameterTemplate]
 //   - [parameterTemplateApi.exportParameterTemplateFromCluster]
