@@ -22,6 +22,7 @@ const (
 	ChannelStatusPausing      ChannelStatus = "Pausing"
 	ChannelStatusPaused       ChannelStatus = "Paused"
 	ChannelStatusDeleting     ChannelStatus = "Deleting"
+	ChannelStatusRestarting   ChannelStatus = "Restarting"
 )
 
 var allowedChannelStatusEnumValues = []ChannelStatus{
@@ -33,6 +34,7 @@ var allowedChannelStatusEnumValues = []ChannelStatus{
 	ChannelStatusPausing,
 	ChannelStatusPaused,
 	ChannelStatusDeleting,
+	ChannelStatusRestarting,
 }
 
 // GetAllowedValues returns the list of possible values.

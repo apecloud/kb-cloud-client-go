@@ -7,7 +7,8 @@ package kbcloud
 import "github.com/apecloud/kb-cloud-client-go/api/common"
 
 type MetricsOption struct {
-	ReplicationLag *MetricsOptionQuery `json:"replicationLag,omitempty"`
+	ReplicationLag      *MetricsOptionQuery `json:"replicationLag,omitempty"`
+	ReplicationLagBytes *MetricsOptionQuery `json:"replicationLagBytes,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -58,6 +59,34 @@ func (o *MetricsOption) SetReplicationLag(v MetricsOptionQuery) {
 	o.ReplicationLag = &v
 }
 
+// GetReplicationLagBytes returns the ReplicationLagBytes field value if set, zero value otherwise.
+func (o *MetricsOption) GetReplicationLagBytes() MetricsOptionQuery {
+	if o == nil || o.ReplicationLagBytes == nil {
+		var ret MetricsOptionQuery
+		return ret
+	}
+	return *o.ReplicationLagBytes
+}
+
+// GetReplicationLagBytesOk returns a tuple with the ReplicationLagBytes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MetricsOption) GetReplicationLagBytesOk() (*MetricsOptionQuery, bool) {
+	if o == nil || o.ReplicationLagBytes == nil {
+		return nil, false
+	}
+	return o.ReplicationLagBytes, true
+}
+
+// HasReplicationLagBytes returns a boolean if a field has been set.
+func (o *MetricsOption) HasReplicationLagBytes() bool {
+	return o != nil && o.ReplicationLagBytes != nil
+}
+
+// SetReplicationLagBytes gets a reference to the given MetricsOptionQuery and assigns it to the ReplicationLagBytes field.
+func (o *MetricsOption) SetReplicationLagBytes(v MetricsOptionQuery) {
+	o.ReplicationLagBytes = &v
+}
+
 // MarshalJSON serializes the struct using spec logic.
 func (o MetricsOption) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
@@ -66,6 +95,9 @@ func (o MetricsOption) MarshalJSON() ([]byte, error) {
 	}
 	if o.ReplicationLag != nil {
 		toSerialize["replicationLag"] = o.ReplicationLag
+	}
+	if o.ReplicationLagBytes != nil {
+		toSerialize["replicationLagBytes"] = o.ReplicationLagBytes
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -77,14 +109,15 @@ func (o MetricsOption) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *MetricsOption) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		ReplicationLag *MetricsOptionQuery `json:"replicationLag,omitempty"`
+		ReplicationLag      *MetricsOptionQuery `json:"replicationLag,omitempty"`
+		ReplicationLagBytes *MetricsOptionQuery `json:"replicationLagBytes,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"replicationLag"})
+		common.DeleteKeys(additionalProperties, &[]string{"replicationLag", "replicationLagBytes"})
 	} else {
 		return err
 	}
@@ -94,6 +127,10 @@ func (o *MetricsOption) UnmarshalJSON(bytes []byte) (err error) {
 		hasInvalidField = true
 	}
 	o.ReplicationLag = all.ReplicationLag
+	if all.ReplicationLagBytes != nil && all.ReplicationLagBytes.UnparsedObject != nil && o.UnparsedObject == nil {
+		hasInvalidField = true
+	}
+	o.ReplicationLagBytes = all.ReplicationLagBytes
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties
