@@ -19697,8 +19697,12 @@ components:
           items:
             $ref: '#/components/schemas/componentVolumeItem'
         codeShort:
-          description: Cluster main component codeShort
+          description: Component codeShort
           type: string
+        isMain:
+          description: Present and true only on the component selected as primary for the current cluster mode.
+          type: boolean
+          readOnly: true
         systemAccountSecretName:
           description: The name of the secret that contains the system account credentials
           type: string
@@ -19856,7 +19860,8 @@ components:
           type: string
           nullable: true
         codeShort:
-          description: Cluster main component codeShort
+          description: 'Deprecated: use the codeShort of the component marked isMain. This field is retained for compatibility.'
+          deprecated: true
           type: string
         displayName:
           description: Display name of cluster.

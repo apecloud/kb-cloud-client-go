@@ -79,7 +79,8 @@ type Cluster struct {
 	Backup *ClusterBackup `json:"backup,omitempty"`
 	// Specify a NodeGroup for the cluster
 	NodeGroup common.NullableString `json:"nodeGroup,omitempty"`
-	// Cluster main component codeShort
+	// Deprecated: use the codeShort of the component marked isMain. This field is retained for compatibility.
+	// Deprecated
 	CodeShort *string `json:"codeShort,omitempty"`
 	// Display name of cluster.
 	DisplayName *string `json:"displayName,omitempty"`
@@ -1164,6 +1165,7 @@ func (o *Cluster) UnsetNodeGroup() {
 }
 
 // GetCodeShort returns the CodeShort field value if set, zero value otherwise.
+// Deprecated
 func (o *Cluster) GetCodeShort() string {
 	if o == nil || o.CodeShort == nil {
 		var ret string
@@ -1174,6 +1176,7 @@ func (o *Cluster) GetCodeShort() string {
 
 // GetCodeShortOk returns a tuple with the CodeShort field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *Cluster) GetCodeShortOk() (*string, bool) {
 	if o == nil || o.CodeShort == nil {
 		return nil, false
@@ -1187,6 +1190,7 @@ func (o *Cluster) HasCodeShort() bool {
 }
 
 // SetCodeShort gets a reference to the given string and assigns it to the CodeShort field.
+// Deprecated
 func (o *Cluster) SetCodeShort(v string) {
 	o.CodeShort = &v
 }

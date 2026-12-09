@@ -26,8 +26,10 @@ type ComponentItem struct {
 	// StorageClass name
 	StorageClass *string               `json:"storageClass,omitempty"`
 	Volumes      []ComponentVolumeItem `json:"volumes,omitempty"`
-	// Cluster main component codeShort
+	// Component codeShort
 	CodeShort *string `json:"codeShort,omitempty"`
+	// Present and true only on the component selected as primary for the current cluster mode.
+	IsMain *bool `json:"isMain,omitempty"`
 	// The name of the secret that contains the system account credentials
 	SystemAccountSecretName *string `json:"systemAccountSecretName,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
@@ -332,6 +334,34 @@ func (o *ComponentItem) SetCodeShort(v string) {
 	o.CodeShort = &v
 }
 
+// GetIsMain returns the IsMain field value if set, zero value otherwise.
+func (o *ComponentItem) GetIsMain() bool {
+	if o == nil || o.IsMain == nil {
+		var ret bool
+		return ret
+	}
+	return *o.IsMain
+}
+
+// GetIsMainOk returns a tuple with the IsMain field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComponentItem) GetIsMainOk() (*bool, bool) {
+	if o == nil || o.IsMain == nil {
+		return nil, false
+	}
+	return o.IsMain, true
+}
+
+// HasIsMain returns a boolean if a field has been set.
+func (o *ComponentItem) HasIsMain() bool {
+	return o != nil && o.IsMain != nil
+}
+
+// SetIsMain gets a reference to the given bool and assigns it to the IsMain field.
+func (o *ComponentItem) SetIsMain(v bool) {
+	o.IsMain = &v
+}
+
 // GetSystemAccountSecretName returns the SystemAccountSecretName field value if set, zero value otherwise.
 func (o *ComponentItem) GetSystemAccountSecretName() string {
 	if o == nil || o.SystemAccountSecretName == nil {
@@ -396,6 +426,9 @@ func (o ComponentItem) MarshalJSON() ([]byte, error) {
 	if o.CodeShort != nil {
 		toSerialize["codeShort"] = o.CodeShort
 	}
+	if o.IsMain != nil {
+		toSerialize["isMain"] = o.IsMain
+	}
 	if o.SystemAccountSecretName != nil {
 		toSerialize["systemAccountSecretName"] = o.SystemAccountSecretName
 	}
@@ -419,6 +452,7 @@ func (o *ComponentItem) UnmarshalJSON(bytes []byte) (err error) {
 		StorageClass            *string               `json:"storageClass,omitempty"`
 		Volumes                 []ComponentVolumeItem `json:"volumes,omitempty"`
 		CodeShort               *string               `json:"codeShort,omitempty"`
+		IsMain                  *bool                 `json:"isMain,omitempty"`
 		SystemAccountSecretName *string               `json:"systemAccountSecretName,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
@@ -426,7 +460,7 @@ func (o *ComponentItem) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"name", "component", "compNum", "replicas", "classCode", "cpu", "memory", "storageClass", "volumes", "codeShort", "systemAccountSecretName"})
+		common.DeleteKeys(additionalProperties, &[]string{"name", "component", "compNum", "replicas", "classCode", "cpu", "memory", "storageClass", "volumes", "codeShort", "isMain", "systemAccountSecretName"})
 	} else {
 		return err
 	}
@@ -440,6 +474,7 @@ func (o *ComponentItem) UnmarshalJSON(bytes []byte) (err error) {
 	o.StorageClass = all.StorageClass
 	o.Volumes = all.Volumes
 	o.CodeShort = all.CodeShort
+	o.IsMain = all.IsMain
 	o.SystemAccountSecretName = all.SystemAccountSecretName
 
 	if len(additionalProperties) > 0 {
