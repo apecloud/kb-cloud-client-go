@@ -22482,7 +22482,7 @@ paths:
     patch:
       operationId: updateDataChannel
       summary: Update a data channel
-      description: Update a new data channel.
+      description: Update a data channel. When isRestart is true, success means the update and restart request have been submitted to the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -22515,6 +22515,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
       x-codegen-request-body-name: body
@@ -22765,7 +22767,7 @@ paths:
     post:
       operationId: createDataChannelOps
       summary: Create a new data channel ops
-      description: Create a new data channel ops.
+      description: Submit an operation for a data channel. A successful restart request is processed asynchronously by the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -22788,13 +22790,15 @@ paths:
       responses:
         '204':
           content: {}
-          description: Returned when operation is completed successfully.
+          description: The operation was submitted successfully.
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
   /api/v1/organizations/{orgName}/replication/channel/{channelID}/events:
@@ -42838,6 +42842,7 @@ components:
         - Pausing
         - Paused
         - Deleting
+        - Restarting
       type: string
     dataReplicationEndpointType:
       enum:
