@@ -7,14 +7,18 @@ package kbcloud
 import "github.com/apecloud/kb-cloud-client-go/api/common"
 
 type DataCheckTableSummary struct {
-	Schema       *string `json:"schema,omitempty"`
-	Tb           *string `json:"tb,omitempty"`
-	TargetSchema *string `json:"target_schema,omitempty"`
-	TargetTb     *string `json:"target_tb,omitempty"`
-	CheckedCount *int64  `json:"checked_count,omitempty"`
-	MissCount    *int64  `json:"miss_count,omitempty"`
-	DiffCount    *int64  `json:"diff_count,omitempty"`
-	SkipCount    *int64  `json:"skip_count,omitempty"`
+	// Source database for three-level table names (MSSQL).
+	Database *string `json:"database,omitempty"`
+	Schema   *string `json:"schema,omitempty"`
+	Tb       *string `json:"tb,omitempty"`
+	// Target database when routing changes the database.
+	TargetDatabase *string `json:"target_database,omitempty"`
+	TargetSchema   *string `json:"target_schema,omitempty"`
+	TargetTb       *string `json:"target_tb,omitempty"`
+	CheckedCount   *int64  `json:"checked_count,omitempty"`
+	MissCount      *int64  `json:"miss_count,omitempty"`
+	DiffCount      *int64  `json:"diff_count,omitempty"`
+	SkipCount      *int64  `json:"skip_count,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -35,6 +39,34 @@ func NewDataCheckTableSummary() *DataCheckTableSummary {
 func NewDataCheckTableSummaryWithDefaults() *DataCheckTableSummary {
 	this := DataCheckTableSummary{}
 	return &this
+}
+
+// GetDatabase returns the Database field value if set, zero value otherwise.
+func (o *DataCheckTableSummary) GetDatabase() string {
+	if o == nil || o.Database == nil {
+		var ret string
+		return ret
+	}
+	return *o.Database
+}
+
+// GetDatabaseOk returns a tuple with the Database field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataCheckTableSummary) GetDatabaseOk() (*string, bool) {
+	if o == nil || o.Database == nil {
+		return nil, false
+	}
+	return o.Database, true
+}
+
+// HasDatabase returns a boolean if a field has been set.
+func (o *DataCheckTableSummary) HasDatabase() bool {
+	return o != nil && o.Database != nil
+}
+
+// SetDatabase gets a reference to the given string and assigns it to the Database field.
+func (o *DataCheckTableSummary) SetDatabase(v string) {
+	o.Database = &v
 }
 
 // GetSchema returns the Schema field value if set, zero value otherwise.
@@ -91,6 +123,34 @@ func (o *DataCheckTableSummary) HasTb() bool {
 // SetTb gets a reference to the given string and assigns it to the Tb field.
 func (o *DataCheckTableSummary) SetTb(v string) {
 	o.Tb = &v
+}
+
+// GetTargetDatabase returns the TargetDatabase field value if set, zero value otherwise.
+func (o *DataCheckTableSummary) GetTargetDatabase() string {
+	if o == nil || o.TargetDatabase == nil {
+		var ret string
+		return ret
+	}
+	return *o.TargetDatabase
+}
+
+// GetTargetDatabaseOk returns a tuple with the TargetDatabase field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataCheckTableSummary) GetTargetDatabaseOk() (*string, bool) {
+	if o == nil || o.TargetDatabase == nil {
+		return nil, false
+	}
+	return o.TargetDatabase, true
+}
+
+// HasTargetDatabase returns a boolean if a field has been set.
+func (o *DataCheckTableSummary) HasTargetDatabase() bool {
+	return o != nil && o.TargetDatabase != nil
+}
+
+// SetTargetDatabase gets a reference to the given string and assigns it to the TargetDatabase field.
+func (o *DataCheckTableSummary) SetTargetDatabase(v string) {
+	o.TargetDatabase = &v
 }
 
 // GetTargetSchema returns the TargetSchema field value if set, zero value otherwise.
@@ -267,11 +327,17 @@ func (o DataCheckTableSummary) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.Database != nil {
+		toSerialize["database"] = o.Database
+	}
 	if o.Schema != nil {
 		toSerialize["schema"] = o.Schema
 	}
 	if o.Tb != nil {
 		toSerialize["tb"] = o.Tb
+	}
+	if o.TargetDatabase != nil {
+		toSerialize["target_database"] = o.TargetDatabase
 	}
 	if o.TargetSchema != nil {
 		toSerialize["target_schema"] = o.TargetSchema
@@ -301,26 +367,30 @@ func (o DataCheckTableSummary) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *DataCheckTableSummary) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Schema       *string `json:"schema,omitempty"`
-		Tb           *string `json:"tb,omitempty"`
-		TargetSchema *string `json:"target_schema,omitempty"`
-		TargetTb     *string `json:"target_tb,omitempty"`
-		CheckedCount *int64  `json:"checked_count,omitempty"`
-		MissCount    *int64  `json:"miss_count,omitempty"`
-		DiffCount    *int64  `json:"diff_count,omitempty"`
-		SkipCount    *int64  `json:"skip_count,omitempty"`
+		Database       *string `json:"database,omitempty"`
+		Schema         *string `json:"schema,omitempty"`
+		Tb             *string `json:"tb,omitempty"`
+		TargetDatabase *string `json:"target_database,omitempty"`
+		TargetSchema   *string `json:"target_schema,omitempty"`
+		TargetTb       *string `json:"target_tb,omitempty"`
+		CheckedCount   *int64  `json:"checked_count,omitempty"`
+		MissCount      *int64  `json:"miss_count,omitempty"`
+		DiffCount      *int64  `json:"diff_count,omitempty"`
+		SkipCount      *int64  `json:"skip_count,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"schema", "tb", "target_schema", "target_tb", "checked_count", "miss_count", "diff_count", "skip_count"})
+		common.DeleteKeys(additionalProperties, &[]string{"database", "schema", "tb", "target_database", "target_schema", "target_tb", "checked_count", "miss_count", "diff_count", "skip_count"})
 	} else {
 		return err
 	}
+	o.Database = all.Database
 	o.Schema = all.Schema
 	o.Tb = all.Tb
+	o.TargetDatabase = all.TargetDatabase
 	o.TargetSchema = all.TargetSchema
 	o.TargetTb = all.TargetTb
 	o.CheckedCount = all.CheckedCount

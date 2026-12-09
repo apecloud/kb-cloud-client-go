@@ -25494,7 +25494,7 @@ paths:
     patch:
       operationId: updateDataChannel
       summary: Update a data channel
-      description: Update a new data channel.
+      description: Update a data channel. When isRestart is true, success means the update and restart request have been submitted to the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -25527,6 +25527,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
       x-codegen-request-body-name: body
@@ -25534,7 +25536,7 @@ paths:
     post:
       operationId: createDataChannelOps
       summary: Create a new data channel ops
-      description: Create a new data channel ops.
+      description: Submit an operation for a data channel. A successful restart request is processed asynchronously by the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -25557,13 +25559,15 @@ paths:
       responses:
         '204':
           content: {}
-          description: Returned when operation is completed successfully.
+          description: The operation was submitted successfully.
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
   /api/v1/organizations/{orgName}/replication/channel/{channelID}/events:
@@ -26194,19 +26198,25 @@ paths:
           required: true
           schema:
             $ref: '#/components/schemas/dataCheckDetailType'
-        - description: Source schema or database. Required for snapshot checks.
+        - description: Source database. Required for MSSQL table queries. Omit for two-level table names.
+          in: query
+          name: database
+          required: false
+          schema:
+            type: string
+        - description: Source schema (database for MySQL). Required for table queries.
           in: query
           name: schema
           required: false
           schema:
             type: string
-        - description: Source table. Required for snapshot checks.
+        - description: Source table. Required for table queries.
           in: query
           name: table
           required: false
           schema:
             type: string
-        - description: Struct object key. Optional for struct checks; omitted to page all struct details.
+        - description: Complete struct object key. Omit to query all objects of the specified table.
           in: query
           name: key
           required: false
@@ -29294,6 +29304,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -29322,6 +29342,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -31475,8 +31505,12 @@ components:
           items:
             $ref: '#/components/schemas/componentVolumeItem'
         codeShort:
-          description: Cluster main component codeShort
+          description: Component codeShort
           type: string
+        isMain:
+          description: Present and true only on the component selected as primary for the current cluster mode.
+          type: boolean
+          readOnly: true
         systemAccountSecretName:
           description: The name of the secret that contains the system account credentials
           type: string
@@ -31646,7 +31680,8 @@ components:
           type: string
           nullable: true
         codeShort:
-          description: Cluster main component codeShort
+          description: 'Deprecated: use the codeShort of the component marked isMain. This field is retained for compatibility.'
+          deprecated: true
           type: string
         displayName:
           description: Display name of cluster.
@@ -32820,9 +32855,8 @@ components:
           description: config file name
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         rawContent:
           description: The raw content of the configuration file
@@ -38638,6 +38672,9 @@ components:
         type:
           description: The type of the parameter value
           type: string
+        itemType:
+          description: The element type when type is array (string, integer, number, or boolean)
+          type: string
         value:
           description: The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
           type: object
@@ -38805,9 +38842,8 @@ components:
           description: The configuration file to update. Required when modifying the content of a spec that contains multiple files.
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         parametersToRemove:
           description: Specify parameters list to be removed from the template
@@ -39518,6 +39554,12 @@ components:
           title: availableVersion
           type: array
           description: engine available versions
+          items:
+            type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
           items:
             type: string
         upgradeHistory:
@@ -42328,6 +42370,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step
@@ -48574,6 +48621,7 @@ components:
         - Pausing
         - Paused
         - Deleting
+        - Restarting
       type: string
     dataReplicationEndpointType:
       enum:
@@ -48918,6 +48966,9 @@ components:
     replicationObjectNode:
       type: object
       properties:
+        fullNodeName:
+          type: string
+          description: Full object path with each identifier escaped for the engine and joined by dots. Pass this value as nodeValue when expanding the node.
         nodeName:
           type: string
         nodeValue:
@@ -49224,10 +49275,16 @@ components:
     dataCheckTableSummary:
       type: object
       properties:
+        database:
+          type: string
+          description: Source database for three-level table names (MSSQL).
         schema:
           type: string
         tb:
           type: string
+        target_database:
+          type: string
+          description: Target database when routing changes the database.
         target_schema:
           type: string
         target_tb:
@@ -49333,12 +49390,19 @@ components:
         key:
           type: string
           description: Struct check object key. Present for struct details; omitted for snapshot row details.
+        database:
+          type: string
+          description: Source database for three-level table names (MSSQL).
         schema:
           type: string
           description: Source schema or database from the requested detail scope.
         tb:
           type: string
           description: Source table from the requested detail scope.
+        target_database:
+          type: string
+          description: Target database when routing changes the database.
+          nullable: true
         target_schema:
           type: string
           nullable: true
