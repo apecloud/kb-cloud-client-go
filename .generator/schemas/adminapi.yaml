@@ -7022,6 +7022,44 @@ paths:
           $ref: '#/components/responses/409'
         '413':
           $ref: '#/components/responses/413'
+  /admin/v1/parameterTemplates/{paramTplID}/copy:
+    post:
+      operationId: copyParameterTemplate
+      summary: Copy parameter template to one or more organizations
+      description: Copy a non-private custom parameter template identified by paramTplID to one or more target organizations using a new template name. Copying requires a valid platform license. Source preconditions (valid template ID, active source organization, custom non-private source template on a licensed engine, and name differing from the source template name) are validated before copying. Target organizations are then processed independently, returning HTTP 200 once the batch is processed with successfully created templates (items) and per-organization failures (failures). HTTP 200 may contain an empty items list when every target organization fails. Target organizations must not be the system organization, and created templates are always non-private.
+      parameters:
+        - name: paramTplID
+          in: path
+          required: true
+          description: Source template ID returned by the parameter template list.
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/paramTplCopy'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/paramTplCopyResult'
+          description: Batch copy processed. Contains created templates in items and per-organization errors in failures; items may be empty if all target organizations failed.
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+      tags:
+        - parameterTemplate
+      x-codegen-request-body-name: body
   /admin/v1/databaseParameters:
     get:
       operationId: listDatabaseParameters
@@ -10110,7 +10148,26 @@ paths:
           schema:
             type: string
         - in: query
+          name: instanceNames
+          description: Filter by multiple instance names (VictoriaLogs only). Supports repeated params or comma-separated values.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
           name: filename
+          schema:
+            type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels (VictoriaLogs only): FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: templateId
+          description: Filter by error template identifier (VictoriaLogs only).
           schema:
             type: string
         - in: query
@@ -10129,10 +10186,8 @@ paths:
           name: limit
           schema:
             type: string
-        - in: query
-          name: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: sortType
           schema:
@@ -10144,12 +10199,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/clusterRawLogResponse'
           description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -11224,7 +11285,26 @@ paths:
           schema:
             type: string
         - in: query
+          name: instanceNames
+          description: Filter by multiple instance names (VictoriaLogs only). Supports repeated params or comma-separated values.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
           name: filename
+          schema:
+            type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels (VictoriaLogs only): FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: templateId
+          description: Filter by error template identifier (VictoriaLogs only).
           schema:
             type: string
         - in: query
@@ -11239,10 +11319,8 @@ paths:
           required: true
           schema:
             type: string
-        - in: query
-          name: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: limit
           schema:
@@ -11258,12 +11336,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/clusterRawLogResponse'
           description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -11317,9 +11401,31 @@ paths:
           schema:
             type: string
         - in: query
-          name: query
+          name: instanceNames
+          description: Filter by multiple instance names when logType is runninglog or errorlog.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: filename
+          description: Filter by source log filename when logType is runninglog or errorlog.
           schema:
             type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels when logType is runninglog or errorlog: FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: groupBy
+          description: 'Optional bucket breakdown dimension (supported value: level for runninglog and errorlog).'
+          schema:
+            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: minExecutionTime
           description: Minimum slow log execution time in seconds. Only applies when logType=slow.
@@ -11407,6 +11513,184 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
+      tags:
+        - clusterLog
+        - shared
+  /admin/v1/organizations/{orgName}/clusters/{clusterName}/logs/export:
+    get:
+      description: Export cluster logs and return as a file download
+      summary: Export cluster logs
+      operationId: exportClusterLogs
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: logType
+          required: true
+          schema:
+            type: string
+          description: 'Log type: runninglog, errorlog, slow, auditlog'
+        - in: query
+          name: startTime
+          schema:
+            type: integer
+            format: int64
+          description: Start time in epoch nanoseconds. If omitted, exports from the earliest available log
+        - in: query
+          name: endTime
+          schema:
+            type: integer
+            format: int64
+          description: End time in epoch nanoseconds. If omitted, exports up to the latest available log
+        - in: query
+          name: format
+          schema:
+            type: string
+            default: csv
+          description: 'Export format: csv, raw, jsonl. The JSON-style slow log export format is newline-delimited JSON (jsonl), not a single JSON array.'
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
+        - in: query
+          name: filename
+          schema:
+            type: string
+          description: Optional log filename filter
+        - in: query
+          name: componentName
+          schema:
+            type: string
+          description: Optional component name filter
+        - in: query
+          name: instanceName
+          schema:
+            type: string
+          description: Optional instance name filter
+        - in: query
+          name: instanceNames
+          description: Filter by multiple instance names when logType is runninglog or errorlog (VictoriaLogs only).
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels when logType is runninglog or errorlog (VictoriaLogs only): FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: minExecutionTime
+          description: Minimum slow log execution time in seconds. Only applies when logType=slow.
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: maxExecutionTime
+          description: Maximum slow log execution time in seconds. Only applies when logType=slow.
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: minLockTime
+          description: Minimum slow log lock time in seconds. Only applies when logType=slow.
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: maxLockTime
+          description: Maximum slow log lock time in seconds. Only applies when logType=slow.
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: minRowsExamined
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: maxRowsExamined
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: minRowsSent
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: maxRowsSent
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: dbName
+          description: Filter slow logs whose database name contains this value.
+          schema:
+            type: string
+        - in: query
+          name: userName
+          description: Filter slow logs whose user name contains this value.
+          schema:
+            type: string
+        - in: query
+          name: clientIp
+          description: Filter slow logs whose client IP contains this value, or is within this CIDR range when the value is valid CIDR.
+          schema:
+            type: string
+        - in: query
+          name: appName
+          description: Filter slow logs whose application name contains this value.
+          schema:
+            type: string
+        - in: query
+          name: templateId
+          schema:
+            type: string
+        - in: query
+          name: unclassifiedOnly
+          schema:
+            type: boolean
+        - in: query
+          name: maxLines
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 100000
+          description: Maximum number of lines to export, from 1 to 100000. Defaults to 100000 if omitted
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: File download. If the export fails after the download starts, the transfer is interrupted instead of completing.
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -11634,10 +11918,12 @@ paths:
         - $ref: '#/components/parameters/instanceName'
         - in: query
           name: maxLines
-          description: Maximum number of lines to export. Defaults to 100000 if omitted
+          description: Maximum number of lines to export, from 1 to 100000. Defaults to 100000 if omitted
           schema:
             type: integer
             format: int64
+            minimum: 1
+            maximum: 100000
       responses:
         '200':
           description: File download
@@ -32252,7 +32538,7 @@ paths:
     patch:
       operationId: updateDataChannel
       summary: Update a data channel
-      description: Update a new data channel.
+      description: Update a data channel. When isRestart is true, success means the update and restart request have been submitted to the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -32285,6 +32571,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
       x-codegen-request-body-name: body
@@ -32885,19 +33173,25 @@ paths:
           required: true
           schema:
             $ref: '#/components/schemas/dataCheckDetailType'
-        - description: Source schema or database. Required for snapshot checks.
+        - description: Source database from the table summary (db). Omit for a two-level table path.
+          in: query
+          name: database
+          required: false
+          schema:
+            type: string
+        - description: Source schema (database for MySQL). Required for table queries.
           in: query
           name: schema
           required: false
           schema:
             type: string
-        - description: Source table. Required for snapshot checks.
+        - description: Source table. Required for table queries.
           in: query
           name: table
           required: false
           schema:
             type: string
-        - description: Struct object key. Optional for struct checks; omitted to page all struct details.
+        - description: Complete struct object key. Omit to query all objects of the specified table.
           in: query
           name: key
           required: false
@@ -32972,7 +33266,7 @@ paths:
     post:
       operationId: createDataChannelOps
       summary: Create a new data channel ops
-      description: Create a new data channel ops.
+      description: Submit an operation for a data channel. A successful restart request is processed asynchronously by the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -32995,13 +33289,15 @@ paths:
       responses:
         '204':
           content: {}
-          description: Returned when operation is completed successfully.
+          description: The operation was submitted successfully.
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
   /admin/v1/organizations/{orgName}/replication/channel/{channelID}/events:
@@ -36206,8 +36502,12 @@ components:
           items:
             $ref: '#/components/schemas/componentVolumeItem'
         codeShort:
-          description: Cluster main component codeShort
+          description: Component codeShort
           type: string
+        isMain:
+          description: Present and true only on the component selected as primary for the current cluster mode.
+          type: boolean
+          readOnly: true
         systemAccountSecretName:
           description: The name of the secret that contains the system account credentials
           type: string
@@ -36377,7 +36677,8 @@ components:
           type: string
           nullable: true
         codeShort:
-          description: Cluster main component codeShort
+          description: 'Deprecated: use the codeShort of the component marked isMain. This field is retained for compatibility.'
+          deprecated: true
           type: string
         displayName:
           description: Display name of cluster.
@@ -37734,6 +38035,9 @@ components:
         type:
           description: The type of the parameter value
           type: string
+        itemType:
+          description: The element type when type is array (string, integer, number, or boolean)
+          type: string
         value:
           description: The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
           type: object
@@ -37941,9 +38245,8 @@ components:
           description: The configuration file to update. Required when modifying the content of a spec that contains multiple files.
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         parametersToRemove:
           description: Specify parameters list to be removed from the template
@@ -38098,6 +38401,73 @@ components:
           type: array
           items:
             type: string
+    paramTplCopy:
+      description: Copy a custom parameter template to one or more target organizations
+      type: object
+      required:
+        - targetOrgNames
+        - name
+        - description
+      properties:
+        targetOrgNames:
+          description: Target organization names to copy the parameter template to. Duplicates are removed in the order of first occurrence.
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+        name:
+          description: Name of the copied parameter template. Must differ from the source template name and be unique within each target organization.
+          maxLength: 64
+          minLength: 3
+          pattern: ^[a-z]([-a-z0-9]*[a-z0-9])?$
+          type: string
+        description:
+          description: Description of the copied parameter template
+          maxLength: 128
+          minLength: 3
+          type: string
+    paramTplCopyFailureReason:
+      description: Machine-readable reason why copying to a target organization failed
+      type: string
+      enum:
+        - AlreadyExists
+        - NotFound
+        - BadRequest
+        - InternalError
+    paramTplCopyFailure:
+      description: Failure detail when copying a parameter template to a target organization
+      type: object
+      required:
+        - orgName
+        - reason
+        - message
+      properties:
+        orgName:
+          description: Name of the target organization where copying failed
+          type: string
+        reason:
+          $ref: '#/components/schemas/paramTplCopyFailureReason'
+        message:
+          description: User-facing error message describing why copying to this organization failed
+          type: string
+    paramTplCopyResult:
+      description: Result of copying a parameter template to target organizations. HTTP 200 indicates the batch was processed; items may be empty when every target organization fails.
+      type: object
+      required:
+        - items
+        - failures
+      properties:
+        items:
+          description: Parameter templates successfully created in target organizations
+          type: array
+          items:
+            $ref: '#/components/schemas/paramTplListItem'
+        failures:
+          description: Target organizations where copying failed
+          type: array
+          items:
+            $ref: '#/components/schemas/paramTplCopyFailure'
     databaseParameterType:
       type: string
       description: The type of the parameter value
@@ -40704,6 +41074,22 @@ components:
         timestamp:
           type: integer
           format: int64
+        instanceName:
+          type: string
+          description: Instance name that produced the log entry
+          x-omitempty: true
+        componentName:
+          type: string
+          description: Component name that produced the log entry
+          x-omitempty: true
+        filename:
+          type: string
+          description: Source log filename
+          x-omitempty: true
+        level:
+          type: string
+          description: 'Normalized log level when recognized: FATAL, ERROR, WARNING, INFO, DEBUG'
+          x-omitempty: true
     clusterLogPagination:
       type: object
       description: Cluster log pagination is the pagination of the cluster log
@@ -41181,6 +41567,13 @@ components:
           format: double
           description: Average slow log execution time in seconds for this time bucket. Only returned for slow logs.
           x-omitempty: true
+        levelCounts:
+          type: object
+          description: Log counts grouped by level in this time bucket when groupBy=level
+          additionalProperties:
+            type: integer
+            format: int64
+          x-omitempty: true
     clusterLogHitsResponse:
       type: object
       description: Log hits histogram response with time-bucketed counts
@@ -41193,6 +41586,13 @@ components:
           type: integer
           format: int64
           x-omitempty: false
+        levelSummary:
+          type: object
+          description: Total log counts grouped by level across the queried window when groupBy=level
+          additionalProperties:
+            type: integer
+            format: int64
+          x-omitempty: true
     reconfigureCreate:
       description: ReconfigureCreate is the payload to reconfigure a KubeBlocks cluster
       properties:
@@ -41204,9 +41604,8 @@ components:
           description: config file name
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         rawContent:
           description: The raw content of the configuration file
@@ -44390,7 +44789,7 @@ components:
           description: backupNums specifies the number of backups in the backupRepo
           type: integer
         capacity:
-          description: Capacity information for Admin backup repositories. Bucket usage may include data from other repositories; history is returned on the detail endpoint.
+          description: Capacity information for Admin backup repositories. Omitted unless the repository endpoint can be verified as belonging to a MinIO cluster in the environment's system namespace. Bucket usage may include data from other repositories; history is returned on the detail endpoint.
           readOnly: true
           $ref: '#/components/schemas/backupRepoCapacity'
         config:
@@ -57522,6 +57921,9 @@ components:
     replicationObjectNode:
       type: object
       properties:
+        fullNodeName:
+          type: string
+          description: Full object path with each identifier escaped for the engine and joined by dots. Pass this value as nodeValue when expanding the node.
         nodeName:
           type: string
         nodeValue:
@@ -58593,6 +58995,7 @@ components:
         - Pausing
         - Paused
         - Deleting
+        - Restarting
       type: string
     dataReplicationEndpointType:
       enum:
@@ -59113,10 +59516,16 @@ components:
     dataCheckTableSummary:
       type: object
       properties:
+        db:
+          type: string
+          description: Source database for three-level table names (MSSQL).
         schema:
           type: string
         tb:
           type: string
+        target_db:
+          type: string
+          description: Target database when routing changes the database.
         target_schema:
           type: string
         target_tb:
@@ -59222,12 +59631,19 @@ components:
         key:
           type: string
           description: Struct check object key. Present for struct details; omitted for snapshot row details.
+        db:
+          type: string
+          description: Source database for three-level table names (MSSQL).
         schema:
           type: string
           description: Source schema or database from the requested detail scope.
         tb:
           type: string
           description: Source table from the requested detail scope.
+        target_db:
+          type: string
+          description: Target database when routing changes the database.
+          nullable: true
         target_schema:
           type: string
           nullable: true
@@ -59401,6 +59817,18 @@ components:
         type: boolean
       required: false
       default: true
+    rawLogQuery:
+      in: query
+      name: query
+      description: Search text. For VictoriaLogs running and error logs, the whole query is matched as one phrase by default. Set queryMode to expression to combine search conditions.
+      schema:
+        type: string
+    rawLogQueryMode:
+      in: query
+      name: queryMode
+      description: 'Set to expression to use the supported subset of AIP-160 when searching VictoriaLogs running or error logs. Bare words and double-quoted phrases search the log message, just like the text field. Phrases containing Chinese, Japanese or Korean characters match as substrings. The : and = operators are interchangeable. The field determines how values match. The level field accepts severity names and engine aliases. The fields instance, component, filename and template_id require an exact, case-sensitive value. Use double quotes for phrases and complex values such as "pg-0" or "postgresql.log". Combine conditions with whitespace (implicit AND), uppercase AND, or uppercase OR. Negate with uppercase NOT or a leading minus (-). OR binds more tightly than AND or whitespace. Use parentheses to group conditions (up to 16 levels). Example: level:ERROR "connection refused" -checkpoint.'
+      schema:
+        type: string
     orgName:
       in: path
       name: orgName
