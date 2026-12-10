@@ -33173,7 +33173,7 @@ paths:
           required: true
           schema:
             $ref: '#/components/schemas/dataCheckDetailType'
-        - description: Source database. Required for MSSQL table queries. Omit for two-level table names.
+        - description: Source database from the table summary (db). Omit for a two-level table path.
           in: query
           name: database
           required: false
@@ -59468,14 +59468,14 @@ components:
     dataCheckTableSummary:
       type: object
       properties:
-        database:
+        db:
           type: string
           description: Source database for three-level table names (MSSQL).
         schema:
           type: string
         tb:
           type: string
-        target_database:
+        target_db:
           type: string
           description: Target database when routing changes the database.
         target_schema:
@@ -59583,7 +59583,7 @@ components:
         key:
           type: string
           description: Struct check object key. Present for struct details; omitted for snapshot row details.
-        database:
+        db:
           type: string
           description: Source database for three-level table names (MSSQL).
         schema:
@@ -59592,7 +59592,7 @@ components:
         tb:
           type: string
           description: Source table from the requested detail scope.
-        target_database:
+        target_db:
           type: string
           description: Target database when routing changes the database.
           nullable: true
