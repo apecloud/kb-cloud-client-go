@@ -186,6 +186,7 @@
 //   - [clusterApi.queryClusterMetrics]
 //   - [clusterApi.restartInstance]
 //   - [clusterApi.transitionClusterMode]
+//   - [clusterApi.updateClusterEndpointNodePort]
 //   - [clusterApi.updateSqlAudit]
 //   - [clusterApi.updateTDE]
 //   - [clusterApi.validateClusterCreation]
