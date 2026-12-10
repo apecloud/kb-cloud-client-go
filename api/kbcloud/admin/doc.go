@@ -233,6 +233,7 @@
 //   - [clusterLogApi.deleteClusterLogRetention]
 //   - [clusterLogApi.explainSlowLog]
 //   - [clusterLogApi.explainSlowLogTemplate]
+//   - [clusterLogApi.exportClusterLogs]
 //   - [clusterLogApi.getClusterLogRetention]
 //   - [clusterLogApi.getSlowLogStats]
 //   - [clusterLogApi.getSlowLogTemplate]
