@@ -860,6 +860,7 @@ func (a *DataReplicationApi) GetDataCheck(ctx _context.Context, orgName string, 
 
 // GetDataCheckDetailsOptionalParameters holds optional parameters for GetDataCheckDetails.
 type GetDataCheckDetailsOptionalParameters struct {
+	Database *string
 	Schema   *string
 	Table    *string
 	Key      *string
@@ -871,6 +872,12 @@ type GetDataCheckDetailsOptionalParameters struct {
 func NewGetDataCheckDetailsOptionalParameters() *GetDataCheckDetailsOptionalParameters {
 	this := GetDataCheckDetailsOptionalParameters{}
 	return &this
+}
+
+// WithDatabase sets the corresponding parameter name and returns the struct.
+func (r *GetDataCheckDetailsOptionalParameters) WithDatabase(database string) *GetDataCheckDetailsOptionalParameters {
+	r.Database = &database
+	return r
 }
 
 // WithSchema sets the corresponding parameter name and returns the struct.
@@ -942,6 +949,9 @@ func (a *DataReplicationApi) GetDataCheckDetails(ctx _context.Context, orgName s
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
 	localVarQueryParams.Add("type", common.ParameterToString(typeVar, ""))
+	if optionalParams.Database != nil {
+		localVarQueryParams.Add("database", common.ParameterToString(*optionalParams.Database, ""))
+	}
 	if optionalParams.Schema != nil {
 		localVarQueryParams.Add("schema", common.ParameterToString(*optionalParams.Schema, ""))
 	}
