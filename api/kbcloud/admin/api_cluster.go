@@ -2367,6 +2367,84 @@ func (a *ClusterApi) TransitionClusterMode(ctx _context.Context, orgName string,
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+// UpdateClusterEndpointNodePort Update the NodePort of an exposed cluster service.
+// Updates the nodePort of one port on a cluster-level exposed service.
+// Only services in cluster.spec.services are supported; services selected
+// by a sharding are rejected. The APIServer patches the KubeBlocks Cluster
+// spec and the KubeBlocks controller reconciles the Service.
+func (a *ClusterApi) UpdateClusterEndpointNodePort(ctx _context.Context, orgName string, clusterName string, serviceName string, portName string, body EndpointNodePortUpdate) (*_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod = _nethttp.MethodPatch
+		localVarPostBody   interface{}
+	)
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "cluster",
+		OperationID: "updateClusterEndpointNodePort",
+		Path:        "/admin/v1/organizations/{orgName}/clusters/{clusterName}/endpoints/{serviceName}/ports/{portName}",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".ClusterApi.UpdateClusterEndpointNodePort")
+	if err != nil {
+		return nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/v1/organizations/{orgName}/clusters/{clusterName}/endpoints/{serviceName}/ports/{portName}"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterName"+"}", _neturl.PathEscape(common.ParameterToString(clusterName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"serviceName"+"}", _neturl.PathEscape(common.ParameterToString(serviceName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"portName"+"}", _neturl.PathEscape(common.ParameterToString(portName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	localVarHeaderParams["Content-Type"] = "application/json"
+	localVarHeaderParams["Accept"] = "*/*"
+
+	// body params
+	localVarPostBody = &body
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 409 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
 // UpdateSqlAudit Update SQL audit log status.
 // Enable or disable SQL audit log for a cluster component
 func (a *ClusterApi) UpdateSqlAudit(ctx _context.Context, orgName string, clusterName string, body SqlAuditRequest) (SqlAuditResponse, *_nethttp.Response, error) {

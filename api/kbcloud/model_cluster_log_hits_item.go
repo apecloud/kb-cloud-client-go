@@ -12,6 +12,8 @@ type ClusterLogHitsItem struct {
 	Count     *int64 `json:"count,omitempty"`
 	// Average slow log execution time in seconds for this time bucket. Only returned for slow logs.
 	AvgExecutionTime *float64 `json:"avgExecutionTime,omitempty"`
+	// Log counts grouped by level in this time bucket when groupBy=level
+	LevelCounts map[string]int64 `json:"levelCounts,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -118,6 +120,34 @@ func (o *ClusterLogHitsItem) SetAvgExecutionTime(v float64) {
 	o.AvgExecutionTime = &v
 }
 
+// GetLevelCounts returns the LevelCounts field value if set, zero value otherwise.
+func (o *ClusterLogHitsItem) GetLevelCounts() map[string]int64 {
+	if o == nil || o.LevelCounts == nil {
+		var ret map[string]int64
+		return ret
+	}
+	return o.LevelCounts
+}
+
+// GetLevelCountsOk returns a tuple with the LevelCounts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterLogHitsItem) GetLevelCountsOk() (*map[string]int64, bool) {
+	if o == nil || o.LevelCounts == nil {
+		return nil, false
+	}
+	return &o.LevelCounts, true
+}
+
+// HasLevelCounts returns a boolean if a field has been set.
+func (o *ClusterLogHitsItem) HasLevelCounts() bool {
+	return o != nil && o.LevelCounts != nil
+}
+
+// SetLevelCounts gets a reference to the given map[string]int64 and assigns it to the LevelCounts field.
+func (o *ClusterLogHitsItem) SetLevelCounts(v map[string]int64) {
+	o.LevelCounts = v
+}
+
 // MarshalJSON serializes the struct using spec logic.
 func (o ClusterLogHitsItem) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
@@ -133,6 +163,9 @@ func (o ClusterLogHitsItem) MarshalJSON() ([]byte, error) {
 	if o.AvgExecutionTime != nil {
 		toSerialize["avgExecutionTime"] = o.AvgExecutionTime
 	}
+	if o.LevelCounts != nil {
+		toSerialize["levelCounts"] = o.LevelCounts
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -143,22 +176,24 @@ func (o ClusterLogHitsItem) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ClusterLogHitsItem) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Timestamp        *int64   `json:"timestamp,omitempty"`
-		Count            *int64   `json:"count,omitempty"`
-		AvgExecutionTime *float64 `json:"avgExecutionTime,omitempty"`
+		Timestamp        *int64           `json:"timestamp,omitempty"`
+		Count            *int64           `json:"count,omitempty"`
+		AvgExecutionTime *float64         `json:"avgExecutionTime,omitempty"`
+		LevelCounts      map[string]int64 `json:"levelCounts,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"timestamp", "count", "avgExecutionTime"})
+		common.DeleteKeys(additionalProperties, &[]string{"timestamp", "count", "avgExecutionTime", "levelCounts"})
 	} else {
 		return err
 	}
 	o.Timestamp = all.Timestamp
 	o.Count = all.Count
 	o.AvgExecutionTime = all.AvgExecutionTime
+	o.LevelCounts = all.LevelCounts
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties

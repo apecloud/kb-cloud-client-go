@@ -17,39 +17,37 @@ import (
 // CredentialKeyApi service type
 type CredentialKeyApi common.Service
 
-// CreateEngineCredentialKey Create a credential key version.
-func (a *CredentialKeyApi) CreateEngineCredentialKey(ctx _context.Context, engineName string, body CredentialKeyCreate) (CredentialKeyMetadata, *_nethttp.Response, error) {
+// ListEngineCredentialKeyClusters List live and recoverable clusters bound to this key.
+func (a *CredentialKeyApi) ListEngineCredentialKeyClusters(ctx _context.Context, engineName string, keyId string) (interface{}, *_nethttp.Response, error) {
 	var (
-		localVarHTTPMethod  = _nethttp.MethodPost
+		localVarHTTPMethod  = _nethttp.MethodGet
 		localVarPostBody    interface{}
-		localVarReturnValue CredentialKeyMetadata
+		localVarReturnValue interface{}
 	)
 
 	// Add api info to context
 	apiInfo := common.APIInfo{
 		Tag:         "credentialKey",
-		OperationID: "createEngineCredentialKey",
-		Path:        "/admin/v1/credentialKeyEngines/{engineName}/keys",
+		OperationID: "listEngineCredentialKeyClusters",
+		Path:        "/admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}/clusters",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
 
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".CredentialKeyApi.CreateEngineCredentialKey")
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".CredentialKeyApi.ListEngineCredentialKeyClusters")
 	if err != nil {
 		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/v1/credentialKeyEngines/{engineName}/keys"
+	localVarPath := localBasePath + "/admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}/clusters"
 	localVarPath = strings.Replace(localVarPath, "{"+"engineName"+"}", _neturl.PathEscape(common.ParameterToString(engineName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"keyId"+"}", _neturl.PathEscape(common.ParameterToString(keyId, "")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
-	localVarHeaderParams["Content-Type"] = "application/json"
 	localVarHeaderParams["Accept"] = "application/json"
 
-	// body params
-	localVarPostBody = &body
 	common.SetAuthKeys(
 		ctx,
 		&localVarHeaderParams,
@@ -75,7 +73,7 @@ func (a *CredentialKeyApi) CreateEngineCredentialKey(ctx _context.Context, engin
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 409 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -176,36 +174,39 @@ func (a *CredentialKeyApi) ListEngineCredentialKeys(ctx _context.Context, engine
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// SetDefaultEngineCredentialKey Select the default credential key for new clusters.
-func (a *CredentialKeyApi) SetDefaultEngineCredentialKey(ctx _context.Context, engineName string, keyId string) (*_nethttp.Response, error) {
+// RotateEngineCredentialKey Create and activate the credential key for future clusters.
+func (a *CredentialKeyApi) RotateEngineCredentialKey(ctx _context.Context, engineName string, body CredentialKeyCreate) (CredentialKeyMetadata, *_nethttp.Response, error) {
 	var (
-		localVarHTTPMethod = _nethttp.MethodPut
-		localVarPostBody   interface{}
+		localVarHTTPMethod  = _nethttp.MethodPost
+		localVarPostBody    interface{}
+		localVarReturnValue CredentialKeyMetadata
 	)
 
 	// Add api info to context
 	apiInfo := common.APIInfo{
 		Tag:         "credentialKey",
-		OperationID: "setDefaultEngineCredentialKey",
-		Path:        "/admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}/default",
+		OperationID: "rotateEngineCredentialKey",
+		Path:        "/admin/v1/credentialKeyEngines/{engineName}/keys",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
 
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".CredentialKeyApi.SetDefaultEngineCredentialKey")
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".CredentialKeyApi.RotateEngineCredentialKey")
 	if err != nil {
-		return nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}/default"
+	localVarPath := localBasePath + "/admin/v1/credentialKeyEngines/{engineName}/keys"
 	localVarPath = strings.Replace(localVarPath, "{"+"engineName"+"}", _neturl.PathEscape(common.ParameterToString(engineName, "")), -1)
-	localVarPath = strings.Replace(localVarPath, "{"+"keyId"+"}", _neturl.PathEscape(common.ParameterToString(keyId, "")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
-	localVarHeaderParams["Accept"] = "*/*"
+	localVarHeaderParams["Content-Type"] = "application/json"
+	localVarHeaderParams["Accept"] = "application/json"
 
+	// body params
+	localVarPostBody = &body
 	common.SetAuthKeys(
 		ctx,
 		&localVarHeaderParams,
@@ -213,17 +214,17 @@ func (a *CredentialKeyApi) SetDefaultEngineCredentialKey(ctx _context.Context, e
 	)
 	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
 	if err != nil {
-		return nil, err
+		return localVarReturnValue, nil, err
 	}
 
 	localVarHTTPResponse, err := a.Client.CallAPI(req)
 	if err != nil || localVarHTTPResponse == nil {
-		return localVarHTTPResponse, err
+		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	localVarBody, err := common.ReadBody(localVarHTTPResponse)
 	if err != nil {
-		return localVarHTTPResponse, err
+		return localVarReturnValue, localVarHTTPResponse, err
 	}
 
 	if localVarHTTPResponse.StatusCode >= 300 {
@@ -231,18 +232,27 @@ func (a *CredentialKeyApi) SetDefaultEngineCredentialKey(ctx _context.Context, e
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 409 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
-				return localVarHTTPResponse, newErr
+				return localVarReturnValue, localVarHTTPResponse, newErr
 			}
 			newErr.ErrorModel = v
 		}
-		return localVarHTTPResponse, newErr
+		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
 
-	return localVarHTTPResponse, nil
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
 // NewCredentialKeyApi Returns NewCredentialKeyApi.
