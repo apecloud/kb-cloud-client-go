@@ -23,6 +23,7 @@ const (
 	InspectionScriptCategoryVacuumWraparound InspectionScriptCategory = "vacuumWraparound"
 	InspectionScriptCategoryBackup           InspectionScriptCategory = "backup"
 	InspectionScriptCategorySecurity         InspectionScriptCategory = "security"
+	InspectionScriptCategoryConfiguration    InspectionScriptCategory = "configuration"
 )
 
 var allowedInspectionScriptCategoryEnumValues = []InspectionScriptCategory{
@@ -34,6 +35,7 @@ var allowedInspectionScriptCategoryEnumValues = []InspectionScriptCategory{
 	InspectionScriptCategoryVacuumWraparound,
 	InspectionScriptCategoryBackup,
 	InspectionScriptCategorySecurity,
+	InspectionScriptCategoryConfiguration,
 }
 
 // GetAllowedValues returns the list of possible values.

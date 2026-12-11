@@ -7,8 +7,12 @@ package admin
 import "github.com/apecloud/kb-cloud-client-go/api/common"
 
 type DataCheckTableSummary struct {
-	Schema       *string `json:"schema,omitempty"`
-	Tb           *string `json:"tb,omitempty"`
+	// Source database for three-level table names (MSSQL).
+	Db     *string `json:"db,omitempty"`
+	Schema *string `json:"schema,omitempty"`
+	Tb     *string `json:"tb,omitempty"`
+	// Target database when routing changes the database.
+	TargetDb     *string `json:"target_db,omitempty"`
 	TargetSchema *string `json:"target_schema,omitempty"`
 	TargetTb     *string `json:"target_tb,omitempty"`
 	CheckedCount *int64  `json:"checked_count,omitempty"`
@@ -35,6 +39,34 @@ func NewDataCheckTableSummary() *DataCheckTableSummary {
 func NewDataCheckTableSummaryWithDefaults() *DataCheckTableSummary {
 	this := DataCheckTableSummary{}
 	return &this
+}
+
+// GetDb returns the Db field value if set, zero value otherwise.
+func (o *DataCheckTableSummary) GetDb() string {
+	if o == nil || o.Db == nil {
+		var ret string
+		return ret
+	}
+	return *o.Db
+}
+
+// GetDbOk returns a tuple with the Db field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataCheckTableSummary) GetDbOk() (*string, bool) {
+	if o == nil || o.Db == nil {
+		return nil, false
+	}
+	return o.Db, true
+}
+
+// HasDb returns a boolean if a field has been set.
+func (o *DataCheckTableSummary) HasDb() bool {
+	return o != nil && o.Db != nil
+}
+
+// SetDb gets a reference to the given string and assigns it to the Db field.
+func (o *DataCheckTableSummary) SetDb(v string) {
+	o.Db = &v
 }
 
 // GetSchema returns the Schema field value if set, zero value otherwise.
@@ -91,6 +123,34 @@ func (o *DataCheckTableSummary) HasTb() bool {
 // SetTb gets a reference to the given string and assigns it to the Tb field.
 func (o *DataCheckTableSummary) SetTb(v string) {
 	o.Tb = &v
+}
+
+// GetTargetDb returns the TargetDb field value if set, zero value otherwise.
+func (o *DataCheckTableSummary) GetTargetDb() string {
+	if o == nil || o.TargetDb == nil {
+		var ret string
+		return ret
+	}
+	return *o.TargetDb
+}
+
+// GetTargetDbOk returns a tuple with the TargetDb field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataCheckTableSummary) GetTargetDbOk() (*string, bool) {
+	if o == nil || o.TargetDb == nil {
+		return nil, false
+	}
+	return o.TargetDb, true
+}
+
+// HasTargetDb returns a boolean if a field has been set.
+func (o *DataCheckTableSummary) HasTargetDb() bool {
+	return o != nil && o.TargetDb != nil
+}
+
+// SetTargetDb gets a reference to the given string and assigns it to the TargetDb field.
+func (o *DataCheckTableSummary) SetTargetDb(v string) {
+	o.TargetDb = &v
 }
 
 // GetTargetSchema returns the TargetSchema field value if set, zero value otherwise.
@@ -267,11 +327,17 @@ func (o DataCheckTableSummary) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.Db != nil {
+		toSerialize["db"] = o.Db
+	}
 	if o.Schema != nil {
 		toSerialize["schema"] = o.Schema
 	}
 	if o.Tb != nil {
 		toSerialize["tb"] = o.Tb
+	}
+	if o.TargetDb != nil {
+		toSerialize["target_db"] = o.TargetDb
 	}
 	if o.TargetSchema != nil {
 		toSerialize["target_schema"] = o.TargetSchema
@@ -301,8 +367,10 @@ func (o DataCheckTableSummary) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *DataCheckTableSummary) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
+		Db           *string `json:"db,omitempty"`
 		Schema       *string `json:"schema,omitempty"`
 		Tb           *string `json:"tb,omitempty"`
+		TargetDb     *string `json:"target_db,omitempty"`
 		TargetSchema *string `json:"target_schema,omitempty"`
 		TargetTb     *string `json:"target_tb,omitempty"`
 		CheckedCount *int64  `json:"checked_count,omitempty"`
@@ -315,12 +383,14 @@ func (o *DataCheckTableSummary) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"schema", "tb", "target_schema", "target_tb", "checked_count", "miss_count", "diff_count", "skip_count"})
+		common.DeleteKeys(additionalProperties, &[]string{"db", "schema", "tb", "target_db", "target_schema", "target_tb", "checked_count", "miss_count", "diff_count", "skip_count"})
 	} else {
 		return err
 	}
+	o.Db = all.Db
 	o.Schema = all.Schema
 	o.Tb = all.Tb
+	o.TargetDb = all.TargetDb
 	o.TargetSchema = all.TargetSchema
 	o.TargetTb = all.TargetTb
 	o.CheckedCount = all.CheckedCount
