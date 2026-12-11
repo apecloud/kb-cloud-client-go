@@ -11,8 +11,8 @@ import (
 type PostgresqlSQLWindowResponse struct {
 	Window *PostgresqlSQLWindow       `json:"window,omitempty"`
 	Status *PostgresqlSQLWindowStatus `json:"status,omitempty"`
-	// A wholly empty interval bracketed only by external restart anchors returns empty with insufficient_coverage. collector_restart requires positive overlap with a restart gap and adds no missing batches.
-	Reasons []string `json:"reasons,omitempty"`
+	// A wholly empty interval bracketed only by external restart anchors returns empty with insufficient_coverage. collector_restart requires positive overlap with a restart gap and adds no missing batches. Distinct reasons are returned in the enumeration order.
+	Reasons []PostgresqlSQLWindowReason `json:"reasons,omitempty"`
 	// Collection-level completeness before database, user or SQL filtering. A complete window has continuous snapshot links and at least 95% time coverage. expectedCollections is for display only. Lookahead coverage is excluded from counts, time coverage and SQL totals.
 	Coverage *PostgresqlSQLWindowCoverage `json:"coverage,omitempty"`
 	Items    []PostgresqlSQLWindowItem    `json:"items,omitempty"`
@@ -95,9 +95,9 @@ func (o *PostgresqlSQLWindowResponse) SetStatus(v PostgresqlSQLWindowStatus) {
 }
 
 // GetReasons returns the Reasons field value if set, zero value otherwise.
-func (o *PostgresqlSQLWindowResponse) GetReasons() []string {
+func (o *PostgresqlSQLWindowResponse) GetReasons() []PostgresqlSQLWindowReason {
 	if o == nil || o.Reasons == nil {
-		var ret []string
+		var ret []PostgresqlSQLWindowReason
 		return ret
 	}
 	return o.Reasons
@@ -105,7 +105,7 @@ func (o *PostgresqlSQLWindowResponse) GetReasons() []string {
 
 // GetReasonsOk returns a tuple with the Reasons field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *PostgresqlSQLWindowResponse) GetReasonsOk() (*[]string, bool) {
+func (o *PostgresqlSQLWindowResponse) GetReasonsOk() (*[]PostgresqlSQLWindowReason, bool) {
 	if o == nil || o.Reasons == nil {
 		return nil, false
 	}
@@ -117,8 +117,8 @@ func (o *PostgresqlSQLWindowResponse) HasReasons() bool {
 	return o != nil && o.Reasons != nil
 }
 
-// SetReasons gets a reference to the given []string and assigns it to the Reasons field.
-func (o *PostgresqlSQLWindowResponse) SetReasons(v []string) {
+// SetReasons gets a reference to the given []PostgresqlSQLWindowReason and assigns it to the Reasons field.
+func (o *PostgresqlSQLWindowResponse) SetReasons(v []PostgresqlSQLWindowReason) {
 	o.Reasons = v
 }
 
@@ -211,7 +211,7 @@ func (o *PostgresqlSQLWindowResponse) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Window   *PostgresqlSQLWindow         `json:"window,omitempty"`
 		Status   *PostgresqlSQLWindowStatus   `json:"status,omitempty"`
-		Reasons  []string                     `json:"reasons,omitempty"`
+		Reasons  []PostgresqlSQLWindowReason  `json:"reasons,omitempty"`
 		Coverage *PostgresqlSQLWindowCoverage `json:"coverage,omitempty"`
 		Items    []PostgresqlSQLWindowItem    `json:"items,omitempty"`
 	}{}

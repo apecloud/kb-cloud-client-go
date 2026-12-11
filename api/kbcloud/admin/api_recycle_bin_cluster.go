@@ -18,7 +18,7 @@ import (
 type RecycleBinClusterApi common.Service
 
 // DeleteRecycleBinCluster Delete cluster from the Recycle Bin of the Org.
-func (a *RecycleBinClusterApi) DeleteRecycleBinCluster(ctx _context.Context, orgName string, clusterName string, isDeleteBackup bool) (*_nethttp.Response, error) {
+func (a *RecycleBinClusterApi) DeleteRecycleBinCluster(ctx _context.Context, orgName string, clusterName string) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodDelete
 		localVarPostBody   interface{}
@@ -45,7 +45,6 @@ func (a *RecycleBinClusterApi) DeleteRecycleBinCluster(ctx _context.Context, org
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
-	localVarQueryParams.Add("isDeleteBackup", common.ParameterToString(isDeleteBackup, ""))
 	localVarHeaderParams["Accept"] = "application/json"
 
 	common.SetAuthKeys(

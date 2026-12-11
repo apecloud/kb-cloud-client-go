@@ -65,6 +65,8 @@ tags:
     description: Metering APIs
   - name: import
     description: Data Import APIs
+  - name: proxysql
+    description: ProxySQL Backend Routing and Admin SQL APIs
   - name: SLA
     description: SLA APIs
   - name: platformComponent
@@ -5337,6 +5339,63 @@ paths:
       tags:
         - cluster
         - shared
+  /admin/v1/organizations/{orgName}/clusters/{clusterName}/endpoints/{serviceName}/ports/{portName}:
+    patch:
+      operationId: updateClusterEndpointNodePort
+      summary: Update the NodePort of an exposed cluster service
+      description: |
+        Updates the nodePort of one port on a cluster-level exposed service.
+        Only services in cluster.spec.services are supported; services selected
+        by a sharding are rejected. The APIServer patches the KubeBlocks Cluster
+        spec and the KubeBlocks controller reconciles the Service.
+      parameters:
+        - description: name of the Org
+          in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - description: name of the KubeBlocks cluster
+          in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - description: name of the exposed Kubernetes Service
+          in: path
+          name: serviceName
+          required: true
+          schema:
+            type: string
+        - description: name of the Service port
+          in: path
+          name: portName
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/endpointNodePortUpdate'
+        required: true
+      responses:
+        '204':
+          description: NodePort updated
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+      tags:
+        - cluster
+        - shared
+      x-codegen-request-body-name: body
   /admin/v1/organizations/{orgName}/clusters/{clusterName}/sqlAudit:
     get:
       operationId: getSqlAudit
@@ -6784,6 +6843,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/paramTplListItem'
           description: OK
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -6955,6 +7016,106 @@ paths:
       tags:
         - parameterTemplate
         - shared
+      x-codegen-request-body-name: body
+  /admin/v1/parameterTemplates/{paramTplID}/export:
+    get:
+      operationId: exportParameterTemplate
+      summary: Download one parameter template as YAML
+      description: Uses the same read permission and record visibility as template details for both system default and organization custom templates. Returns all stored files and comments. Import validates the target engine, component and file layout.
+      tags:
+        - paramTpl
+      parameters:
+        - name: paramTplID
+          in: path
+          required: true
+          description: Template ID returned by the parameter template list.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Complete portable template
+          content:
+            application/yaml:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+  /admin/v1/parameterTemplates/import:
+    post:
+      operationId: importParameterTemplate
+      summary: Create an organization parameter template from one YAML document
+      tags:
+        - paramTpl
+      parameters:
+        - name: orgName
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/parameterTemplateImportRequest'
+      responses:
+        '201':
+          description: Created template and validation warnings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/parameterTemplateImportResult'
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '413':
+          $ref: '#/components/responses/413'
+  /admin/v1/parameterTemplates/{paramTplID}/copy:
+    post:
+      operationId: copyParameterTemplate
+      summary: Copy parameter template to one or more organizations
+      description: Copy a non-private custom parameter template identified by paramTplID to one or more target organizations using a new template name. Copying requires a valid platform license. Source preconditions (valid template ID, active source organization, custom non-private source template on a licensed engine, and name differing from the source template name) are validated before copying. Target organizations are then processed independently, returning HTTP 200 once the batch is processed with successfully created templates (items) and per-organization failures (failures). HTTP 200 may contain an empty items list when every target organization fails. Target organizations must not be the system organization, and created templates are always non-private.
+      parameters:
+        - name: paramTplID
+          in: path
+          required: true
+          description: Source template ID returned by the parameter template list.
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/paramTplCopy'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/paramTplCopyResult'
+          description: Batch copy processed. Contains created templates in items and per-organization errors in failures; items may be empty if all target organizations failed.
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+      tags:
+        - parameterTemplate
       x-codegen-request-body-name: body
   /admin/v1/databaseParameters:
     get:
@@ -10044,7 +10205,26 @@ paths:
           schema:
             type: string
         - in: query
+          name: instanceNames
+          description: Filter by multiple instance names (VictoriaLogs only). Supports repeated params or comma-separated values.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
           name: filename
+          schema:
+            type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels (VictoriaLogs only): FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: templateId
+          description: Filter by error template identifier (VictoriaLogs only).
           schema:
             type: string
         - in: query
@@ -10063,10 +10243,8 @@ paths:
           name: limit
           schema:
             type: string
-        - in: query
-          name: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: sortType
           schema:
@@ -10078,12 +10256,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/clusterRawLogResponse'
           description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -11158,7 +11342,26 @@ paths:
           schema:
             type: string
         - in: query
+          name: instanceNames
+          description: Filter by multiple instance names (VictoriaLogs only). Supports repeated params or comma-separated values.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
           name: filename
+          schema:
+            type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels (VictoriaLogs only): FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: templateId
+          description: Filter by error template identifier (VictoriaLogs only).
           schema:
             type: string
         - in: query
@@ -11173,10 +11376,8 @@ paths:
           required: true
           schema:
             type: string
-        - in: query
-          name: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: limit
           schema:
@@ -11192,12 +11393,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/clusterRawLogResponse'
           description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -11251,9 +11458,31 @@ paths:
           schema:
             type: string
         - in: query
-          name: query
+          name: instanceNames
+          description: Filter by multiple instance names when logType is runninglog or errorlog.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: filename
+          description: Filter by source log filename when logType is runninglog or errorlog.
           schema:
             type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels when logType is runninglog or errorlog: FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: groupBy
+          description: 'Optional bucket breakdown dimension (supported value: level for runninglog and errorlog).'
+          schema:
+            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: minExecutionTime
           description: Minimum slow log execution time in seconds. Only applies when logType=slow.
@@ -11341,6 +11570,184 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
+      tags:
+        - clusterLog
+        - shared
+  /admin/v1/organizations/{orgName}/clusters/{clusterName}/logs/export:
+    get:
+      description: Export cluster logs and return as a file download
+      summary: Export cluster logs
+      operationId: exportClusterLogs
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: logType
+          required: true
+          schema:
+            type: string
+          description: 'Log type: runninglog, errorlog, slow, auditlog'
+        - in: query
+          name: startTime
+          schema:
+            type: integer
+            format: int64
+          description: Start time in epoch nanoseconds. If omitted, exports from the earliest available log
+        - in: query
+          name: endTime
+          schema:
+            type: integer
+            format: int64
+          description: End time in epoch nanoseconds. If omitted, exports up to the latest available log
+        - in: query
+          name: format
+          schema:
+            type: string
+            default: csv
+          description: 'Export format: csv, raw, jsonl. The JSON-style slow log export format is newline-delimited JSON (jsonl), not a single JSON array.'
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
+        - in: query
+          name: filename
+          schema:
+            type: string
+          description: Optional log filename filter
+        - in: query
+          name: componentName
+          schema:
+            type: string
+          description: Optional component name filter
+        - in: query
+          name: instanceName
+          schema:
+            type: string
+          description: Optional instance name filter
+        - in: query
+          name: instanceNames
+          description: Filter by multiple instance names when logType is runninglog or errorlog (VictoriaLogs only).
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels when logType is runninglog or errorlog (VictoriaLogs only): FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: minExecutionTime
+          description: Minimum slow log execution time in seconds. Only applies when logType=slow.
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: maxExecutionTime
+          description: Maximum slow log execution time in seconds. Only applies when logType=slow.
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: minLockTime
+          description: Minimum slow log lock time in seconds. Only applies when logType=slow.
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: maxLockTime
+          description: Maximum slow log lock time in seconds. Only applies when logType=slow.
+          schema:
+            type: number
+            format: double
+        - in: query
+          name: minRowsExamined
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: maxRowsExamined
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: minRowsSent
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: maxRowsSent
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: dbName
+          description: Filter slow logs whose database name contains this value.
+          schema:
+            type: string
+        - in: query
+          name: userName
+          description: Filter slow logs whose user name contains this value.
+          schema:
+            type: string
+        - in: query
+          name: clientIp
+          description: Filter slow logs whose client IP contains this value, or is within this CIDR range when the value is valid CIDR.
+          schema:
+            type: string
+        - in: query
+          name: appName
+          description: Filter slow logs whose application name contains this value.
+          schema:
+            type: string
+        - in: query
+          name: templateId
+          schema:
+            type: string
+        - in: query
+          name: unclassifiedOnly
+          schema:
+            type: boolean
+        - in: query
+          name: maxLines
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 100000
+          description: Maximum number of lines to export, from 1 to 100000. Defaults to 100000 if omitted
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: File download. If the export fails after the download starts, the transfer is interrupted instead of completing.
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -11568,10 +11975,12 @@ paths:
         - $ref: '#/components/parameters/instanceName'
         - in: query
           name: maxLines
-          description: Maximum number of lines to export. Defaults to 100000 if omitted
+          description: Maximum number of lines to export, from 1 to 100000. Defaults to 100000 if omitted
           schema:
             type: integer
             format: int64
+            minimum: 1
+            maximum: 100000
       responses:
         '200':
           description: File download
@@ -12175,6 +12584,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/opsRequestName'
           description: Accepted
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -13475,6 +13886,7 @@ paths:
     get:
       operationId: getEnvironmentStatus
       summary: Get environment status
+      description: 'Returns diagnostic conditions without changing the stored environment state. When target component checks are requested, invalid kubeconfig or unavailable Kubernetes management access is reported through conditions in an HTTP 200 response. KubeconfigValidity describes the selected configuration and client certificate; KubernetesAccess describes access to the kube-system Namespace. These conditions are independent: with mixed credentials, KubeconfigValidity can be False for an expired client certificate while KubernetesAccess is True when another configured credential succeeds. Do not infer overall environment health from any single False condition. Successful access does not prove all management permissions or component health. A KubernetesAccess other than True is reported for that resource only and does not by itself decide the environment state. PermissionDenied allows the remaining component checks to continue; other unsuccessful access results omit the remaining component conditions. Platform request authentication and authorization failures, environment lookup errors and internal execution errors remain API errors; target kubeconfig authentication and access results are reported as conditions. If any component prober panics or returns a nil condition, the entire request fails with an internal server error; partial conditions are not returned. An opsInfo-only request does not access the target environment.'
       parameters:
         - description: name of the environment
           in: path
@@ -13488,7 +13900,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/environmentStatus'
-          description: A successful response.
+          description: Diagnostic conditions, including target credential or access failures.
         '403':
           $ref: '#/components/responses/403'
         '404':
@@ -16905,6 +17317,158 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+  /admin/v1/agent-tasks:
+    get:
+      tags:
+        - agentTask
+      operationId: getAdminAgentTask
+      summary: Get the latest agent task record for one platform subject
+      description: 'Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef across organizations, ordered by investigatedAt and then internal ID, both descending. The response does not identify the organization. 404 when the subject has no task. The stored report belongs to the subject itself: it stays visible after the alert fires again or its inventory row updates, carries investigatedAt as the execution time, and a new manual diagnosis replaces it.'
+      parameters:
+        - name: kind
+          in: query
+          description: task kind
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskKind'
+        - name: subjectKind
+          in: query
+          description: kind of the subject the task acts on
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskSubjectKind'
+        - name: subjectRef
+          in: query
+          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTask'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+  /admin/v1/organizations/{orgName}/agent-tasks:
+    get:
+      tags:
+        - agentTask
+      operationId: getAdminOrgAgentTask
+      summary: Get the latest agent task record for one subject in the given organization
+      description: 'Returns the latest agent task record for the subject identified by kind, subjectKind and subjectRef within the organization. 404 when the subject has no task. The stored report belongs to the subject itself: it stays visible after the alert fires again or its inventory row updates, carries investigatedAt as the execution time, and a new manual diagnosis replaces it. Read-only; organization tasks can only be started from the organization entry points.'
+      parameters:
+        - name: orgName
+          in: path
+          description: name of the Org
+          required: true
+          schema:
+            type: string
+        - name: kind
+          in: query
+          description: task kind
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskKind'
+        - name: subjectKind
+          in: query
+          description: kind of the subject the task acts on
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskSubjectKind'
+        - name: subjectRef
+          in: query
+          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTask'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+  /admin/v1/organizations/{orgName}/agent-task-policy:
+    get:
+      tags:
+        - agentTask
+      operationId: getAdminAgentTaskPolicy
+      summary: Get an organization's agent task diagnosis policy
+      description: Returns the effective per-organization policy for agent task diagnosis for platform operators. Organizations without a persisted policy use the service defaults.
+      parameters:
+        - name: orgName
+          in: path
+          description: name of the Org
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTaskPolicy'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+    put:
+      tags:
+        - agentTask
+      operationId: updateAdminAgentTaskPolicy
+      summary: Replace an organization's agent task diagnosis policy
+      description: Replaces the whole per-organization policy for agent task diagnosis as a platform operator. The endpoint remains available without the AI license so diagnosis can be disabled during an incident.
+      parameters:
+        - name: orgName
+          in: path
+          description: name of the Org
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/agentTaskPolicy'
+        required: true
+      responses:
+        '200':
+          description: The updated policy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTaskPolicy'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      x-codegen-request-body-name: body
   /admin/v1/alerts/strategies:
     get:
       tags:
@@ -20185,12 +20749,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: isDeleteBackup
-          in: query
-          description: whether to delete the backup of the cluster
-          required: true
-          schema:
-            type: boolean
       responses:
         '200':
           description: A successful response.
@@ -20654,7 +21212,7 @@ paths:
         - name: scheduledTaskId
           in: path
           required: true
-          description: ID of the scheduled task
+          description: Observation record ID returned by the list endpoint
           schema:
             type: string
       responses:
@@ -27573,6 +28131,144 @@ paths:
           $ref: '#/components/responses/404'
         '500':
           $ref: '#/components/responses/500'
+  /admin/v1/organizations/{orgName}/clusters/{clusterName}/diagnostics/mssql/sqlAnalysis:
+    get:
+      tags:
+        - diagnostics
+      operationId: getDiagnosticsMssqlSQLAnalysis
+      summary: List SQL Server TOP SQL from the plan cache
+      parameters:
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clusterName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: database
+          in: query
+          schema:
+            type: string
+            maxLength: 128
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: orderBy
+          in: query
+          schema:
+            $ref: '#/components/schemas/mssqlSQLOrder'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/mssqlSQLAnalysis'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+  /admin/v1/organizations/{orgName}/clusters/{clusterName}/diagnostics/mssql/sqlAnalysis/cachedPlan:
+    get:
+      tags:
+        - diagnostics
+      operationId: getDiagnosticsMssqlSQLPlan
+      summary: Read the cached compiled plan of a ranked SQL statement
+      parameters:
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clusterName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 600
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/mssqlCachedPlan'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+  /admin/v1/organizations/{orgName}/clusters/{clusterName}/diagnostics/mssql/spaceAnalysis:
+    get:
+      tags:
+        - diagnostics
+      operationId: getDiagnosticsMssqlSpaceAnalysis
+      summary: Analyze SQL Server database and table space
+      parameters:
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clusterName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: database
+          in: query
+          schema:
+            type: string
+            maxLength: 128
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/mssqlSpaceAnalysis'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
   /admin/v1/organizations/{orgName}/clusters/{clusterName}/diagnostics/mssql/sessions:
     get:
       tags:
@@ -27599,6 +28295,11 @@ paths:
             minimum: 1
             maximum: 1000
             default: 500
+        - name: activeOnly
+          in: query
+          schema:
+            type: boolean
+            default: false
       responses:
         '200':
           description: OK
@@ -27653,6 +28354,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/mssqlSession'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+    delete:
+      tags:
+        - diagnostics
+      operationId: killDiagnosticsMssqlSession
+      summary: Terminate the selected SQL Server user session
+      description: Rechecks startedAt before issuing KILL. Open transactions may roll back asynchronously. Never retry this operation automatically.
+      parameters:
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clusterName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 32767
+        - name: startedAt
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Termination requested
         '400':
           $ref: '#/components/responses/400'
         '401':
@@ -30312,6 +31056,200 @@ paths:
           $ref: '#/components/responses/404'
         '500':
           $ref: '#/components/responses/500'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/backends:
+    get:
+      summary: List bound backend clusters of a ProxySQL cluster
+      operationId: listProxySQLBackends
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLBackendList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+    post:
+      summary: Bind a MySQL or PostgreSQL backend cluster to ProxySQL
+      operationId: createProxySQLBackend
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxySQLBackendCreate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLBackend'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '503':
+          $ref: '#/components/responses/503'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/backends/sync:
+    post:
+      summary: Synchronize backend endpoints and credentials into ProxySQL
+      operationId: syncProxySQLBackends
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: targetClusterName
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLBackendList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '503':
+          $ref: '#/components/responses/503'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/backends/{targetClusterName}:
+    delete:
+      summary: Unbind a backend cluster from ProxySQL
+      operationId: deleteProxySQLBackend
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: targetClusterName
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No Content
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+  /admin/v1/data/proxysql/organizations/{orgName}/clusters/{clusterName}/sql:
+    post:
+      summary: Execute pass-through SQL on ProxySQL Admin interface
+      operationId: executeProxySQLAdminSQL
+      tags:
+        - proxysql
+        - shared
+      parameters:
+        - in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxySQLAdminSQLRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxySQLAdminSQLResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
   /admin/v1/keys:
     get:
       tags:
@@ -32220,7 +33158,7 @@ paths:
     patch:
       operationId: updateDataChannel
       summary: Update a data channel
-      description: Update a new data channel.
+      description: Update a data channel. When isRestart is true, success means the update and restart request have been submitted to the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -32253,6 +33191,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
       x-codegen-request-body-name: body
@@ -32853,19 +33793,25 @@ paths:
           required: true
           schema:
             $ref: '#/components/schemas/dataCheckDetailType'
-        - description: Source schema or database. Required for snapshot checks.
+        - description: Source database from the table summary (db). Omit for a two-level table path.
+          in: query
+          name: database
+          required: false
+          schema:
+            type: string
+        - description: Source schema (database for MySQL). Required for table queries.
           in: query
           name: schema
           required: false
           schema:
             type: string
-        - description: Source table. Required for snapshot checks.
+        - description: Source table. Required for table queries.
           in: query
           name: table
           required: false
           schema:
             type: string
-        - description: Struct object key. Optional for struct checks; omitted to page all struct details.
+        - description: Complete struct object key. Omit to query all objects of the specified table.
           in: query
           name: key
           required: false
@@ -32940,7 +33886,7 @@ paths:
     post:
       operationId: createDataChannelOps
       summary: Create a new data channel ops
-      description: Create a new data channel ops.
+      description: Submit an operation for a data channel. A successful restart request is processed asynchronously by the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -32963,13 +33909,15 @@ paths:
       responses:
         '204':
           content: {}
-          description: Returned when operation is completed successfully.
+          description: The operation was submitted successfully.
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
   /admin/v1/organizations/{orgName}/replication/channel/{channelID}/events:
@@ -34689,6 +35637,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -34717,6 +35675,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -36042,12 +37010,13 @@ components:
           $ref: '#/components/schemas/initOptions'
         singleZone:
           title: Single availability zones
-          description: Use single availability zones
+          description: 'Deprecated: use availabilityZones to specify the eligible availability zones. To select one zone, provide a single-element list.'
+          deprecated: true
           type: boolean
           default: false
         availabilityZones:
           title: Availability Zones
-          description: Availability Zones
+          description: Eligible availability zones for cluster-level placement on KubeBlocks 1.x. Supply one zone for single-zone placement or multiple zones for preferred spread across those zones. An omitted or empty list uses the environment's availability zones.
           items:
             type: string
           type: array
@@ -36153,8 +37122,12 @@ components:
           items:
             $ref: '#/components/schemas/componentVolumeItem'
         codeShort:
-          description: Cluster main component codeShort
+          description: Component codeShort
           type: string
+        isMain:
+          description: Present and true only on the component selected as primary for the current cluster mode.
+          type: boolean
+          readOnly: true
         systemAccountSecretName:
           description: The name of the secret that contains the system account credentials
           type: string
@@ -36324,7 +37297,8 @@ components:
           type: string
           nullable: true
         codeShort:
-          description: Cluster main component codeShort
+          description: 'Deprecated: use the codeShort of the component marked isMain. This field is retained for compatibility.'
+          deprecated: true
           type: string
         displayName:
           description: Display name of cluster.
@@ -36430,9 +37404,6 @@ components:
         size:
           description: Specify the size of storage, the unit is Gi.
           title: size
-          type: string
-        storageClass:
-          description: The name of StorageClass in use
           type: string
         ioReserves:
           $ref: '#/components/schemas/ioQuantity'
@@ -36710,6 +37681,18 @@ components:
           description: Items is the list of endpoint objects in the list
           items:
             $ref: '#/components/schemas/endpoint'
+    endpointNodePortUpdate:
+      type: object
+      description: NodePort update for one port of an exposed cluster service.
+      required:
+        - nodePort
+      properties:
+        nodePort:
+          type: integer
+          format: int32
+          minimum: 30000
+          maximum: 32767
+          description: Requested NodePort. It must be in the cluster NodePort range and must not be used by another Service in the cluster.
     sqlAuditStatus:
       type: object
       description: SQL audit log status
@@ -37684,6 +38667,9 @@ components:
         type:
           description: The type of the parameter value
           type: string
+        itemType:
+          description: The element type when type is array (string, integer, number, or boolean)
+          type: string
         value:
           description: The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
           type: object
@@ -37885,12 +38871,14 @@ components:
       description: paramTplUpdate is the payload to update a parameter template
       properties:
         specName:
-          description: Specify parameters belongs to which spec. Currently, only one configuration file corresponds to a specName, so the configuration file name is omitted.
+          description: The configuration spec that contains the file to update.
+          type: string
+        fileName:
+          description: The configuration file to update. Required when modifying the content of a spec that contains multiple files.
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         parametersToRemove:
           description: Specify parameters list to be removed from the template
@@ -37997,6 +38985,121 @@ components:
         - description
         - name
       type: object
+    parameterTemplateImportEngine:
+      type: string
+      description: Target engine used to validate the component, major versions and configuration in the file.
+      enum:
+        - mongodb
+        - influxdb
+        - tdengine
+        - mssql
+        - mysql
+        - postgresql
+    parameterTemplateImportRequest:
+      type: object
+      description: Import a YAML file as a new custom parameter template in the target organization.
+      required:
+        - name
+        - description
+        - engine
+        - file
+      properties:
+        name:
+          type: string
+          description: Name to give the imported template. It must be unique within the target organization.
+          minLength: 3
+          maxLength: 64
+          pattern: ^[a-z]([-a-z0-9]*[a-z0-9])?$
+        description:
+          type: string
+          description: Description to save with the new template.
+          minLength: 3
+          maxLength: 128
+        engine:
+          $ref: '#/components/schemas/parameterTemplateImportEngine'
+        file:
+          type: string
+          format: binary
+          description: Upload one parameter template YAML file of at most 1 MiB (1,048,576 bytes). Its name, engine and description are optional source information and are ignored during import.
+    parameterTemplateImportResult:
+      type: object
+      required:
+        - template
+        - warnings
+      properties:
+        template:
+          $ref: '#/components/schemas/paramTplListItem'
+        warnings:
+          type: array
+          items:
+            type: string
+    paramTplCopy:
+      description: Copy a custom parameter template to one or more target organizations
+      type: object
+      required:
+        - targetOrgNames
+        - name
+        - description
+      properties:
+        targetOrgNames:
+          description: Target organization names to copy the parameter template to. Duplicates are removed in the order of first occurrence.
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+        name:
+          description: Name of the copied parameter template. Must differ from the source template name and be unique within each target organization.
+          maxLength: 64
+          minLength: 3
+          pattern: ^[a-z]([-a-z0-9]*[a-z0-9])?$
+          type: string
+        description:
+          description: Description of the copied parameter template
+          maxLength: 128
+          minLength: 3
+          type: string
+    paramTplCopyFailureReason:
+      description: Machine-readable reason why copying to a target organization failed
+      type: string
+      enum:
+        - AlreadyExists
+        - NotFound
+        - BadRequest
+        - InternalError
+    paramTplCopyFailure:
+      description: Failure detail when copying a parameter template to a target organization
+      type: object
+      required:
+        - orgName
+        - reason
+        - message
+      properties:
+        orgName:
+          description: Name of the target organization where copying failed
+          type: string
+        reason:
+          $ref: '#/components/schemas/paramTplCopyFailureReason'
+        message:
+          description: User-facing error message describing why copying to this organization failed
+          type: string
+    paramTplCopyResult:
+      description: Result of copying a parameter template to target organizations. HTTP 200 indicates the batch was processed; items may be empty when every target organization fails.
+      type: object
+      required:
+        - items
+        - failures
+      properties:
+        items:
+          description: Parameter templates successfully created in target organizations
+          type: array
+          items:
+            $ref: '#/components/schemas/paramTplListItem'
+        failures:
+          description: Target organizations where copying failed
+          type: array
+          items:
+            $ref: '#/components/schemas/paramTplCopyFailure'
     databaseParameterType:
       type: string
       description: The type of the parameter value
@@ -40603,6 +41706,22 @@ components:
         timestamp:
           type: integer
           format: int64
+        instanceName:
+          type: string
+          description: Instance name that produced the log entry
+          x-omitempty: true
+        componentName:
+          type: string
+          description: Component name that produced the log entry
+          x-omitempty: true
+        filename:
+          type: string
+          description: Source log filename
+          x-omitempty: true
+        level:
+          type: string
+          description: 'Normalized log level when recognized: FATAL, ERROR, WARNING, INFO, DEBUG'
+          x-omitempty: true
     clusterLogPagination:
       type: object
       description: Cluster log pagination is the pagination of the cluster log
@@ -41080,6 +42199,13 @@ components:
           format: double
           description: Average slow log execution time in seconds for this time bucket. Only returned for slow logs.
           x-omitempty: true
+        levelCounts:
+          type: object
+          description: Log counts grouped by level in this time bucket when groupBy=level
+          additionalProperties:
+            type: integer
+            format: int64
+          x-omitempty: true
     clusterLogHitsResponse:
       type: object
       description: Log hits histogram response with time-bucketed counts
@@ -41092,6 +42218,13 @@ components:
           type: integer
           format: int64
           x-omitempty: false
+        levelSummary:
+          type: object
+          description: Total log counts grouped by level across the queried window when groupBy=level
+          additionalProperties:
+            type: integer
+            format: int64
+          x-omitempty: true
     reconfigureCreate:
       description: ReconfigureCreate is the payload to reconfigure a KubeBlocks cluster
       properties:
@@ -41103,9 +42236,8 @@ components:
           description: config file name
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         rawContent:
           description: The raw content of the configuration file
@@ -41294,8 +42426,13 @@ components:
           description: Region of the node
           type: string
         nodeGroup:
-          description: Node Group of the node
+          description: Deprecated. Legacy single node group name, when present. Use nodeGroups instead.
           type: string
+        nodeGroups:
+          description: Node groups the node belongs to in this environment, sorted by name. Empty when querying Kubernetes outside a managed environment.
+          type: array
+          items:
+            type: string
         controlPlane:
           description: node is in control plane
           type: boolean
@@ -41621,15 +42758,36 @@ components:
         - name
         - value
     opsCustom:
-      description: OpsCustom is the payload to create a custom KubeBlocks OpsRequest
+      description: Create a custom KubeBlocks OpsRequest. Specify exactly one of compName and compNames. Switchover requires a single component.
       required:
         - opsType
-        - compName
+      anyOf:
+        - required:
+            - compName
+          not:
+            required:
+              - compNames
+        - required:
+            - compNames
+          not:
+            required:
+              - compName
       properties:
         compName:
           description: component name
           type: string
           minLength: 1
+          x-nullable: true
+        compNames:
+          description: Component names for a single OpsRequest. Mutually exclusive with compName. All components share the same params.
+          type: array
+          x-omitempty: true
+          minItems: 1
+          maxItems: 1024
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
         opsType:
           description: ops definition name.
           type: string
@@ -41690,6 +42848,36 @@ components:
           description: The base64 encoded kubeconfig file contents to connect to this Kubernetes
           format: byte
           type: string
+    apelocalCapacityMode:
+      type: string
+      enum:
+        - asIs
+        - multiplier
+        - fixed
+        - unlimited
+      description: CSI capacity policy; unlimited does not represent physical capacity.
+    apelocalStorageClassInfo:
+      description: ApeLocal HostPath StorageClass configuration resolved from the cluster HostPathDefinition by the environment StorageClass list and get endpoints. Omitted when unavailable or inapplicable.
+      type: object
+      properties:
+        definitionName:
+          type: string
+          description: Resolved apelocal HostPathDefinition name.
+        backendType:
+          type: string
+          description: apelocal storage backend (HostDir, RawDisk or RawDiskGroup).
+        capacityMode:
+          $ref: '#/components/schemas/apelocalCapacityMode'
+        capacityMultiplier:
+          type: number
+          format: double
+          x-nullable: true
+          description: Capacity multiplier (1.2 means 120 percent).
+        fixedCapacity:
+          type: number
+          format: double
+          x-nullable: true
+          description: Configured fixed capacity per node in GiB.
     storageClassInfo:
       description: StorageClassInfo provides detailed information about a specific storage class.
       properties:
@@ -41774,6 +42962,8 @@ components:
         minSizeGi:
           type: integer
           description: the minimum size of the storage class
+        apelocal:
+          $ref: '#/components/schemas/apelocalStorageClassInfo'
       required:
         - name
         - creationTimestamp
@@ -41864,7 +43054,7 @@ components:
           type: array
           nullable: true
           default: []
-          description: Additional Kubernetes topology label keys used by pod anti-affinity and topology spread for subsequently created or re-rendered clusters; existing Pods are not migrated automatically. Omit or use null during environment creation to store an empty list. Values must be valid Kubernetes qualified label keys. Infrastructure integrations or administrators must label all eligible nodes consistently; missing labels can cause unintended scheduling behavior and undermine failure-domain isolation. Too few eligible topology domains can leave Pods Pending under hard anti-affinity. If the Kubernetes LimitPodHardAntiAffinityTopology admission plugin is enabled, Pod creation is rejected for required anti-affinity using topology keys other than kubernetes.io/hostname, which can prevent the database cluster from becoming ready.
+          description: Additional Kubernetes topology label keys used by pod anti-affinity and topology spread for subsequently created or re-rendered clusters; existing Pods are not migrated automatically. Omit or use null during environment creation to store an empty list. Values must be valid Kubernetes qualified label keys. For KubeBlocks 1.x, the standard topology.kubernetes.io/zone key uses soft zone spread regardless of the scheduling policy. Infrastructure integrations or administrators must label all eligible nodes consistently; missing labels can cause unintended scheduling behavior and undermine failure-domain isolation. Too few eligible topology domains can leave Pods Pending under hard anti-affinity. If the Kubernetes LimitPodHardAntiAffinityTopology admission plugin is enabled, Pod creation is rejected for required anti-affinity using topology keys other than kubernetes.io/hostname, which can prevent the database cluster from becoming ready.
           items:
             type: string
         tolerateDefaultTaints:
@@ -42653,7 +43843,7 @@ components:
         additionalTopologyKeys:
           type: array
           nullable: true
-          description: Additional Kubernetes topology label keys used by subsequently created or re-rendered clusters; existing Pods are not migrated automatically. Omit or use null to preserve the current value; use an empty array to clear all additional keys. Values must be valid Kubernetes qualified label keys. Infrastructure integrations or administrators must label all eligible nodes consistently; missing labels can cause unintended scheduling behavior and undermine failure-domain isolation. Too few eligible topology domains can leave Pods Pending under hard anti-affinity. If the Kubernetes LimitPodHardAntiAffinityTopology admission plugin is enabled, Pod creation is rejected for required anti-affinity using topology keys other than kubernetes.io/hostname, which can prevent the database cluster from becoming ready.
+          description: Additional Kubernetes topology label keys used by subsequently created or re-rendered clusters; existing Pods are not migrated automatically. Omit or use null to preserve the current value; use an empty array to clear all additional keys. Values must be valid Kubernetes qualified label keys. For KubeBlocks 1.x, the standard topology.kubernetes.io/zone key uses soft zone spread regardless of the scheduling policy. Infrastructure integrations or administrators must label all eligible nodes consistently; missing labels can cause unintended scheduling behavior and undermine failure-domain isolation. Too few eligible topology domains can leave Pods Pending under hard anti-affinity. If the Kubernetes LimitPodHardAntiAffinityTopology admission plugin is enabled, Pod creation is rejected for required anti-affinity using topology keys other than kubernetes.io/hostname, which can prevent the database cluster from becoming ready.
           items:
             type: string
     environmentStateEvent:
@@ -43718,14 +44908,6 @@ components:
           format: double
           x-nullable: true
           description: Remaining logical capacity in GiB on ready schedulable nodes only.
-    apelocalCapacityMode:
-      type: string
-      enum:
-        - asIs
-        - multiplier
-        - fixed
-        - unlimited
-      description: CSI capacity policy; unlimited does not represent physical capacity.
     apelocalStorageClassStats:
       description: apelocal-specific StorageClass capacity policy and measurements.
       type: object
@@ -43849,7 +45031,8 @@ components:
       properties:
         name:
           type: string
-          description: The full, unique name of this Object, name part must consist of alphanumeric characters, '-', '_' or '.', and must start and end with an alphanumeric character (e.g. 'MyName',  or 'my.name',  or '123-abc'
+          description: Unique group name consisting of lowercase letters, digits or hyphens, starting and ending with a letter or digit.
+          maxLength: 63
           pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
           format: string
         description:
@@ -45337,6 +46520,145 @@ components:
         pageResult:
           $ref: '#/components/schemas/pageResult'
       description: AlertObjectList is a list of alert object
+    agentTaskKind:
+      type: string
+      enum:
+        - diagnose_alert
+    agentTaskSubjectKind:
+      type: string
+      enum:
+        - alert
+    agentTaskPhase:
+      type: string
+      description: lifecycle phase of one agent task
+      enum:
+        - Running
+        - Succeeded
+        - Failed
+        - TimedOut
+        - Cancelled
+    agentTaskVerdict:
+      type: string
+      description: investigation verdict, present only when the task succeeded
+      enum:
+        - conclusive
+        - inconclusive
+    agentTaskEvidenceSourceType:
+      type: string
+      description: kind of source an evidence item was observed in
+      enum:
+        - tool_call
+    agentTaskEvidenceSource:
+      type: object
+      description: verifiable reference behind one evidence item
+      properties:
+        type:
+          $ref: '#/components/schemas/agentTaskEvidenceSourceType'
+        ref:
+          type: string
+          description: exact tool_call_id of the successful call that returned the observation
+    agentTaskEvidenceItem:
+      type: object
+      description: one verifiable fact backing the conclusion
+      properties:
+        statement:
+          type: string
+          description: the fact the investigation asserts
+        source:
+          $ref: '#/components/schemas/agentTaskEvidenceSource'
+        observation:
+          type: string
+          description: summary of what was actually observed at the source
+    agentTaskConfidence:
+      type: string
+      description: confidence the engine declares in its conclusion
+      enum:
+        - high
+        - medium
+        - low
+    agentTaskConclusion:
+      type: object
+      description: validated conclusion of a successful investigation
+      required:
+        - rootCause
+        - verdict
+        - confidence
+        - suggestions
+      properties:
+        rootCause:
+          type: string
+        verdict:
+          $ref: '#/components/schemas/agentTaskVerdict'
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/agentTaskEvidenceItem'
+        suggestions:
+          type: array
+          items:
+            type: string
+        confidence:
+          $ref: '#/components/schemas/agentTaskConfidence'
+    agentTask:
+      type: object
+      description: execution record of one agent task, keyed by subject identity
+      properties:
+        kind:
+          $ref: '#/components/schemas/agentTaskKind'
+        subjectKind:
+          $ref: '#/components/schemas/agentTaskSubjectKind'
+        subjectRef:
+          type: string
+          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+        subjectName:
+          type: string
+          description: display name of the subject, e.g. the alert name
+        phase:
+          $ref: '#/components/schemas/agentTaskPhase'
+        verdict:
+          $ref: '#/components/schemas/agentTaskVerdict'
+        scenarioVersion:
+          type: integer
+          description: version of the scenario definition the task was created from, snapshotted at creation
+        triggerKind:
+          type: string
+          description: trigger source of the task, currently always user
+        triggerRef:
+          type: string
+          description: identity of the triggering object, e.g. the user identifier for user triggers
+        conclusion:
+          $ref: '#/components/schemas/agentTaskConclusion'
+        narrative:
+          type: string
+        error:
+          type: string
+        investigatedAt:
+          type: string
+          format: date-time
+    agentTaskPolicy:
+      type: object
+      description: per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Diagnosis is disabled by default.
+      required:
+        - enabled
+        - maxConcurrent
+        - maxPerHour
+        - maxPerDay
+      properties:
+        enabled:
+          type: boolean
+          description: master switch for diagnosis. Defaults to false.
+        maxConcurrent:
+          type: integer
+          minimum: 0
+          description: maximum simultaneously Running executions in the organization, counting only executions that may still be alive remotely. 0 means unlimited.
+        maxPerHour:
+          type: integer
+          minimum: 0
+          description: maximum accepted executions within the trailing hour. 0 means unlimited.
+        maxPerDay:
+          type: integer
+          minimum: 0
+          description: maximum accepted executions within the trailing 24 hours. 0 means unlimited.
     alertReceiverCategory:
       type: string
       enum:
@@ -45613,6 +46935,15 @@ components:
           type: array
           items:
             type: string
+        exposeAllInstances:
+          type: boolean
+          description: |
+            Expose every instance of the component on the primary endpoint instead of
+            selecting `roleOrder[0]`. Use it for engines whose clients can connect to
+            any instance. KubeBlocks requires a roleSelector or podSelector for a
+            component that defines roles; when this is true the expose operation uses
+            a component-level podSelector.
+            The read-only endpoint still selects its configured role.
         version:
           type: object
           required:
@@ -48314,6 +49645,12 @@ components:
           description: engine available versions
           items:
             type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
+          items:
+            type: string
         upgradeHistory:
           title: upgradeHistory
           type: string
@@ -49178,6 +50515,7 @@ components:
         - vacuumWraparound
         - backup
         - security
+        - configuration
     inspectionEvaluationMode:
       type: string
       description: Empty legacy values mean check. Display collects information without scoring. Manual requires type=manual and presents scriptExpr verbatim as instructions; it executes no SQL or templates, returns severity=unknown, and retains rule importance.
@@ -49889,7 +51227,10 @@ components:
           $ref: '#/components/schemas/platformParameterCategory'
         type:
           type: string
-          description: type of platformParameter value
+          description: |
+            type of platformParameter value, by convention one of string, int,
+            boolean or json. Values are always transferred as strings; the type
+            declares how the value is interpreted and validated.
         constraints:
           type: object
           description: platformParameter constraints including min, max, enum, default value
@@ -50301,6 +51642,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step
@@ -50469,6 +51815,7 @@ components:
       type: string
       enum:
         - taskflow
+        - cr4w
       description: Scheduler provider
     scheduledTaskLastExecutionStatus:
       type: string
@@ -50904,7 +52251,7 @@ components:
           description: Internal node IP, falling back to external IP
         role:
           type: string
-          description: Kubernetes node role, control-plane or worker
+          description: Node role, control-plane or manager
         status:
           type: string
           description: Ready when the NodeReady condition is True, otherwise NotReady
@@ -53730,6 +55077,254 @@ components:
         collectedAt:
           type: string
           description: Backend collection timestamp in UTC.
+    mssqlSQLOrder:
+      type: string
+      enum:
+        - totalElapsedMs
+        - meanElapsedMs
+        - maxElapsedMs
+        - totalCpuMs
+        - meanCpuMs
+        - logicalReads
+        - physicalReads
+        - logicalWrites
+        - executions
+      default: totalElapsedMs
+    mssqlSQLStatement:
+      type: object
+      required:
+        - id
+        - queryHash
+        - database
+        - sql
+        - sqlTruncated
+        - createdAt
+        - lastExecutedAt
+        - executions
+        - totalElapsedMs
+        - meanElapsedMs
+        - maxElapsedMs
+        - totalCpuMs
+        - meanCpuMs
+        - logicalReads
+        - physicalReads
+        - logicalWrites
+        - rows
+      properties:
+        id:
+          type: string
+        queryHash:
+          type: string
+        database:
+          type: string
+        sql:
+          type: string
+        sqlTruncated:
+          type: boolean
+        createdAt:
+          type: string
+        lastExecutedAt:
+          type: string
+        executions:
+          type: integer
+          format: int64
+        totalElapsedMs:
+          type: number
+          format: double
+        meanElapsedMs:
+          type: number
+          format: double
+        maxElapsedMs:
+          type: number
+          format: double
+        totalCpuMs:
+          type: number
+          format: double
+        meanCpuMs:
+          type: number
+          format: double
+        logicalReads:
+          type: integer
+          format: int64
+        physicalReads:
+          type: integer
+          format: int64
+        logicalWrites:
+          type: integer
+          format: int64
+        rows:
+          type: integer
+          format: int64
+    mssqlSQLAnalysis:
+      type: object
+      required:
+        - capturedAt
+        - source
+        - orderBy
+        - truncated
+        - items
+      properties:
+        capturedAt:
+          type: string
+        source:
+          type: string
+        orderBy:
+          type: string
+        truncated:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/mssqlSQLStatement'
+      description: Completed executions of statements still in the plan cache, accumulated since each statement creation time. Not a time-window history. Time values use milliseconds; read/write counts use 8 KiB pages.
+    mssqlCachedPlan:
+      type: object
+      required:
+        - capturedAt
+        - xml
+        - available
+      properties:
+        capturedAt:
+          type: string
+        xml:
+          type: string
+        available:
+          type: boolean
+      description: Cached compiled plan for the selected live request. No captured SQL is executed. This is not an actual runtime plan.
+    mssqlDatabaseSpace:
+      type: object
+      required:
+        - name
+        - state
+        - accessible
+        - dataBytes
+        - logBytes
+      properties:
+        name:
+          type: string
+        state:
+          type: string
+        accessible:
+          type: boolean
+        dataBytes:
+          type: integer
+          format: int64
+        logBytes:
+          type: integer
+          format: int64
+    mssqlFileSpace:
+      type: object
+      required:
+        - name
+        - type
+        - sizeBytes
+        - maxBytes
+        - growth
+        - percentGrowth
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+        usedBytes:
+          type: integer
+          format: int64
+        maxBytes:
+          type: integer
+          format: int64
+          description: '-1 means grow until the volume is full; zero disables growth.'
+        growth:
+          type: integer
+          format: int64
+          description: Percent when percentGrowth is true; otherwise number of 8 KiB pages. Zero disables autogrowth.
+        percentGrowth:
+          type: boolean
+    mssqlTableSpace:
+      type: object
+      required:
+        - schema
+        - name
+        - rows
+        - reservedBytes
+        - usedBytes
+        - indexBytes
+        - unusedBytes
+      properties:
+        schema:
+          type: string
+        name:
+          type: string
+        rows:
+          type: integer
+          format: int64
+        reservedBytes:
+          type: integer
+          format: int64
+        usedBytes:
+          type: integer
+          format: int64
+        indexBytes:
+          type: integer
+          format: int64
+        unusedBytes:
+          type: integer
+          format: int64
+    mssqlSpaceAnalysis:
+      type: object
+      required:
+        - capturedAt
+        - database
+        - databases
+        - files
+        - tables
+        - tablesTruncated
+        - dataBytes
+        - dataUsedBytes
+        - logBytes
+        - logUsedBytes
+        - logReuseWait
+        - recommendations
+      properties:
+        capturedAt:
+          type: string
+        database:
+          type: string
+        databases:
+          type: array
+          items:
+            $ref: '#/components/schemas/mssqlDatabaseSpace'
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/mssqlFileSpace'
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/mssqlTableSpace'
+        tablesTruncated:
+          type: boolean
+        dataBytes:
+          type: integer
+          format: int64
+        dataUsedBytes:
+          type: integer
+          format: int64
+        logBytes:
+          type: integer
+          format: int64
+        logUsedBytes:
+          type: integer
+          format: int64
+        logReuseWait:
+          type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+      description: Current database files and on-disk table allocations. Free pages are reusable inside the database and do not imply immediately reclaimable filesystem bytes. Historical disk usage is provided by the cluster storage usage history API.
     mssqlRequest:
       type: object
       required:
@@ -53950,20 +55545,6 @@ components:
         truncated:
           type: boolean
       description: Bounded live DMV observations. Edges are SQL Server reported blocking identifiers. Collection is not atomic; graph cycles are not historical deadlock evidence.
-    mssqlCachedPlan:
-      type: object
-      required:
-        - capturedAt
-        - xml
-        - available
-      properties:
-        capturedAt:
-          type: string
-        xml:
-          type: string
-        available:
-          type: boolean
-      description: Cached compiled plan for the selected live request. No captured SQL is executed. This is not an actual runtime plan.
     postgresqlSession:
       type: object
       required:
@@ -54341,6 +55922,37 @@ components:
         - empty
         - unavailable
         - not_enabled
+    PostgresqlSQLWindowReason:
+      type: string
+      enum:
+        - baseline_changed
+        - collection_gap
+        - collector_restart
+        - eviction_detected
+        - fragmented_coverage
+        - incomplete_collection
+        - incomplete_delivery
+        - incomplete_snapshot
+        - insufficient_coverage
+        - invalid_aggregation
+        - invalid_coverage
+        - invalid_statement_counters
+        - invalid_time
+        - no_usable_collections
+        - observation_changed
+        - orphan_statement_collection
+        - over_limit
+        - overlapping_collections
+        - partial
+        - permission_denied
+        - query_error
+        - read_failed
+        - scope_unavailable
+        - storage_query_failed
+        - storage_unavailable
+        - timeout
+        - too_many_statements
+        - trend_incomplete
     PostgresqlSQLWindowQuality:
       type: string
       enum:
@@ -54554,10 +56166,10 @@ components:
         status:
           $ref: '#/components/schemas/PostgresqlSQLWindowStatus'
         reasons:
-          description: A wholly empty interval bracketed only by external restart anchors returns empty with insufficient_coverage. collector_restart requires positive overlap with a restart gap and adds no missing batches.
+          description: A wholly empty interval bracketed only by external restart anchors returns empty with insufficient_coverage. collector_restart requires positive overlap with a restart gap and adds no missing batches. Distinct reasons are returned in the enumeration order.
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/PostgresqlSQLWindowReason'
         coverage:
           $ref: '#/components/schemas/PostgresqlSQLWindowCoverage'
         items:
@@ -54596,7 +56208,7 @@ components:
         reasons:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/PostgresqlSQLWindowReason'
       description: Whole observation deltas are assigned by interval end to this display bucket. Effective boundaries describe the actual observation intervals and may begin before the requested window. Quality is calculated independently for each bucket. Each bucket uses the same coverage context as an independent window, from three first-record periods before its start through three last-record periods after its end. Empty intervals use the configured collection period. Only positive overlap with a restart gap contributes collector_restart and reduces the coverage threshold denominator. External restart anchors alone leave a wholly empty bucket empty. An orphan statement invalidates its own interval. Query failures affect every bucket. Missing SQL observations remain null, including empty buckets.
     PostgresqlSQLWindowTrends:
       type: object
@@ -54606,10 +56218,10 @@ components:
         status:
           $ref: '#/components/schemas/PostgresqlSQLWindowStatus'
         reasons:
-          description: A wholly empty interval bracketed only by external restart anchors returns empty with insufficient_coverage. collector_restart requires positive overlap with a restart gap and adds no missing batches.
+          description: A wholly empty interval bracketed only by external restart anchors returns empty with insufficient_coverage. collector_restart requires positive overlap with a restart gap and adds no missing batches. Distinct reasons are returned in the enumeration order.
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/PostgresqlSQLWindowReason'
         coverage:
           $ref: '#/components/schemas/PostgresqlSQLWindowCoverage'
         points:
@@ -57123,6 +58735,129 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PgCreateExtensionResult'
+    ProxySQLProtocol:
+      type: string
+      enum:
+        - mysql
+        - pgsql
+    ProxySQLEndpointSummary:
+      type: object
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+          format: int32
+        serviceName:
+          type: string
+        status:
+          type: string
+    ProxySQLBackendSyncStatus:
+      type: string
+      enum:
+        - Synced
+        - OutOfSync
+        - Unknown
+    ProxySQLBackend:
+      type: object
+      required:
+        - clusterId
+        - clusterName
+        - engine
+        - protocol
+        - writerHostgroup
+        - readerHostgroup
+        - syncDefaultAccount
+        - syncStatus
+      properties:
+        clusterId:
+          type: string
+        clusterName:
+          type: string
+        engine:
+          type: string
+        protocol:
+          $ref: '#/components/schemas/ProxySQLProtocol'
+        mode:
+          type: string
+        version:
+          type: string
+        clusterStatus:
+          type: string
+        writerHostgroup:
+          type: integer
+          format: int32
+        readerHostgroup:
+          type: integer
+          format: int32
+        syncDefaultAccount:
+          type: boolean
+        defaultAccountUsername:
+          type: string
+        syncedAt:
+          type: string
+          format: date-time
+        readWriteEndpoint:
+          $ref: '#/components/schemas/ProxySQLEndpointSummary'
+        readOnlyEndpoint:
+          $ref: '#/components/schemas/ProxySQLEndpointSummary'
+        syncStatus:
+          $ref: '#/components/schemas/ProxySQLBackendSyncStatus'
+        syncMessage:
+          type: string
+    ProxySQLBackendList:
+      type: object
+      required:
+        - proxyReachable
+        - items
+      properties:
+        proxyReachable:
+          type: boolean
+        proxyWarning:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProxySQLBackend'
+    ProxySQLBackendCreate:
+      type: object
+      required:
+        - targetClusterName
+      properties:
+        targetClusterName:
+          type: string
+        syncDefaultAccount:
+          type: boolean
+          x-nullable: true
+    ProxySQLAdminSQLRequest:
+      type: object
+      required:
+        - sql
+      properties:
+        sql:
+          type: string
+          minLength: 1
+          maxLength: 65536
+    ProxySQLAdminSQLResponse:
+      type: object
+      required:
+        - columns
+        - rows
+        - durationMs
+      properties:
+        columns:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        durationMs:
+          type: integer
+          format: int64
     encryptionAlgorithm:
       description: the encryption algorithm
       type: string
@@ -57348,6 +59083,9 @@ components:
     replicationObjectNode:
       type: object
       properties:
+        fullNodeName:
+          type: string
+          description: Full object path with each identifier escaped for the engine and joined by dots. Pass this value as nodeValue when expanding the node.
         nodeName:
           type: string
         nodeValue:
@@ -58419,6 +60157,7 @@ components:
         - Pausing
         - Paused
         - Deleting
+        - Restarting
       type: string
     dataReplicationEndpointType:
       enum:
@@ -58939,10 +60678,16 @@ components:
     dataCheckTableSummary:
       type: object
       properties:
+        db:
+          type: string
+          description: Source database for three-level table names (MSSQL).
         schema:
           type: string
         tb:
           type: string
+        target_db:
+          type: string
+          description: Target database when routing changes the database.
         target_schema:
           type: string
         target_tb:
@@ -59048,12 +60793,19 @@ components:
         key:
           type: string
           description: Struct check object key. Present for struct details; omitted for snapshot row details.
+        db:
+          type: string
+          description: Source database for three-level table names (MSSQL).
         schema:
           type: string
           description: Source schema or database from the requested detail scope.
         tb:
           type: string
           description: Source table from the requested detail scope.
+        target_db:
+          type: string
+          description: Target database when routing changes the database.
+          nullable: true
         target_schema:
           type: string
           nullable: true
@@ -59227,6 +60979,18 @@ components:
         type: boolean
       required: false
       default: true
+    rawLogQuery:
+      in: query
+      name: query
+      description: Search text. For VictoriaLogs running and error logs, the whole query is matched as one phrase by default. Set queryMode to expression to combine search conditions.
+      schema:
+        type: string
+    rawLogQueryMode:
+      in: query
+      name: queryMode
+      description: 'Set to expression to use the supported subset of AIP-160 when searching VictoriaLogs running or error logs. Bare words and double-quoted phrases search the log message, just like the text field. Phrases containing Chinese, Japanese or Korean characters match as substrings. The : and = operators are interchangeable. The field determines how values match. The level field accepts severity names and engine aliases. The fields instance, component, filename and template_id require an exact, case-sensitive value. Use double quotes for phrases and complex values such as "pg-0" or "postgresql.log". Combine conditions with whitespace (implicit AND), uppercase AND, or uppercase OR. Negate with uppercase NOT or a leading minus (-). OR binds more tightly than AND or whitespace. Use parentheses to group conditions (up to 16 levels). Example: level:ERROR "connection refused" -checkpoint.'
+      schema:
+        type: string
     orgName:
       in: path
       name: orgName

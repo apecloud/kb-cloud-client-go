@@ -8,10 +8,12 @@ import "github.com/apecloud/kb-cloud-client-go/api/common"
 
 // ParamTplUpdate paramTplUpdate is the payload to update a parameter template
 type ParamTplUpdate struct {
-	// Specify parameters belongs to which spec. Currently, only one configuration file corresponds to a specName, so the configuration file name is omitted.
+	// The configuration spec that contains the file to update.
 	SpecName *string `json:"specName,omitempty"`
-	// Specify parameters list to be updated
-	Parameters map[string]string `json:"parameters,omitempty"`
+	// The configuration file to update. Required when modifying the content of a spec that contains multiple files.
+	FileName *string `json:"fileName,omitempty"`
+	// Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
+	Parameters map[string]interface{} `json:"parameters,omitempty"`
 	// Specify parameters list to be removed from the template
 	ParametersToRemove []string `json:"parametersToRemove,omitempty"`
 	// Specify the new name of the parameter template
@@ -70,10 +72,38 @@ func (o *ParamTplUpdate) SetSpecName(v string) {
 	o.SpecName = &v
 }
 
+// GetFileName returns the FileName field value if set, zero value otherwise.
+func (o *ParamTplUpdate) GetFileName() string {
+	if o == nil || o.FileName == nil {
+		var ret string
+		return ret
+	}
+	return *o.FileName
+}
+
+// GetFileNameOk returns a tuple with the FileName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ParamTplUpdate) GetFileNameOk() (*string, bool) {
+	if o == nil || o.FileName == nil {
+		return nil, false
+	}
+	return o.FileName, true
+}
+
+// HasFileName returns a boolean if a field has been set.
+func (o *ParamTplUpdate) HasFileName() bool {
+	return o != nil && o.FileName != nil
+}
+
+// SetFileName gets a reference to the given string and assigns it to the FileName field.
+func (o *ParamTplUpdate) SetFileName(v string) {
+	o.FileName = &v
+}
+
 // GetParameters returns the Parameters field value if set, zero value otherwise.
-func (o *ParamTplUpdate) GetParameters() map[string]string {
+func (o *ParamTplUpdate) GetParameters() map[string]interface{} {
 	if o == nil || o.Parameters == nil {
-		var ret map[string]string
+		var ret map[string]interface{}
 		return ret
 	}
 	return o.Parameters
@@ -81,7 +111,7 @@ func (o *ParamTplUpdate) GetParameters() map[string]string {
 
 // GetParametersOk returns a tuple with the Parameters field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ParamTplUpdate) GetParametersOk() (*map[string]string, bool) {
+func (o *ParamTplUpdate) GetParametersOk() (*map[string]interface{}, bool) {
 	if o == nil || o.Parameters == nil {
 		return nil, false
 	}
@@ -93,8 +123,8 @@ func (o *ParamTplUpdate) HasParameters() bool {
 	return o != nil && o.Parameters != nil
 }
 
-// SetParameters gets a reference to the given map[string]string and assigns it to the Parameters field.
-func (o *ParamTplUpdate) SetParameters(v map[string]string) {
+// SetParameters gets a reference to the given map[string]interface{} and assigns it to the Parameters field.
+func (o *ParamTplUpdate) SetParameters(v map[string]interface{}) {
 	o.Parameters = v
 }
 
@@ -219,6 +249,9 @@ func (o ParamTplUpdate) MarshalJSON() ([]byte, error) {
 	if o.SpecName != nil {
 		toSerialize["specName"] = o.SpecName
 	}
+	if o.FileName != nil {
+		toSerialize["fileName"] = o.FileName
+	}
 	if o.Parameters != nil {
 		toSerialize["parameters"] = o.Parameters
 	}
@@ -244,23 +277,25 @@ func (o ParamTplUpdate) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ParamTplUpdate) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		SpecName           *string           `json:"specName,omitempty"`
-		Parameters         map[string]string `json:"parameters,omitempty"`
-		ParametersToRemove []string          `json:"parametersToRemove,omitempty"`
-		NewParamTplName    *string           `json:"newParamTplName,omitempty"`
-		Description        *string           `json:"description,omitempty"`
-		RawContent         *string           `json:"rawContent,omitempty"`
+		SpecName           *string                `json:"specName,omitempty"`
+		FileName           *string                `json:"fileName,omitempty"`
+		Parameters         map[string]interface{} `json:"parameters,omitempty"`
+		ParametersToRemove []string               `json:"parametersToRemove,omitempty"`
+		NewParamTplName    *string                `json:"newParamTplName,omitempty"`
+		Description        *string                `json:"description,omitempty"`
+		RawContent         *string                `json:"rawContent,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"specName", "parameters", "parametersToRemove", "newParamTplName", "description", "rawContent"})
+		common.DeleteKeys(additionalProperties, &[]string{"specName", "fileName", "parameters", "parametersToRemove", "newParamTplName", "description", "rawContent"})
 	} else {
 		return err
 	}
 	o.SpecName = all.SpecName
+	o.FileName = all.FileName
 	o.Parameters = all.Parameters
 	o.ParametersToRemove = all.ParametersToRemove
 	o.NewParamTplName = all.NewParamTplName

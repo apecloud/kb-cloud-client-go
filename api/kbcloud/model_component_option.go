@@ -18,12 +18,20 @@ type ComponentOption struct {
 	// Determine whether the componentDef of kb-cluster belongs to this component type through this matching regularization.
 	// if not set, componentDef must be equal to component type.
 	//
-	MatchRegex                *string                `json:"matchRegex,omitempty"`
-	Title                     LocalizedDescription   `json:"title"`
-	Order                     int32                  `json:"order"`
-	RoleOrder                 []string               `json:"roleOrder,omitempty"`
-	DisasterRecoveryRoleOrder []string               `json:"disasterRecoveryRoleOrder,omitempty"`
-	Version                   ComponentOptionVersion `json:"version"`
+	MatchRegex                *string              `json:"matchRegex,omitempty"`
+	Title                     LocalizedDescription `json:"title"`
+	Order                     int32                `json:"order"`
+	RoleOrder                 []string             `json:"roleOrder,omitempty"`
+	DisasterRecoveryRoleOrder []string             `json:"disasterRecoveryRoleOrder,omitempty"`
+	// Expose every instance of the component on the primary endpoint instead of
+	// selecting `roleOrder[0]`. Use it for engines whose clients can connect to
+	// any instance. KubeBlocks requires a roleSelector or podSelector for a
+	// component that defines roles; when this is true the expose operation uses
+	// a component-level podSelector.
+	// The read-only endpoint still selects its configured role.
+	//
+	ExposeAllInstances *bool                  `json:"exposeAllInstances,omitempty"`
+	Version            ComponentOptionVersion `json:"version"`
 	// Main component flag
 	Main *bool `json:"main,omitempty"`
 	// Whether to show the component annotations editor during cluster creation. Omitted or false hides the editor. This is a UI visibility hint and does not restrict the cluster creation API. Applies to this component in every engine mode, including sharding templates, on KubeBlocks 0.9 and 1.0.
@@ -239,6 +247,34 @@ func (o *ComponentOption) SetDisasterRecoveryRoleOrder(v []string) {
 	o.DisasterRecoveryRoleOrder = v
 }
 
+// GetExposeAllInstances returns the ExposeAllInstances field value if set, zero value otherwise.
+func (o *ComponentOption) GetExposeAllInstances() bool {
+	if o == nil || o.ExposeAllInstances == nil {
+		var ret bool
+		return ret
+	}
+	return *o.ExposeAllInstances
+}
+
+// GetExposeAllInstancesOk returns a tuple with the ExposeAllInstances field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComponentOption) GetExposeAllInstancesOk() (*bool, bool) {
+	if o == nil || o.ExposeAllInstances == nil {
+		return nil, false
+	}
+	return o.ExposeAllInstances, true
+}
+
+// HasExposeAllInstances returns a boolean if a field has been set.
+func (o *ComponentOption) HasExposeAllInstances() bool {
+	return o != nil && o.ExposeAllInstances != nil
+}
+
+// SetExposeAllInstances gets a reference to the given bool and assigns it to the ExposeAllInstances field.
+func (o *ComponentOption) SetExposeAllInstances(v bool) {
+	o.ExposeAllInstances = &v
+}
+
 // GetVersion returns the Version field value.
 func (o *ComponentOption) GetVersion() ComponentOptionVersion {
 	if o == nil {
@@ -395,6 +431,9 @@ func (o ComponentOption) MarshalJSON() ([]byte, error) {
 	if o.DisasterRecoveryRoleOrder != nil {
 		toSerialize["disasterRecoveryRoleOrder"] = o.DisasterRecoveryRoleOrder
 	}
+	if o.ExposeAllInstances != nil {
+		toSerialize["exposeAllInstances"] = o.ExposeAllInstances
+	}
 	toSerialize["version"] = o.Version
 	if o.Main != nil {
 		toSerialize["main"] = o.Main
@@ -425,6 +464,7 @@ func (o *ComponentOption) UnmarshalJSON(bytes []byte) (err error) {
 		Order                     *int32                  `json:"order"`
 		RoleOrder                 []string                `json:"roleOrder,omitempty"`
 		DisasterRecoveryRoleOrder []string                `json:"disasterRecoveryRoleOrder,omitempty"`
+		ExposeAllInstances        *bool                   `json:"exposeAllInstances,omitempty"`
 		Version                   *ComponentOptionVersion `json:"version"`
 		Main                      *bool                   `json:"main,omitempty"`
 		CustomAnnotations         *bool                   `json:"customAnnotations,omitempty"`
@@ -448,7 +488,7 @@ func (o *ComponentOption) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"cloudShellType", "name", "matchRegex", "title", "order", "roleOrder", "disasterRecoveryRoleOrder", "version", "main", "customAnnotations", "customLabels", "customSecret"})
+		common.DeleteKeys(additionalProperties, &[]string{"cloudShellType", "name", "matchRegex", "title", "order", "roleOrder", "disasterRecoveryRoleOrder", "exposeAllInstances", "version", "main", "customAnnotations", "customLabels", "customSecret"})
 	} else {
 		return err
 	}
@@ -464,6 +504,7 @@ func (o *ComponentOption) UnmarshalJSON(bytes []byte) (err error) {
 	o.Order = *all.Order
 	o.RoleOrder = all.RoleOrder
 	o.DisasterRecoveryRoleOrder = all.DisasterRecoveryRoleOrder
+	o.ExposeAllInstances = all.ExposeAllInstances
 	if all.Version.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
 	}

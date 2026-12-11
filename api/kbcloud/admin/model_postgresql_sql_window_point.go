@@ -15,11 +15,11 @@ type PostgresqlSQLWindowPoint struct {
 	// Optional sums of SQL resource deltas. Missing values are unknown, never zero. Block counters are PostgreSQL blocks, WAL bytes are bytes, and timing fields are milliseconds. Legacy blk timing is the older PostgreSQL block I/O timing; it is not interchangeable with the PostgreSQL 17 split fields. Counters at or above 2^53 are unavailable to avoid storage aggregation precision loss.
 	Resources *PostgresqlSQLWindowResources `json:"resources,omitempty"`
 	// Resource field name to unavailable reason (unsupported, disabled, configuration_changed, invalid_value, not_collected, or partial). A resource sum is present only when every contributing deduplicated SQL observation has a valid value. This does not override collection-level partial coverage.
-	UnavailableMetrics map[string]string      `json:"unavailableMetrics,omitempty"`
-	Calls              common.NullableInt64   `json:"calls,omitempty"`
-	TotalTimeMs        common.NullableFloat64 `json:"totalTimeMs,omitempty"`
-	Rows               common.NullableInt64   `json:"rows,omitempty"`
-	Reasons            []string               `json:"reasons,omitempty"`
+	UnavailableMetrics map[string]string           `json:"unavailableMetrics,omitempty"`
+	Calls              common.NullableInt64        `json:"calls,omitempty"`
+	TotalTimeMs        common.NullableFloat64      `json:"totalTimeMs,omitempty"`
+	Rows               common.NullableInt64        `json:"rows,omitempty"`
+	Reasons            []PostgresqlSQLWindowReason `json:"reasons,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -272,9 +272,9 @@ func (o *PostgresqlSQLWindowPoint) UnsetRows() {
 }
 
 // GetReasons returns the Reasons field value if set, zero value otherwise.
-func (o *PostgresqlSQLWindowPoint) GetReasons() []string {
+func (o *PostgresqlSQLWindowPoint) GetReasons() []PostgresqlSQLWindowReason {
 	if o == nil || o.Reasons == nil {
-		var ret []string
+		var ret []PostgresqlSQLWindowReason
 		return ret
 	}
 	return o.Reasons
@@ -282,7 +282,7 @@ func (o *PostgresqlSQLWindowPoint) GetReasons() []string {
 
 // GetReasonsOk returns a tuple with the Reasons field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *PostgresqlSQLWindowPoint) GetReasonsOk() (*[]string, bool) {
+func (o *PostgresqlSQLWindowPoint) GetReasonsOk() (*[]PostgresqlSQLWindowReason, bool) {
 	if o == nil || o.Reasons == nil {
 		return nil, false
 	}
@@ -294,8 +294,8 @@ func (o *PostgresqlSQLWindowPoint) HasReasons() bool {
 	return o != nil && o.Reasons != nil
 }
 
-// SetReasons gets a reference to the given []string and assigns it to the Reasons field.
-func (o *PostgresqlSQLWindowPoint) SetReasons(v []string) {
+// SetReasons gets a reference to the given []PostgresqlSQLWindowReason and assigns it to the Reasons field.
+func (o *PostgresqlSQLWindowPoint) SetReasons(v []PostgresqlSQLWindowReason) {
 	o.Reasons = v
 }
 
@@ -346,7 +346,7 @@ func (o *PostgresqlSQLWindowPoint) UnmarshalJSON(bytes []byte) (err error) {
 		Calls              common.NullableInt64          `json:"calls,omitempty"`
 		TotalTimeMs        common.NullableFloat64        `json:"totalTimeMs,omitempty"`
 		Rows               common.NullableInt64          `json:"rows,omitempty"`
-		Reasons            []string                      `json:"reasons,omitempty"`
+		Reasons            []PostgresqlSQLWindowReason   `json:"reasons,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
