@@ -36955,6 +36955,10 @@ components:
         - name
       type: object
       properties:
+        sqlHistoryEnabled:
+          description: Enable SQL history collection for this PostgreSQL cluster.
+          type: boolean
+          default: false
         parentId:
           title: ParentId
           type: string
@@ -37155,6 +37159,10 @@ components:
         - name
       type: object
       properties:
+        sqlHistoryEnabled:
+          description: Enable SQL history collection for this PostgreSQL cluster.
+          type: boolean
+          x-omitempty: false
         id:
           title: ID
           type: string
@@ -37366,6 +37374,10 @@ components:
     clusterUpdate:
       type: object
       properties:
+        sqlHistoryEnabled:
+          description: Enable SQL history collection for this PostgreSQL cluster.
+          type: boolean
+          nullable: true
         terminationPolicy:
           $ref: '#/components/schemas/clusterTerminationPolicy'
         displayName:

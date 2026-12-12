@@ -12,6 +12,8 @@ import (
 
 // ClusterCreate KubeBlocks cluster information
 type ClusterCreate struct {
+	// Enable SQL history collection for this PostgreSQL cluster.
+	SqlHistoryEnabled *bool `json:"sqlHistoryEnabled,omitempty"`
 	// When two clusters have a relationship, parentId records the parent cluster id.Can be empty when there is no relationship
 	ParentId common.NullableString `json:"parentId,omitempty"`
 	// Describes the type of cluster
@@ -81,6 +83,8 @@ type ClusterCreate struct {
 // will change when the set of required properties is changed.
 func NewClusterCreate(environmentName string, name string, engine string) *ClusterCreate {
 	this := ClusterCreate{}
+	var sqlHistoryEnabled bool = false
+	this.SqlHistoryEnabled = &sqlHistoryEnabled
 	var clusterType ClusterType = ClusterTypeNormal
 	this.ClusterType = *NewNullableClusterType(&clusterType)
 	this.EnvironmentName = environmentName
@@ -102,6 +106,8 @@ func NewClusterCreate(environmentName string, name string, engine string) *Clust
 // but it doesn't guarantee that properties required by API are set.
 func NewClusterCreateWithDefaults() *ClusterCreate {
 	this := ClusterCreate{}
+	var sqlHistoryEnabled bool = false
+	this.SqlHistoryEnabled = &sqlHistoryEnabled
 	var clusterType ClusterType = ClusterTypeNormal
 	this.ClusterType = *NewNullableClusterType(&clusterType)
 	var project string = "kubeblocks-cloud-ns"
@@ -113,6 +119,34 @@ func NewClusterCreateWithDefaults() *ClusterCreate {
 	var schedulingPolicy SchedulingPolicyType = SchedulingPolicyTypeDisabled
 	this.SchedulingPolicy = &schedulingPolicy
 	return &this
+}
+
+// GetSqlHistoryEnabled returns the SqlHistoryEnabled field value if set, zero value otherwise.
+func (o *ClusterCreate) GetSqlHistoryEnabled() bool {
+	if o == nil || o.SqlHistoryEnabled == nil {
+		var ret bool
+		return ret
+	}
+	return *o.SqlHistoryEnabled
+}
+
+// GetSqlHistoryEnabledOk returns a tuple with the SqlHistoryEnabled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterCreate) GetSqlHistoryEnabledOk() (*bool, bool) {
+	if o == nil || o.SqlHistoryEnabled == nil {
+		return nil, false
+	}
+	return o.SqlHistoryEnabled, true
+}
+
+// HasSqlHistoryEnabled returns a boolean if a field has been set.
+func (o *ClusterCreate) HasSqlHistoryEnabled() bool {
+	return o != nil && o.SqlHistoryEnabled != nil
+}
+
+// SetSqlHistoryEnabled gets a reference to the given bool and assigns it to the SqlHistoryEnabled field.
+func (o *ClusterCreate) SetSqlHistoryEnabled(v bool) {
+	o.SqlHistoryEnabled = &v
 }
 
 // GetParentId returns the ParentId field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -965,6 +999,9 @@ func (o ClusterCreate) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.SqlHistoryEnabled != nil {
+		toSerialize["sqlHistoryEnabled"] = o.SqlHistoryEnabled
+	}
 	if o.ParentId.IsSet() {
 		toSerialize["parentId"] = o.ParentId.Get()
 	}
@@ -1056,6 +1093,7 @@ func (o ClusterCreate) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ClusterCreate) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
+		SqlHistoryEnabled        *bool                                `json:"sqlHistoryEnabled,omitempty"`
 		ParentId                 common.NullableString                `json:"parentId,omitempty"`
 		ClusterType              NullableClusterType                  `json:"clusterType,omitempty"`
 		OrgName                  *string                              `json:"orgName,omitempty"`
@@ -1100,12 +1138,13 @@ func (o *ClusterCreate) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"parentId", "clusterType", "orgName", "environmentName", "project", "name", "engine", "license", "paramTpls", "version", "terminationPolicy", "mode", "components", "extra", "initOptions", "singleZone", "availabilityZones", "backup", "nodeGroup", "displayName", "static", "networkMode", "vipPoolName", "serviceRefs", "objectStorageConfig", "maintainceWindow", "schedulingPolicy", "schedulerName", "reservationResourceClass"})
+		common.DeleteKeys(additionalProperties, &[]string{"sqlHistoryEnabled", "parentId", "clusterType", "orgName", "environmentName", "project", "name", "engine", "license", "paramTpls", "version", "terminationPolicy", "mode", "components", "extra", "initOptions", "singleZone", "availabilityZones", "backup", "nodeGroup", "displayName", "static", "networkMode", "vipPoolName", "serviceRefs", "objectStorageConfig", "maintainceWindow", "schedulingPolicy", "schedulerName", "reservationResourceClass"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
+	o.SqlHistoryEnabled = all.SqlHistoryEnabled
 	o.ParentId = all.ParentId
 	if all.ClusterType.Get() != nil && !all.ClusterType.Get().IsValid() {
 		hasInvalidField = true

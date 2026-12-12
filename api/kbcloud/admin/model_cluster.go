@@ -13,6 +13,8 @@ import (
 
 // Cluster KubeBlocks cluster details
 type Cluster struct {
+	// Enable SQL history collection for this PostgreSQL cluster.
+	SqlHistoryEnabled *bool `json:"sqlHistoryEnabled,omitempty"`
 	// Cluster ID
 	Id *string `json:"id,omitempty"`
 	// When two clusters have a relationship, parentId records the parent cluster id.Can be empty when there is no relationship
@@ -162,6 +164,34 @@ func NewClusterWithDefaults() *Cluster {
 	var schedulingPolicy SchedulingPolicyType = SchedulingPolicyTypeDisabled
 	this.SchedulingPolicy = &schedulingPolicy
 	return &this
+}
+
+// GetSqlHistoryEnabled returns the SqlHistoryEnabled field value if set, zero value otherwise.
+func (o *Cluster) GetSqlHistoryEnabled() bool {
+	if o == nil || o.SqlHistoryEnabled == nil {
+		var ret bool
+		return ret
+	}
+	return *o.SqlHistoryEnabled
+}
+
+// GetSqlHistoryEnabledOk returns a tuple with the SqlHistoryEnabled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Cluster) GetSqlHistoryEnabledOk() (*bool, bool) {
+	if o == nil || o.SqlHistoryEnabled == nil {
+		return nil, false
+	}
+	return o.SqlHistoryEnabled, true
+}
+
+// HasSqlHistoryEnabled returns a boolean if a field has been set.
+func (o *Cluster) HasSqlHistoryEnabled() bool {
+	return o != nil && o.SqlHistoryEnabled != nil
+}
+
+// SetSqlHistoryEnabled gets a reference to the given bool and assigns it to the SqlHistoryEnabled field.
+func (o *Cluster) SetSqlHistoryEnabled(v bool) {
+	o.SqlHistoryEnabled = &v
 }
 
 // GetId returns the Id field value if set, zero value otherwise.
@@ -1495,6 +1525,9 @@ func (o Cluster) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.SqlHistoryEnabled != nil {
+		toSerialize["sqlHistoryEnabled"] = o.SqlHistoryEnabled
+	}
 	if o.Id != nil {
 		toSerialize["id"] = o.Id
 	}
@@ -1642,6 +1675,7 @@ func (o Cluster) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *Cluster) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
+		SqlHistoryEnabled        *bool                                `json:"sqlHistoryEnabled,omitempty"`
 		Id                       *string                              `json:"id,omitempty"`
 		ParentId                 common.NullableString                `json:"parentId,omitempty"`
 		ParentName               common.NullableString                `json:"parentName,omitempty"`
@@ -1702,12 +1736,13 @@ func (o *Cluster) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"id", "parentId", "parentName", "parentDisplayName", "clusterType", "delay", "orgName", "cloudProvider", "environmentId", "environmentName", "cloudRegion", "project", "name", "hash", "engine", "license", "paramTpls", "version", "terminationPolicy", "tlsEnabled", "nodePortEnabled", "status", "createdAt", "updatedAt", "mode", "proxyEnabled", "components", "extra", "initOptions", "singleZone", "availabilityZones", "podAntiAffinityEnabled", "backup", "nodeGroup", "codeShort", "displayName", "static", "networkMode", "serviceRefs", "referencedBy", "objectStorageConfig", "maintainceWindow", "schedulingPolicy", "schedulerName", "reservationResourceClass"})
+		common.DeleteKeys(additionalProperties, &[]string{"sqlHistoryEnabled", "id", "parentId", "parentName", "parentDisplayName", "clusterType", "delay", "orgName", "cloudProvider", "environmentId", "environmentName", "cloudRegion", "project", "name", "hash", "engine", "license", "paramTpls", "version", "terminationPolicy", "tlsEnabled", "nodePortEnabled", "status", "createdAt", "updatedAt", "mode", "proxyEnabled", "components", "extra", "initOptions", "singleZone", "availabilityZones", "podAntiAffinityEnabled", "backup", "nodeGroup", "codeShort", "displayName", "static", "networkMode", "serviceRefs", "referencedBy", "objectStorageConfig", "maintainceWindow", "schedulingPolicy", "schedulerName", "reservationResourceClass"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
+	o.SqlHistoryEnabled = all.SqlHistoryEnabled
 	o.Id = all.Id
 	o.ParentId = all.ParentId
 	o.ParentName = all.ParentName
