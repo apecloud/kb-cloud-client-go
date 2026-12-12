@@ -35817,6 +35817,7 @@ components:
         - no_usable_collections
         - observation_changed
         - orphan_statement_collection
+        - out_of_range
         - over_limit
         - overlapping_collections
         - partial

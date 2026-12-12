@@ -30,6 +30,7 @@ const (
 	PostgresqlSQLWindowReasonNoUsableCollections       PostgresqlSQLWindowReason = "no_usable_collections"
 	PostgresqlSQLWindowReasonObservationChanged        PostgresqlSQLWindowReason = "observation_changed"
 	PostgresqlSQLWindowReasonOrphanStatementCollection PostgresqlSQLWindowReason = "orphan_statement_collection"
+	PostgresqlSQLWindowReasonOutOfRange                PostgresqlSQLWindowReason = "out_of_range"
 	PostgresqlSQLWindowReasonOverLimit                 PostgresqlSQLWindowReason = "over_limit"
 	PostgresqlSQLWindowReasonOverlappingCollections    PostgresqlSQLWindowReason = "overlapping_collections"
 	PostgresqlSQLWindowReasonPartial                   PostgresqlSQLWindowReason = "partial"
@@ -61,6 +62,7 @@ var allowedPostgresqlSQLWindowReasonEnumValues = []PostgresqlSQLWindowReason{
 	PostgresqlSQLWindowReasonNoUsableCollections,
 	PostgresqlSQLWindowReasonObservationChanged,
 	PostgresqlSQLWindowReasonOrphanStatementCollection,
+	PostgresqlSQLWindowReasonOutOfRange,
 	PostgresqlSQLWindowReasonOverLimit,
 	PostgresqlSQLWindowReasonOverlappingCollections,
 	PostgresqlSQLWindowReasonPartial,
