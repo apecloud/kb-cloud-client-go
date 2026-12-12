@@ -41661,6 +41661,22 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/DmsSession'
+    SQLHistoryRetentionDays:
+      type: integer
+      format: int64
+      enum:
+        - 1
+        - 7
+        - 15
+        - 30
+      x-enum-varnames:
+        - oneDay
+        - sevenDays
+        - fifteenDays
+        - thirtyDays
+      x-nullable: true
+      x-omitempty: true
+      description: SQL history retention in days. Defaults to 7 unless overridden.
     logRetention:
       type: object
       description: Log retention in days.
@@ -41691,6 +41707,8 @@ components:
           type: integer
           format: int64
           minimum: 1
+        sqlHistory:
+          $ref: '#/components/schemas/SQLHistoryRetentionDays'
     sortType:
       description: Represents the type of sorting.
       enum:

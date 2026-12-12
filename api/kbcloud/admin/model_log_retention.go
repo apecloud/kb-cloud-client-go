@@ -17,6 +17,8 @@ type LogRetention struct {
 	Error   int64 `json:"error"`
 	Slow    int64 `json:"slow"`
 	Audit   int64 `json:"audit"`
+	// SQL history retention in days. Defaults to 7 unless overridden.
+	SqlHistory *SQLHistoryRetentionDays `json:"sqlHistory,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -159,6 +161,34 @@ func (o *LogRetention) SetAudit(v int64) {
 	o.Audit = v
 }
 
+// GetSqlHistory returns the SqlHistory field value if set, zero value otherwise.
+func (o *LogRetention) GetSqlHistory() SQLHistoryRetentionDays {
+	if o == nil || o.SqlHistory == nil {
+		var ret SQLHistoryRetentionDays
+		return ret
+	}
+	return *o.SqlHistory
+}
+
+// GetSqlHistoryOk returns a tuple with the SqlHistory field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *LogRetention) GetSqlHistoryOk() (*SQLHistoryRetentionDays, bool) {
+	if o == nil || o.SqlHistory == nil {
+		return nil, false
+	}
+	return o.SqlHistory, true
+}
+
+// HasSqlHistory returns a boolean if a field has been set.
+func (o *LogRetention) HasSqlHistory() bool {
+	return o != nil && o.SqlHistory != nil
+}
+
+// SetSqlHistory gets a reference to the given SQLHistoryRetentionDays and assigns it to the SqlHistory field.
+func (o *LogRetention) SetSqlHistory(v SQLHistoryRetentionDays) {
+	o.SqlHistory = &v
+}
+
 // MarshalJSON serializes the struct using spec logic.
 func (o LogRetention) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
@@ -170,6 +200,9 @@ func (o LogRetention) MarshalJSON() ([]byte, error) {
 	toSerialize["error"] = o.Error
 	toSerialize["slow"] = o.Slow
 	toSerialize["audit"] = o.Audit
+	if o.SqlHistory != nil {
+		toSerialize["sqlHistory"] = o.SqlHistory
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -180,11 +213,12 @@ func (o LogRetention) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *LogRetention) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Pod     *int64 `json:"pod"`
-		Running *int64 `json:"running"`
-		Error   *int64 `json:"error"`
-		Slow    *int64 `json:"slow"`
-		Audit   *int64 `json:"audit"`
+		Pod        *int64                   `json:"pod"`
+		Running    *int64                   `json:"running"`
+		Error      *int64                   `json:"error"`
+		Slow       *int64                   `json:"slow"`
+		Audit      *int64                   `json:"audit"`
+		SqlHistory *SQLHistoryRetentionDays `json:"sqlHistory,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -206,18 +240,29 @@ func (o *LogRetention) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"pod", "running", "error", "slow", "audit"})
+		common.DeleteKeys(additionalProperties, &[]string{"pod", "running", "error", "slow", "audit", "sqlHistory"})
 	} else {
 		return err
 	}
+
+	hasInvalidField := false
 	o.Pod = *all.Pod
 	o.Running = *all.Running
 	o.Error = *all.Error
 	o.Slow = *all.Slow
 	o.Audit = *all.Audit
+	if all.SqlHistory != nil && !all.SqlHistory.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.SqlHistory = all.SqlHistory
+	}
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties
+	}
+
+	if hasInvalidField {
+		return common.Unmarshal(bytes, &o.UnparsedObject)
 	}
 
 	return nil
