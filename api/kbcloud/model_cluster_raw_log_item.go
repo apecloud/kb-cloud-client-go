@@ -10,6 +10,14 @@ import "github.com/apecloud/kb-cloud-client-go/api/common"
 type ClusterRawLogItem struct {
 	Message   *string `json:"message,omitempty"`
 	Timestamp *int64  `json:"timestamp,omitempty"`
+	// Instance name that produced the log entry
+	InstanceName *string `json:"instanceName,omitempty"`
+	// Component name that produced the log entry
+	ComponentName *string `json:"componentName,omitempty"`
+	// Source log filename
+	Filename *string `json:"filename,omitempty"`
+	// Normalized log level when recognized: FATAL, ERROR, WARNING, INFO, DEBUG
+	Level *string `json:"level,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -88,6 +96,118 @@ func (o *ClusterRawLogItem) SetTimestamp(v int64) {
 	o.Timestamp = &v
 }
 
+// GetInstanceName returns the InstanceName field value if set, zero value otherwise.
+func (o *ClusterRawLogItem) GetInstanceName() string {
+	if o == nil || o.InstanceName == nil {
+		var ret string
+		return ret
+	}
+	return *o.InstanceName
+}
+
+// GetInstanceNameOk returns a tuple with the InstanceName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterRawLogItem) GetInstanceNameOk() (*string, bool) {
+	if o == nil || o.InstanceName == nil {
+		return nil, false
+	}
+	return o.InstanceName, true
+}
+
+// HasInstanceName returns a boolean if a field has been set.
+func (o *ClusterRawLogItem) HasInstanceName() bool {
+	return o != nil && o.InstanceName != nil
+}
+
+// SetInstanceName gets a reference to the given string and assigns it to the InstanceName field.
+func (o *ClusterRawLogItem) SetInstanceName(v string) {
+	o.InstanceName = &v
+}
+
+// GetComponentName returns the ComponentName field value if set, zero value otherwise.
+func (o *ClusterRawLogItem) GetComponentName() string {
+	if o == nil || o.ComponentName == nil {
+		var ret string
+		return ret
+	}
+	return *o.ComponentName
+}
+
+// GetComponentNameOk returns a tuple with the ComponentName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterRawLogItem) GetComponentNameOk() (*string, bool) {
+	if o == nil || o.ComponentName == nil {
+		return nil, false
+	}
+	return o.ComponentName, true
+}
+
+// HasComponentName returns a boolean if a field has been set.
+func (o *ClusterRawLogItem) HasComponentName() bool {
+	return o != nil && o.ComponentName != nil
+}
+
+// SetComponentName gets a reference to the given string and assigns it to the ComponentName field.
+func (o *ClusterRawLogItem) SetComponentName(v string) {
+	o.ComponentName = &v
+}
+
+// GetFilename returns the Filename field value if set, zero value otherwise.
+func (o *ClusterRawLogItem) GetFilename() string {
+	if o == nil || o.Filename == nil {
+		var ret string
+		return ret
+	}
+	return *o.Filename
+}
+
+// GetFilenameOk returns a tuple with the Filename field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterRawLogItem) GetFilenameOk() (*string, bool) {
+	if o == nil || o.Filename == nil {
+		return nil, false
+	}
+	return o.Filename, true
+}
+
+// HasFilename returns a boolean if a field has been set.
+func (o *ClusterRawLogItem) HasFilename() bool {
+	return o != nil && o.Filename != nil
+}
+
+// SetFilename gets a reference to the given string and assigns it to the Filename field.
+func (o *ClusterRawLogItem) SetFilename(v string) {
+	o.Filename = &v
+}
+
+// GetLevel returns the Level field value if set, zero value otherwise.
+func (o *ClusterRawLogItem) GetLevel() string {
+	if o == nil || o.Level == nil {
+		var ret string
+		return ret
+	}
+	return *o.Level
+}
+
+// GetLevelOk returns a tuple with the Level field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterRawLogItem) GetLevelOk() (*string, bool) {
+	if o == nil || o.Level == nil {
+		return nil, false
+	}
+	return o.Level, true
+}
+
+// HasLevel returns a boolean if a field has been set.
+func (o *ClusterRawLogItem) HasLevel() bool {
+	return o != nil && o.Level != nil
+}
+
+// SetLevel gets a reference to the given string and assigns it to the Level field.
+func (o *ClusterRawLogItem) SetLevel(v string) {
+	o.Level = &v
+}
+
 // MarshalJSON serializes the struct using spec logic.
 func (o ClusterRawLogItem) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
@@ -100,6 +220,18 @@ func (o ClusterRawLogItem) MarshalJSON() ([]byte, error) {
 	if o.Timestamp != nil {
 		toSerialize["timestamp"] = o.Timestamp
 	}
+	if o.InstanceName != nil {
+		toSerialize["instanceName"] = o.InstanceName
+	}
+	if o.ComponentName != nil {
+		toSerialize["componentName"] = o.ComponentName
+	}
+	if o.Filename != nil {
+		toSerialize["filename"] = o.Filename
+	}
+	if o.Level != nil {
+		toSerialize["level"] = o.Level
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -110,20 +242,28 @@ func (o ClusterRawLogItem) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ClusterRawLogItem) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Message   *string `json:"message,omitempty"`
-		Timestamp *int64  `json:"timestamp,omitempty"`
+		Message       *string `json:"message,omitempty"`
+		Timestamp     *int64  `json:"timestamp,omitempty"`
+		InstanceName  *string `json:"instanceName,omitempty"`
+		ComponentName *string `json:"componentName,omitempty"`
+		Filename      *string `json:"filename,omitempty"`
+		Level         *string `json:"level,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"message", "timestamp"})
+		common.DeleteKeys(additionalProperties, &[]string{"message", "timestamp", "instanceName", "componentName", "filename", "level"})
 	} else {
 		return err
 	}
 	o.Message = all.Message
 	o.Timestamp = all.Timestamp
+	o.InstanceName = all.InstanceName
+	o.ComponentName = all.ComponentName
+	o.Filename = all.Filename
+	o.Level = all.Level
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties
