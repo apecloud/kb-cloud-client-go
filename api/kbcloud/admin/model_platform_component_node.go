@@ -11,7 +11,7 @@ type PlatformComponentNode struct {
 	Name *string `json:"name,omitempty"`
 	// Internal node IP, falling back to external IP
 	Ip *string `json:"ip,omitempty"`
-	// Kubernetes node role, control-plane or worker
+	// Node role, control-plane or manager
 	Role *string `json:"role,omitempty"`
 	// Ready when the NodeReady condition is True, otherwise NotReady
 	Status *string `json:"status,omitempty"`
