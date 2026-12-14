@@ -18102,8 +18102,8 @@ paths:
           schema:
             type: string
     post:
-      operationId: rotateEngineCredentialKey
-      summary: Create and activate the credential key for future clusters
+      operationId: setDefaultCredentialKeyForNewClusters
+      summary: Set the default credential key for new encrypted clusters
       tags:
         - credentialKey
       responses:

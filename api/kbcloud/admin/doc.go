@@ -278,7 +278,7 @@
 //   - [computeGroupApi.stopComputeGroup]
 //   - [credentialKeyApi.listEngineCredentialKeyClusters]
 //   - [credentialKeyApi.listEngineCredentialKeys]
-//   - [credentialKeyApi.rotateEngineCredentialKey]
+//   - [credentialKeyApi.setDefaultCredentialKeyForNewClusters]
 //   - [damengApi.createTablespace]
 //   - [damengApi.deleteTablespace]
 //   - [damengApi.getTablespace]

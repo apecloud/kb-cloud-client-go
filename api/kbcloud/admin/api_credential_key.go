@@ -174,8 +174,8 @@ func (a *CredentialKeyApi) ListEngineCredentialKeys(ctx _context.Context, engine
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// RotateEngineCredentialKey Create and activate the credential key for future clusters.
-func (a *CredentialKeyApi) RotateEngineCredentialKey(ctx _context.Context, engineName string, body CredentialKeyCreate) (CredentialKeyMetadata, *_nethttp.Response, error) {
+// SetDefaultCredentialKeyForNewClusters Set the default credential key for new encrypted clusters.
+func (a *CredentialKeyApi) SetDefaultCredentialKeyForNewClusters(ctx _context.Context, engineName string, body CredentialKeyCreate) (CredentialKeyMetadata, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost
 		localVarPostBody    interface{}
@@ -185,13 +185,13 @@ func (a *CredentialKeyApi) RotateEngineCredentialKey(ctx _context.Context, engin
 	// Add api info to context
 	apiInfo := common.APIInfo{
 		Tag:         "credentialKey",
-		OperationID: "rotateEngineCredentialKey",
+		OperationID: "setDefaultCredentialKeyForNewClusters",
 		Path:        "/admin/v1/credentialKeyEngines/{engineName}/keys",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
 
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".CredentialKeyApi.RotateEngineCredentialKey")
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".CredentialKeyApi.SetDefaultCredentialKeyForNewClusters")
 	if err != nil {
 		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
