@@ -39,7 +39,7 @@ type EngineOption struct {
 	Restart      []ComponentOpsOption    `json:"restart"`
 	Hscale       []ComponentOpsOption    `json:"hscale"`
 	Vscale       []ComponentOpsOption    `json:"vscale"`
-	// Supports platform-managed credential encryption keys.
+	// Whether to show credential key management in the engine settings menu.
 	SupportsCredentialKeys *bool `json:"supportsCredentialKeys,omitempty"`
 	// Whether the cluster chart consumes the platform license through the standard addon-license.existingSecret name/key values.
 	NeedAddonlicense *bool                   `json:"needAddonlicense,omitempty"`
