@@ -5410,6 +5410,55 @@ paths:
         - cluster
         - shared
       x-codegen-request-body-name: body
+  /admin/v1/organizations/{orgName}/clusters/{clusterName}/endpoints/{serviceName}/externalTrafficPolicy:
+    patch:
+      operationId: updateClusterEndpointExternalTrafficPolicy
+      summary: Update the externalTrafficPolicy of an exposed cluster service
+      description: |
+        Updates the externalTrafficPolicy of a cluster-level exposed Service.
+        Only services in cluster.spec.services are supported. The APIServer
+        patches the KubeBlocks Cluster spec and the KubeBlocks controller
+        reconciles the Service.
+      parameters:
+        - description: name of the Org
+          in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - description: name of the KubeBlocks cluster
+          in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - description: name of the exposed Kubernetes Service
+          in: path
+          name: serviceName
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/endpointExternalTrafficPolicyUpdate'
+        required: true
+      responses:
+        '204':
+          description: External traffic policy updated
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      tags:
+        - cluster
+        - shared
+      x-codegen-request-body-name: body
   /admin/v1/organizations/{orgName}/clusters/{clusterName}/sqlAudit:
     get:
       operationId: getSqlAudit
@@ -36087,6 +36136,12 @@ components:
       enum:
         - Internet
         - Intranet
+    serviceExternalTrafficPolicy:
+      description: External traffic policy of a Service.
+      type: string
+      enum:
+        - Local
+        - Cluster
     endpoint:
       description: Endpoint is the information of cluster endpoints
       properties:
@@ -36109,6 +36164,8 @@ components:
           $ref: '#/components/schemas/endpointType'
         networkType:
           $ref: '#/components/schemas/endpointNetworkType'
+        externalTrafficPolicy:
+          $ref: '#/components/schemas/serviceExternalTrafficPolicy'
         serviceName:
           description: Service name of endpoint
           type: string
@@ -37440,6 +37497,14 @@ components:
           minimum: 30000
           maximum: 32767
           description: Requested NodePort. It must be in the cluster NodePort range and must not be used by another Service in the cluster.
+    endpointExternalTrafficPolicyUpdate:
+      type: object
+      description: External traffic policy update for an exposed cluster service.
+      required:
+        - externalTrafficPolicy
+      properties:
+        externalTrafficPolicy:
+          $ref: '#/components/schemas/serviceExternalTrafficPolicy'
     sqlAuditStatus:
       type: object
       description: SQL audit log status
@@ -42451,6 +42516,8 @@ components:
         vpcServiceType:
           description: Service type for vpc exposure. Omit for internal exposure, which always uses ClusterIP.
           $ref: '#/components/schemas/opsExposeVPCServiceType'
+        externalTrafficPolicy:
+          $ref: '#/components/schemas/serviceExternalTrafficPolicy'
         portsMapping:
           type: array
           items:

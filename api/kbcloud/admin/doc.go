@@ -220,6 +220,7 @@
 //   - [clusterApi.queryClusterMetrics]
 //   - [clusterApi.restartInstance]
 //   - [clusterApi.transitionClusterMode]
+//   - [clusterApi.updateClusterEndpointExternalTrafficPolicy]
 //   - [clusterApi.updateClusterEndpointNodePort]
 //   - [clusterApi.updateSqlAudit]
 //   - [clusterApi.updateTDE]
