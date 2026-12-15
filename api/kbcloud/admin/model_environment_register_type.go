@@ -10,16 +10,18 @@ import (
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
-// EnvironmentRegisterType Configuration for privisoining environment resources
+// EnvironmentRegisterType Registration method. The inCluster option is restricted to the internal API for control-plane cluster registration.
 type EnvironmentRegisterType string
 
 // List of EnvironmentRegisterType.
 const (
 	EnvironmentRegisterTypeKubeconfig EnvironmentRegisterType = "kubeconfig"
+	EnvironmentRegisterTypeInCluster  EnvironmentRegisterType = "inCluster"
 )
 
 var allowedEnvironmentRegisterTypeEnumValues = []EnvironmentRegisterType{
 	EnvironmentRegisterTypeKubeconfig,
+	EnvironmentRegisterTypeInCluster,
 }
 
 // GetAllowedValues returns the list of possible values.

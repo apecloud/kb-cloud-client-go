@@ -24,6 +24,8 @@ type Endpoint struct {
 	Type EndpointType `json:"type"`
 	// Network type of endpoint
 	NetworkType EndpointNetworkType `json:"networkType"`
+	// External traffic policy of a Service.
+	ExternalTrafficPolicy *ServiceExternalTrafficPolicy `json:"externalTrafficPolicy,omitempty"`
 	// Service name of endpoint
 	ServiceName string `json:"serviceName"`
 	// Pod service name of endpoint
@@ -203,6 +205,34 @@ func (o *Endpoint) SetNetworkType(v EndpointNetworkType) {
 	o.NetworkType = v
 }
 
+// GetExternalTrafficPolicy returns the ExternalTrafficPolicy field value if set, zero value otherwise.
+func (o *Endpoint) GetExternalTrafficPolicy() ServiceExternalTrafficPolicy {
+	if o == nil || o.ExternalTrafficPolicy == nil {
+		var ret ServiceExternalTrafficPolicy
+		return ret
+	}
+	return *o.ExternalTrafficPolicy
+}
+
+// GetExternalTrafficPolicyOk returns a tuple with the ExternalTrafficPolicy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Endpoint) GetExternalTrafficPolicyOk() (*ServiceExternalTrafficPolicy, bool) {
+	if o == nil || o.ExternalTrafficPolicy == nil {
+		return nil, false
+	}
+	return o.ExternalTrafficPolicy, true
+}
+
+// HasExternalTrafficPolicy returns a boolean if a field has been set.
+func (o *Endpoint) HasExternalTrafficPolicy() bool {
+	return o != nil && o.ExternalTrafficPolicy != nil
+}
+
+// SetExternalTrafficPolicy gets a reference to the given ServiceExternalTrafficPolicy and assigns it to the ExternalTrafficPolicy field.
+func (o *Endpoint) SetExternalTrafficPolicy(v ServiceExternalTrafficPolicy) {
+	o.ExternalTrafficPolicy = &v
+}
+
 // GetServiceName returns the ServiceName field value.
 func (o *Endpoint) GetServiceName() string {
 	if o == nil {
@@ -340,6 +370,9 @@ func (o Endpoint) MarshalJSON() ([]byte, error) {
 	toSerialize["port"] = o.Port
 	toSerialize["type"] = o.Type
 	toSerialize["networkType"] = o.NetworkType
+	if o.ExternalTrafficPolicy != nil {
+		toSerialize["externalTrafficPolicy"] = o.ExternalTrafficPolicy
+	}
 	toSerialize["serviceName"] = o.ServiceName
 	if o.PodService != nil {
 		toSerialize["podService"] = o.PodService
@@ -359,17 +392,18 @@ func (o Endpoint) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *Endpoint) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Title       *string              `json:"title"`
-		Component   *string              `json:"component"`
-		Hosts       *[]string            `json:"hosts"`
-		Port        *int32               `json:"port"`
-		Type        *EndpointType        `json:"type"`
-		NetworkType *EndpointNetworkType `json:"networkType"`
-		ServiceName *string              `json:"serviceName"`
-		PodService  *bool                `json:"podService,omitempty"`
-		PortName    *string              `json:"portName"`
-		Instances   []string             `json:"instances,omitempty"`
-		Mutable     *bool                `json:"mutable"`
+		Title                 *string                       `json:"title"`
+		Component             *string                       `json:"component"`
+		Hosts                 *[]string                     `json:"hosts"`
+		Port                  *int32                        `json:"port"`
+		Type                  *EndpointType                 `json:"type"`
+		NetworkType           *EndpointNetworkType          `json:"networkType"`
+		ExternalTrafficPolicy *ServiceExternalTrafficPolicy `json:"externalTrafficPolicy,omitempty"`
+		ServiceName           *string                       `json:"serviceName"`
+		PodService            *bool                         `json:"podService,omitempty"`
+		PortName              *string                       `json:"portName"`
+		Instances             []string                      `json:"instances,omitempty"`
+		Mutable               *bool                         `json:"mutable"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -403,7 +437,7 @@ func (o *Endpoint) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"title", "component", "hosts", "port", "type", "networkType", "serviceName", "podService", "portName", "instances", "mutable"})
+		common.DeleteKeys(additionalProperties, &[]string{"title", "component", "hosts", "port", "type", "networkType", "externalTrafficPolicy", "serviceName", "podService", "portName", "instances", "mutable"})
 	} else {
 		return err
 	}
@@ -422,6 +456,11 @@ func (o *Endpoint) UnmarshalJSON(bytes []byte) (err error) {
 		hasInvalidField = true
 	} else {
 		o.NetworkType = *all.NetworkType
+	}
+	if all.ExternalTrafficPolicy != nil && !all.ExternalTrafficPolicy.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.ExternalTrafficPolicy = all.ExternalTrafficPolicy
 	}
 	o.ServiceName = *all.ServiceName
 	o.PodService = all.PodService

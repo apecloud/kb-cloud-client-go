@@ -12,7 +12,7 @@ import (
 
 // Register Register manifest for environment
 type Register struct {
-	// Configuration for privisoining environment resources
+	// Registration method. The inCluster option is restricted to the internal API for control-plane cluster registration.
 	Type EnvironmentRegisterType `json:"type"`
 	// The base64 encoded kubeconfig file contents to connect to this environment
 	Kubeconfig *string `json:"kubeconfig,omitempty"`
