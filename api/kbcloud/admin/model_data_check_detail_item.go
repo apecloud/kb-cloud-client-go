@@ -11,10 +11,14 @@ import (
 type DataCheckDetailItem struct {
 	// Struct check object key. Present for struct details; omitted for snapshot row details.
 	Key *string `json:"key,omitempty"`
+	// Source database for three-level table names (MSSQL).
+	Db *string `json:"db,omitempty"`
 	// Source schema or database from the requested detail scope.
 	Schema *string `json:"schema,omitempty"`
 	// Source table from the requested detail scope.
 	Tb *string `json:"tb,omitempty"`
+	// Target database when routing changes the database.
+	TargetDb common.NullableString `json:"target_db,omitempty"`
 	// Target schema or database for snapshot details when routing changes the target object.
 	TargetSchema common.NullableString `json:"target_schema,omitempty"`
 	// Target table for snapshot details when routing changes the target object.
@@ -75,6 +79,34 @@ func (o *DataCheckDetailItem) SetKey(v string) {
 	o.Key = &v
 }
 
+// GetDb returns the Db field value if set, zero value otherwise.
+func (o *DataCheckDetailItem) GetDb() string {
+	if o == nil || o.Db == nil {
+		var ret string
+		return ret
+	}
+	return *o.Db
+}
+
+// GetDbOk returns a tuple with the Db field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataCheckDetailItem) GetDbOk() (*string, bool) {
+	if o == nil || o.Db == nil {
+		return nil, false
+	}
+	return o.Db, true
+}
+
+// HasDb returns a boolean if a field has been set.
+func (o *DataCheckDetailItem) HasDb() bool {
+	return o != nil && o.Db != nil
+}
+
+// SetDb gets a reference to the given string and assigns it to the Db field.
+func (o *DataCheckDetailItem) SetDb(v string) {
+	o.Db = &v
+}
+
 // GetSchema returns the Schema field value if set, zero value otherwise.
 func (o *DataCheckDetailItem) GetSchema() string {
 	if o == nil || o.Schema == nil {
@@ -129,6 +161,45 @@ func (o *DataCheckDetailItem) HasTb() bool {
 // SetTb gets a reference to the given string and assigns it to the Tb field.
 func (o *DataCheckDetailItem) SetTb(v string) {
 	o.Tb = &v
+}
+
+// GetTargetDb returns the TargetDb field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataCheckDetailItem) GetTargetDb() string {
+	if o == nil || o.TargetDb.Get() == nil {
+		var ret string
+		return ret
+	}
+	return *o.TargetDb.Get()
+}
+
+// GetTargetDbOk returns a tuple with the TargetDb field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned.
+func (o *DataCheckDetailItem) GetTargetDbOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TargetDb.Get(), o.TargetDb.IsSet()
+}
+
+// HasTargetDb returns a boolean if a field has been set.
+func (o *DataCheckDetailItem) HasTargetDb() bool {
+	return o != nil && o.TargetDb.IsSet()
+}
+
+// SetTargetDb gets a reference to the given common.NullableString and assigns it to the TargetDb field.
+func (o *DataCheckDetailItem) SetTargetDb(v string) {
+	o.TargetDb.Set(&v)
+}
+
+// SetTargetDbNil sets the value for TargetDb to be an explicit nil.
+func (o *DataCheckDetailItem) SetTargetDbNil() {
+	o.TargetDb.Set(nil)
+}
+
+// UnsetTargetDb ensures that no value is present for TargetDb, not even an explicit nil.
+func (o *DataCheckDetailItem) UnsetTargetDb() {
+	o.TargetDb.Unset()
 }
 
 // GetTargetSchema returns the TargetSchema field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -411,11 +482,17 @@ func (o DataCheckDetailItem) MarshalJSON() ([]byte, error) {
 	if o.Key != nil {
 		toSerialize["key"] = o.Key
 	}
+	if o.Db != nil {
+		toSerialize["db"] = o.Db
+	}
 	if o.Schema != nil {
 		toSerialize["schema"] = o.Schema
 	}
 	if o.Tb != nil {
 		toSerialize["tb"] = o.Tb
+	}
+	if o.TargetDb.IsSet() {
+		toSerialize["target_db"] = o.TargetDb.Get()
 	}
 	if o.TargetSchema.IsSet() {
 		toSerialize["target_schema"] = o.TargetSchema.Get()
@@ -452,8 +529,10 @@ func (o DataCheckDetailItem) MarshalJSON() ([]byte, error) {
 func (o *DataCheckDetailItem) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Key           *string                       `json:"key,omitempty"`
+		Db            *string                       `json:"db,omitempty"`
 		Schema        *string                       `json:"schema,omitempty"`
 		Tb            *string                       `json:"tb,omitempty"`
+		TargetDb      common.NullableString         `json:"target_db,omitempty"`
 		TargetSchema  common.NullableString         `json:"target_schema,omitempty"`
 		TargetTb      common.NullableString         `json:"target_tb,omitempty"`
 		IdColValues   map[string]interface{}        `json:"id_col_values,omitempty"`
@@ -468,13 +547,15 @@ func (o *DataCheckDetailItem) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"key", "schema", "tb", "target_schema", "target_tb", "id_col_values", "src_sql", "diff_col_values", "src_row", "dst_row", "dst_sql"})
+		common.DeleteKeys(additionalProperties, &[]string{"key", "db", "schema", "tb", "target_db", "target_schema", "target_tb", "id_col_values", "src_sql", "diff_col_values", "src_row", "dst_row", "dst_sql"})
 	} else {
 		return err
 	}
 	o.Key = all.Key
+	o.Db = all.Db
 	o.Schema = all.Schema
 	o.Tb = all.Tb
+	o.TargetDb = all.TargetDb
 	o.TargetSchema = all.TargetSchema
 	o.TargetTb = all.TargetTb
 	o.IdColValues = all.IdColValues

@@ -18,6 +18,10 @@ type OrgResourceQuotaAndUsage struct {
 	Memory float64 `json:"memory"`
 	// Maximum available storage in GB. if set to 0, no limit
 	Storage float64 `json:"storage"`
+	// Maximum available read IOPS. if set to -1, no limit
+	ReadIops common.NullableFloat64 `json:"readIOPS,omitempty"`
+	// Maximum available write IOPS. if set to -1, no limit
+	WriteIops common.NullableFloat64 `json:"writeIOPS,omitempty"`
 	// Number of the clusters. key is engine type, values is the maximum number of engine
 	Clusters map[string]int32 `json:"clusters"`
 	// org resource quota
@@ -118,6 +122,84 @@ func (o *OrgResourceQuotaAndUsage) SetStorage(v float64) {
 	o.Storage = v
 }
 
+// GetReadIops returns the ReadIops field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *OrgResourceQuotaAndUsage) GetReadIops() float64 {
+	if o == nil || o.ReadIops.Get() == nil {
+		var ret float64
+		return ret
+	}
+	return *o.ReadIops.Get()
+}
+
+// GetReadIopsOk returns a tuple with the ReadIops field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned.
+func (o *OrgResourceQuotaAndUsage) GetReadIopsOk() (*float64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ReadIops.Get(), o.ReadIops.IsSet()
+}
+
+// HasReadIops returns a boolean if a field has been set.
+func (o *OrgResourceQuotaAndUsage) HasReadIops() bool {
+	return o != nil && o.ReadIops.IsSet()
+}
+
+// SetReadIops gets a reference to the given common.NullableFloat64 and assigns it to the ReadIops field.
+func (o *OrgResourceQuotaAndUsage) SetReadIops(v float64) {
+	o.ReadIops.Set(&v)
+}
+
+// SetReadIopsNil sets the value for ReadIops to be an explicit nil.
+func (o *OrgResourceQuotaAndUsage) SetReadIopsNil() {
+	o.ReadIops.Set(nil)
+}
+
+// UnsetReadIops ensures that no value is present for ReadIops, not even an explicit nil.
+func (o *OrgResourceQuotaAndUsage) UnsetReadIops() {
+	o.ReadIops.Unset()
+}
+
+// GetWriteIops returns the WriteIops field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *OrgResourceQuotaAndUsage) GetWriteIops() float64 {
+	if o == nil || o.WriteIops.Get() == nil {
+		var ret float64
+		return ret
+	}
+	return *o.WriteIops.Get()
+}
+
+// GetWriteIopsOk returns a tuple with the WriteIops field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned.
+func (o *OrgResourceQuotaAndUsage) GetWriteIopsOk() (*float64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.WriteIops.Get(), o.WriteIops.IsSet()
+}
+
+// HasWriteIops returns a boolean if a field has been set.
+func (o *OrgResourceQuotaAndUsage) HasWriteIops() bool {
+	return o != nil && o.WriteIops.IsSet()
+}
+
+// SetWriteIops gets a reference to the given common.NullableFloat64 and assigns it to the WriteIops field.
+func (o *OrgResourceQuotaAndUsage) SetWriteIops(v float64) {
+	o.WriteIops.Set(&v)
+}
+
+// SetWriteIopsNil sets the value for WriteIops to be an explicit nil.
+func (o *OrgResourceQuotaAndUsage) SetWriteIopsNil() {
+	o.WriteIops.Set(nil)
+}
+
+// UnsetWriteIops ensures that no value is present for WriteIops, not even an explicit nil.
+func (o *OrgResourceQuotaAndUsage) UnsetWriteIops() {
+	o.WriteIops.Unset()
+}
+
 // GetClusters returns the Clusters field value.
 func (o *OrgResourceQuotaAndUsage) GetClusters() map[string]int32 {
 	if o == nil {
@@ -173,6 +255,12 @@ func (o OrgResourceQuotaAndUsage) MarshalJSON() ([]byte, error) {
 	toSerialize["cpu"] = o.Cpu
 	toSerialize["memory"] = o.Memory
 	toSerialize["storage"] = o.Storage
+	if o.ReadIops.IsSet() {
+		toSerialize["readIOPS"] = o.ReadIops.Get()
+	}
+	if o.WriteIops.IsSet() {
+		toSerialize["writeIOPS"] = o.WriteIops.Get()
+	}
 	toSerialize["clusters"] = o.Clusters
 	toSerialize["usage"] = o.Usage
 
@@ -185,11 +273,13 @@ func (o OrgResourceQuotaAndUsage) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *OrgResourceQuotaAndUsage) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Cpu      *float64          `json:"cpu"`
-		Memory   *float64          `json:"memory"`
-		Storage  *float64          `json:"storage"`
-		Clusters *map[string]int32 `json:"clusters"`
-		Usage    *OrgResourceQuota `json:"usage"`
+		Cpu       *float64               `json:"cpu"`
+		Memory    *float64               `json:"memory"`
+		Storage   *float64               `json:"storage"`
+		ReadIops  common.NullableFloat64 `json:"readIOPS,omitempty"`
+		WriteIops common.NullableFloat64 `json:"writeIOPS,omitempty"`
+		Clusters  *map[string]int32      `json:"clusters"`
+		Usage     *OrgResourceQuota      `json:"usage"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -211,7 +301,7 @@ func (o *OrgResourceQuotaAndUsage) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"cpu", "memory", "storage", "clusters", "usage"})
+		common.DeleteKeys(additionalProperties, &[]string{"cpu", "memory", "storage", "readIOPS", "writeIOPS", "clusters", "usage"})
 	} else {
 		return err
 	}
@@ -220,6 +310,8 @@ func (o *OrgResourceQuotaAndUsage) UnmarshalJSON(bytes []byte) (err error) {
 	o.Cpu = *all.Cpu
 	o.Memory = *all.Memory
 	o.Storage = *all.Storage
+	o.ReadIops = all.ReadIops
+	o.WriteIops = all.WriteIops
 	o.Clusters = *all.Clusters
 	if all.Usage.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
