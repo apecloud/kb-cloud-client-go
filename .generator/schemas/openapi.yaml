@@ -15764,6 +15764,53 @@ paths:
           $ref: '#/components/responses/409'
         '500':
           $ref: '#/components/responses/500'
+  /api/v1/data/{engineName}/organizations/{orgName}/clusters/{clusterName}/accounts/{accountName}/computeGroups:
+    get:
+      tags:
+        - computeGroup
+      operationId: listAccountComputeGroups
+      summary: List compute group access and available actions for a wildcard-host account
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          description: Engine name.
+          schema:
+            type: string
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clusterName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: accountName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account compute group access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/accountComputeGroupList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
   /api/v1/data/{engineName}/organizations/{orgName}/clusters/{clusterName}/computeGroups/{groupName}/accounts:
     get:
       tags:
@@ -15912,6 +15959,53 @@ paths:
         - computeGroup
       operationId: setDefaultComputeGroup
       summary: Set default compute group
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          description: Engine name.
+          schema:
+            type: string
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clusterName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: groupName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: accountName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Updated
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
+    delete:
+      tags:
+        - computeGroup
+      operationId: clearDefaultComputeGroup
+      summary: Clear this account default only if it is still the specified group, retaining access
       parameters:
         - name: engineName
           in: path
@@ -40562,6 +40656,44 @@ components:
           minLength: 1
           maxLength: 128
       additionalProperties: false
+    accountComputeGroup:
+      type: object
+      description: Effective and direct access of a single account to a registered compute group.
+      properties:
+        name:
+          type: string
+        isDefault:
+          type: boolean
+          description: Whether new sessions for this account default to the group.
+        available:
+          type: boolean
+          description: At least one live, non-decommissioned backend is available.
+        direct:
+          type: boolean
+          description: The account has a direct usage grant on this exact group.
+        inherited:
+          type: boolean
+          description: Usage is also granted through a role.
+        globalAccess:
+          type: boolean
+          description: A broader privilege allows use of this group.
+        allowedActions:
+          type: array
+          items:
+            type: string
+          description: Permitted transitions (grant, revoke, setDefault, clearDefault). Revalidated on write.
+    accountComputeGroupList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/accountComputeGroup'
+        sharedUsername:
+          type: boolean
+          description: Another host identity shares this username. Default changes are unavailable because the setting is username-wide.
     computeGroupAccount:
       type: object
       properties:
