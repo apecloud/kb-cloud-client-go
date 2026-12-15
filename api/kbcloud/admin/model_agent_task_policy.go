@@ -10,9 +10,9 @@ import (
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
-// AgentTaskPolicy per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Diagnosis is disabled by default.
+// AgentTaskPolicy per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Execution limits apply to organization users and platform administrators.
 type AgentTaskPolicy struct {
-	// master switch for diagnosis. Defaults to false.
+	// enables organization diagnosis. Defaults to false. Authorized platform administrators can still manually diagnose alerts.
 	Enabled bool `json:"enabled"`
 	// maximum simultaneously Running executions in the organization, counting only executions that may still be alive remotely. 0 means unlimited.
 	MaxConcurrent int32 `json:"maxConcurrent"`

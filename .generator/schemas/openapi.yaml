@@ -12562,7 +12562,7 @@ paths:
         - agentTask
       operationId: createAgentTask
       summary: Start an agent task for one subject
-      description: Starts an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org. 429 when the organization's execution policy rejects admission.
+      description: Starts an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org. 429 when the organization's execution policy rejects admission. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. These checks precede admission and preserve the previous report and execution budget.
       parameters:
         - name: orgName
           in: path
@@ -12636,7 +12636,7 @@ paths:
         - agentTask
       operationId: updateAgentTaskPolicy
       summary: Replace the organization's agent task diagnosis policy
-      description: Replaces the whole per-organization policy for agent task diagnosis. The endpoint remains available without the AI license so diagnosis can be disabled during an incident.
+      description: Replaces the whole per-organization policy for agent task diagnosis. The endpoint remains available without the AI license so diagnosis by organization users can be disabled during an incident.
       parameters:
         - name: orgName
           in: path
@@ -18124,6 +18124,53 @@ paths:
           $ref: '#/components/responses/409'
         '500':
           $ref: '#/components/responses/500'
+  /api/v1/data/{engineName}/organizations/{orgName}/clusters/{clusterName}/accounts/{accountName}/computeGroups:
+    get:
+      tags:
+        - computeGroup
+      operationId: listAccountComputeGroups
+      summary: List compute group access and available actions for a wildcard-host account
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          description: Engine name.
+          schema:
+            type: string
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clusterName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: accountName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account compute group access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/accountComputeGroupList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
   /api/v1/data/{engineName}/organizations/{orgName}/clusters/{clusterName}/computeGroups/{groupName}/accounts:
     get:
       tags:
@@ -18272,6 +18319,53 @@ paths:
         - computeGroup
       operationId: setDefaultComputeGroup
       summary: Set default compute group
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          description: Engine name.
+          schema:
+            type: string
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clusterName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: groupName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: accountName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Updated
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
+    delete:
+      tags:
+        - computeGroup
+      operationId: clearDefaultComputeGroup
+      summary: Clear this account default only if it is still the specified group, retaining access
       parameters:
         - name: engineName
           in: path
@@ -39840,10 +39934,10 @@ components:
           description: version of the scenario definition the task was created from, snapshotted at creation
         triggerKind:
           type: string
-          description: trigger source of the task, currently always user
+          description: trigger source of the task, user or admin
         triggerRef:
           type: string
-          description: identity of the triggering object, e.g. the user identifier for user triggers
+          description: identity of the requesting organization user. Empty for administrator triggers.
         conclusion:
           $ref: '#/components/schemas/agentTaskConclusion'
         narrative:
@@ -39870,7 +39964,7 @@ components:
           description: stable identity of the subject within its kind, e.g. the alert fingerprint
     agentTaskPolicy:
       type: object
-      description: per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Diagnosis is disabled by default.
+      description: per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Execution limits apply to organization users and platform administrators.
       required:
         - enabled
         - maxConcurrent
@@ -39879,7 +39973,7 @@ components:
       properties:
         enabled:
           type: boolean
-          description: master switch for diagnosis. Defaults to false.
+          description: enables organization diagnosis. Defaults to false. Authorized platform administrators can still manually diagnose alerts.
         maxConcurrent:
           type: integer
           minimum: 0
@@ -42658,11 +42752,6 @@ components:
               description: Engine versions that support license installation. Entries match an exact service version or its major version according to the main component version rule. Omit or leave empty for unrestricted versions.
               items:
                 type: string
-            networkModes:
-              type: array
-              description: Effective cluster network modes that support license installation. Omit or leave empty for unrestricted network modes.
-              items:
-                $ref: '#/components/schemas/networkMode'
             files:
               type: array
               description: Explicit license file upload slots. Each item maps one UI upload field to the file name written into the license Secret.
@@ -46234,6 +46323,44 @@ components:
           minLength: 1
           maxLength: 128
       additionalProperties: false
+    accountComputeGroup:
+      type: object
+      description: Effective and direct access of a single account to a registered compute group.
+      properties:
+        name:
+          type: string
+        isDefault:
+          type: boolean
+          description: Whether new sessions for this account default to the group.
+        available:
+          type: boolean
+          description: At least one live, non-decommissioned backend is available.
+        direct:
+          type: boolean
+          description: The account has a direct usage grant on this exact group.
+        inherited:
+          type: boolean
+          description: Usage is also granted through a role.
+        globalAccess:
+          type: boolean
+          description: A broader privilege allows use of this group.
+        allowedActions:
+          type: array
+          items:
+            type: string
+          description: Permitted transitions (grant, revoke, setDefault, clearDefault). Revalidated on write.
+    accountComputeGroupList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/accountComputeGroup'
+        sharedUsername:
+          type: boolean
+          description: Another host identity shares this username. Default changes are unavailable because the setting is username-wide.
     computeGroupAccount:
       type: object
       properties:
@@ -49257,6 +49384,9 @@ components:
           type: string
           nullable: true
         name:
+          type: string
+          nullable: true
+        orgName:
           type: string
           nullable: true
         engineName:

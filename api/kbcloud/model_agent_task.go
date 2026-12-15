@@ -24,9 +24,9 @@ type AgentTask struct {
 	Verdict *AgentTaskVerdict `json:"verdict,omitempty"`
 	// version of the scenario definition the task was created from, snapshotted at creation
 	ScenarioVersion *int32 `json:"scenarioVersion,omitempty"`
-	// trigger source of the task, currently always user
+	// trigger source of the task, user or admin
 	TriggerKind *string `json:"triggerKind,omitempty"`
-	// identity of the triggering object, e.g. the user identifier for user triggers
+	// identity of the requesting organization user. Empty for administrator triggers.
 	TriggerRef *string `json:"triggerRef,omitempty"`
 	// validated conclusion of a successful investigation
 	Conclusion     *AgentTaskConclusion `json:"conclusion,omitempty"`
