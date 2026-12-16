@@ -24,10 +24,12 @@ type AgentTask struct {
 	Verdict *AgentTaskVerdict `json:"verdict,omitempty"`
 	// version of the scenario definition the task was created from, snapshotted at creation
 	ScenarioVersion *int32 `json:"scenarioVersion,omitempty"`
-	// trigger source of the task, currently always user
+	// trigger source of the task, user or admin
 	TriggerKind *string `json:"triggerKind,omitempty"`
-	// identity of the triggering object, e.g. the user identifier for user triggers
+	// identity of the requesting organization user. Empty for administrator triggers.
 	TriggerRef *string `json:"triggerRef,omitempty"`
+	// Up to three most recent tool checks in execution sequence order. Only returned by GET for a running alert diagnosis when available.
+	Progress []AgentTaskProgressItem `json:"progress,omitempty"`
 	// validated conclusion of a successful investigation
 	Conclusion     *AgentTaskConclusion `json:"conclusion,omitempty"`
 	Narrative      *string              `json:"narrative,omitempty"`
@@ -307,6 +309,34 @@ func (o *AgentTask) SetTriggerRef(v string) {
 	o.TriggerRef = &v
 }
 
+// GetProgress returns the Progress field value if set, zero value otherwise.
+func (o *AgentTask) GetProgress() []AgentTaskProgressItem {
+	if o == nil || o.Progress == nil {
+		var ret []AgentTaskProgressItem
+		return ret
+	}
+	return o.Progress
+}
+
+// GetProgressOk returns a tuple with the Progress field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTask) GetProgressOk() (*[]AgentTaskProgressItem, bool) {
+	if o == nil || o.Progress == nil {
+		return nil, false
+	}
+	return &o.Progress, true
+}
+
+// HasProgress returns a boolean if a field has been set.
+func (o *AgentTask) HasProgress() bool {
+	return o != nil && o.Progress != nil
+}
+
+// SetProgress gets a reference to the given []AgentTaskProgressItem and assigns it to the Progress field.
+func (o *AgentTask) SetProgress(v []AgentTaskProgressItem) {
+	o.Progress = v
+}
+
 // GetConclusion returns the Conclusion field value if set, zero value otherwise.
 func (o *AgentTask) GetConclusion() AgentTaskConclusion {
 	if o == nil || o.Conclusion == nil {
@@ -452,6 +482,9 @@ func (o AgentTask) MarshalJSON() ([]byte, error) {
 	if o.TriggerRef != nil {
 		toSerialize["triggerRef"] = o.TriggerRef
 	}
+	if o.Progress != nil {
+		toSerialize["progress"] = o.Progress
+	}
 	if o.Conclusion != nil {
 		toSerialize["conclusion"] = o.Conclusion
 	}
@@ -478,26 +511,27 @@ func (o AgentTask) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *AgentTask) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Kind            *AgentTaskKind        `json:"kind,omitempty"`
-		SubjectKind     *AgentTaskSubjectKind `json:"subjectKind,omitempty"`
-		SubjectRef      *string               `json:"subjectRef,omitempty"`
-		SubjectName     *string               `json:"subjectName,omitempty"`
-		Phase           *AgentTaskPhase       `json:"phase,omitempty"`
-		Verdict         *AgentTaskVerdict     `json:"verdict,omitempty"`
-		ScenarioVersion *int32                `json:"scenarioVersion,omitempty"`
-		TriggerKind     *string               `json:"triggerKind,omitempty"`
-		TriggerRef      *string               `json:"triggerRef,omitempty"`
-		Conclusion      *AgentTaskConclusion  `json:"conclusion,omitempty"`
-		Narrative       *string               `json:"narrative,omitempty"`
-		Error           *string               `json:"error,omitempty"`
-		InvestigatedAt  *time.Time            `json:"investigatedAt,omitempty"`
+		Kind            *AgentTaskKind          `json:"kind,omitempty"`
+		SubjectKind     *AgentTaskSubjectKind   `json:"subjectKind,omitempty"`
+		SubjectRef      *string                 `json:"subjectRef,omitempty"`
+		SubjectName     *string                 `json:"subjectName,omitempty"`
+		Phase           *AgentTaskPhase         `json:"phase,omitempty"`
+		Verdict         *AgentTaskVerdict       `json:"verdict,omitempty"`
+		ScenarioVersion *int32                  `json:"scenarioVersion,omitempty"`
+		TriggerKind     *string                 `json:"triggerKind,omitempty"`
+		TriggerRef      *string                 `json:"triggerRef,omitempty"`
+		Progress        []AgentTaskProgressItem `json:"progress,omitempty"`
+		Conclusion      *AgentTaskConclusion    `json:"conclusion,omitempty"`
+		Narrative       *string                 `json:"narrative,omitempty"`
+		Error           *string                 `json:"error,omitempty"`
+		InvestigatedAt  *time.Time              `json:"investigatedAt,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"kind", "subjectKind", "subjectRef", "subjectName", "phase", "verdict", "scenarioVersion", "triggerKind", "triggerRef", "conclusion", "narrative", "error", "investigatedAt"})
+		common.DeleteKeys(additionalProperties, &[]string{"kind", "subjectKind", "subjectRef", "subjectName", "phase", "verdict", "scenarioVersion", "triggerKind", "triggerRef", "progress", "conclusion", "narrative", "error", "investigatedAt"})
 	} else {
 		return err
 	}
@@ -528,6 +562,7 @@ func (o *AgentTask) UnmarshalJSON(bytes []byte) (err error) {
 	o.ScenarioVersion = all.ScenarioVersion
 	o.TriggerKind = all.TriggerKind
 	o.TriggerRef = all.TriggerRef
+	o.Progress = all.Progress
 	if all.Conclusion != nil && all.Conclusion.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
 	}

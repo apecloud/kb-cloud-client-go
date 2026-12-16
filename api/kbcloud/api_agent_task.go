@@ -18,7 +18,7 @@ import (
 type AgentTaskApi common.Service
 
 // CreateAgentTask Start an agent task for one subject.
-// Starts an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org. 429 when the organization's execution policy rejects admission.
+// Starts an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org. 429 when the organization's execution policy rejects admission. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. These checks precede admission and preserve the previous report and execution budget.
 func (a *AgentTaskApi) CreateAgentTask(ctx _context.Context, orgName string, body CreateAgentTaskRequest) (AgentTask, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost
@@ -261,7 +261,7 @@ func (a *AgentTaskApi) GetAgentTaskPolicy(ctx _context.Context, orgName string) 
 }
 
 // UpdateAgentTaskPolicy Replace the organization's agent task diagnosis policy.
-// Replaces the whole per-organization policy for agent task diagnosis. The endpoint remains available without the AI license so diagnosis can be disabled during an incident.
+// Replaces the whole per-organization policy for agent task diagnosis. The endpoint remains available without the AI license so diagnosis by organization users can be disabled during an incident.
 func (a *AgentTaskApi) UpdateAgentTaskPolicy(ctx _context.Context, orgName string, body AgentTaskPolicy) (AgentTaskPolicy, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPut
