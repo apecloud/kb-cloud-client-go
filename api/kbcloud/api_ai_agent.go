@@ -308,8 +308,8 @@ func (r *DeleteAIAgentConversationOptionalParameters) WithExpectedTurnId(expecte
 
 // DeleteAIAgentConversation Delete an AI diagnosis conversation.
 // Active conversations require explicit force and the observed activeTurnId.
-// A stale turn returns 409. cleanup_pending means the conversation is hidden
-// but remote termination or session cleanup has not been confirmed.
+// A stale turn returns 409. Force deletion removes the conversation from Cloud
+// even if the runtime cannot be stopped or its session cannot be deleted.
 func (a *AIAgentApi) DeleteAIAgentConversation(ctx _context.Context, orgName string, conversationId string, o ...DeleteAIAgentConversationOptionalParameters) (AiAgentDeleteConversationResponse, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodDelete

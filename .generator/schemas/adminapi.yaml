@@ -3577,8 +3577,8 @@ paths:
       summary: Delete an AI diagnosis conversation
       description: |
         Active conversations require explicit force and the observed activeTurnId.
-        A stale turn returns 409. cleanup_pending means the conversation is hidden
-        but remote termination or session cleanup has not been confirmed.
+        A stale turn returns 409. Force deletion removes the conversation from Cloud
+        even if the runtime cannot be stopped or its session cannot be deleted.
       parameters:
         - name: force
           in: query
@@ -3975,7 +3975,7 @@ paths:
             type: string
       responses:
         '200':
-          description: Current conversation status. Stopping indicates termination is not yet confirmed.
+          description: AI diagnosis conversation stopped
           content:
             application/json:
               schema:
@@ -35555,8 +35555,6 @@ components:
         - idle
         - running
         - waiting_for_approval
-        - stopping
-        - recovering
         - failed
         - cancelled
     aiAgentMessageRole:
@@ -46349,6 +46347,36 @@ components:
       enum:
         - conclusive
         - inconclusive
+    agentTaskProgressKind:
+      type: string
+      enum:
+        - events
+        - logs
+        - metrics
+        - cluster
+        - command
+        - tool
+    agentTaskProgressStatus:
+      type: string
+      enum:
+        - succeeded
+        - failed
+        - incomplete
+    agentTaskProgressItem:
+      type: object
+      description: One recorded tool check, without tool names, arguments or output.
+      required:
+        - kind
+        - status
+      properties:
+        kind:
+          $ref: '#/components/schemas/agentTaskProgressKind'
+        status:
+          $ref: '#/components/schemas/agentTaskProgressStatus'
+        durationMs:
+          type: integer
+          format: int64
+          minimum: 0
     agentTaskEvidenceSourceType:
       type: string
       description: kind of source an evidence item was observed in
@@ -46432,6 +46460,12 @@ components:
         triggerRef:
           type: string
           description: identity of the requesting organization user. Empty for administrator triggers.
+        progress:
+          type: array
+          description: Up to three most recent tool checks in execution sequence order. Only returned by GET for a running alert diagnosis when available.
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/agentTaskProgressItem'
         conclusion:
           $ref: '#/components/schemas/agentTaskConclusion'
         narrative:

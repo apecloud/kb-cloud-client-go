@@ -17,8 +17,6 @@ const (
 	AiAgentConversationStatusIdle               AiAgentConversationStatus = "idle"
 	AiAgentConversationStatusRunning            AiAgentConversationStatus = "running"
 	AiAgentConversationStatusWaitingForApproval AiAgentConversationStatus = "waiting_for_approval"
-	AiAgentConversationStatusStopping           AiAgentConversationStatus = "stopping"
-	AiAgentConversationStatusRecovering         AiAgentConversationStatus = "recovering"
 	AiAgentConversationStatusFailed             AiAgentConversationStatus = "failed"
 	AiAgentConversationStatusCancelled          AiAgentConversationStatus = "cancelled"
 )
@@ -27,8 +25,6 @@ var allowedAiAgentConversationStatusEnumValues = []AiAgentConversationStatus{
 	AiAgentConversationStatusIdle,
 	AiAgentConversationStatusRunning,
 	AiAgentConversationStatusWaitingForApproval,
-	AiAgentConversationStatusStopping,
-	AiAgentConversationStatusRecovering,
 	AiAgentConversationStatusFailed,
 	AiAgentConversationStatusCancelled,
 }
