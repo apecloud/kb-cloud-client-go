@@ -11,6 +11,7 @@ import (
 type DataChannelListEndpoint struct {
 	Id           common.NullableString        `json:"id,omitempty"`
 	Name         common.NullableString        `json:"name,omitempty"`
+	OrgName      common.NullableString        `json:"orgName,omitempty"`
 	EngineName   *string                      `json:"engineName,omitempty"`
 	EndpointType *DataReplicationEndpointType `json:"endpointType,omitempty"`
 	Custom       *CustomEndpoint              `json:"custom,omitempty"`
@@ -120,6 +121,45 @@ func (o *DataChannelListEndpoint) SetNameNil() {
 // UnsetName ensures that no value is present for Name, not even an explicit nil.
 func (o *DataChannelListEndpoint) UnsetName() {
 	o.Name.Unset()
+}
+
+// GetOrgName returns the OrgName field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataChannelListEndpoint) GetOrgName() string {
+	if o == nil || o.OrgName.Get() == nil {
+		var ret string
+		return ret
+	}
+	return *o.OrgName.Get()
+}
+
+// GetOrgNameOk returns a tuple with the OrgName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned.
+func (o *DataChannelListEndpoint) GetOrgNameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.OrgName.Get(), o.OrgName.IsSet()
+}
+
+// HasOrgName returns a boolean if a field has been set.
+func (o *DataChannelListEndpoint) HasOrgName() bool {
+	return o != nil && o.OrgName.IsSet()
+}
+
+// SetOrgName gets a reference to the given common.NullableString and assigns it to the OrgName field.
+func (o *DataChannelListEndpoint) SetOrgName(v string) {
+	o.OrgName.Set(&v)
+}
+
+// SetOrgNameNil sets the value for OrgName to be an explicit nil.
+func (o *DataChannelListEndpoint) SetOrgNameNil() {
+	o.OrgName.Set(nil)
+}
+
+// UnsetOrgName ensures that no value is present for OrgName, not even an explicit nil.
+func (o *DataChannelListEndpoint) UnsetOrgName() {
+	o.OrgName.Unset()
 }
 
 // GetEngineName returns the EngineName field value if set, zero value otherwise.
@@ -409,6 +449,9 @@ func (o DataChannelListEndpoint) MarshalJSON() ([]byte, error) {
 	if o.Name.IsSet() {
 		toSerialize["name"] = o.Name.Get()
 	}
+	if o.OrgName.IsSet() {
+		toSerialize["orgName"] = o.OrgName.Get()
+	}
 	if o.EngineName != nil {
 		toSerialize["engineName"] = o.EngineName
 	}
@@ -448,6 +491,7 @@ func (o *DataChannelListEndpoint) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Id           common.NullableString        `json:"id,omitempty"`
 		Name         common.NullableString        `json:"name,omitempty"`
+		OrgName      common.NullableString        `json:"orgName,omitempty"`
 		EngineName   *string                      `json:"engineName,omitempty"`
 		EndpointType *DataReplicationEndpointType `json:"endpointType,omitempty"`
 		Custom       *CustomEndpoint              `json:"custom,omitempty"`
@@ -463,7 +507,7 @@ func (o *DataChannelListEndpoint) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"id", "name", "engineName", "endpointType", "custom", "kubeblocks", "definition", "channelNum", "description", "status", "extraCfgs"})
+		common.DeleteKeys(additionalProperties, &[]string{"id", "name", "orgName", "engineName", "endpointType", "custom", "kubeblocks", "definition", "channelNum", "description", "status", "extraCfgs"})
 	} else {
 		return err
 	}
@@ -471,6 +515,7 @@ func (o *DataChannelListEndpoint) UnmarshalJSON(bytes []byte) (err error) {
 	hasInvalidField := false
 	o.Id = all.Id
 	o.Name = all.Name
+	o.OrgName = all.OrgName
 	o.EngineName = all.EngineName
 	if all.EndpointType != nil && !all.EndpointType.IsValid() {
 		hasInvalidField = true
