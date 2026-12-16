@@ -13,6 +13,8 @@ import (
 
 // Cluster KubeBlocks cluster details
 type Cluster struct {
+	// Metrics retention class for KubeBlocks 1.x workloads. Use default to restore the default storage policy.
+	MetricsRetentionClass *MetricsRetentionClass `json:"metricsRetentionClass,omitempty"`
 	// Cluster ID
 	Id *string `json:"id,omitempty"`
 	// When two clusters have a relationship, parentId records the parent cluster id.Can be empty when there is no relationship
@@ -79,7 +81,8 @@ type Cluster struct {
 	Backup *ClusterBackup `json:"backup,omitempty"`
 	// Specify a NodeGroup for the cluster
 	NodeGroup common.NullableString `json:"nodeGroup,omitempty"`
-	// Cluster main component codeShort
+	// Deprecated: use the codeShort of the component marked isMain. This field is retained for compatibility.
+	// Deprecated
 	CodeShort *string `json:"codeShort,omitempty"`
 	// Display name of cluster.
 	DisplayName *string `json:"displayName,omitempty"`
@@ -161,6 +164,34 @@ func NewClusterWithDefaults() *Cluster {
 	var schedulingPolicy SchedulingPolicyType = SchedulingPolicyTypeDisabled
 	this.SchedulingPolicy = &schedulingPolicy
 	return &this
+}
+
+// GetMetricsRetentionClass returns the MetricsRetentionClass field value if set, zero value otherwise.
+func (o *Cluster) GetMetricsRetentionClass() MetricsRetentionClass {
+	if o == nil || o.MetricsRetentionClass == nil {
+		var ret MetricsRetentionClass
+		return ret
+	}
+	return *o.MetricsRetentionClass
+}
+
+// GetMetricsRetentionClassOk returns a tuple with the MetricsRetentionClass field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Cluster) GetMetricsRetentionClassOk() (*MetricsRetentionClass, bool) {
+	if o == nil || o.MetricsRetentionClass == nil {
+		return nil, false
+	}
+	return o.MetricsRetentionClass, true
+}
+
+// HasMetricsRetentionClass returns a boolean if a field has been set.
+func (o *Cluster) HasMetricsRetentionClass() bool {
+	return o != nil && o.MetricsRetentionClass != nil
+}
+
+// SetMetricsRetentionClass gets a reference to the given MetricsRetentionClass and assigns it to the MetricsRetentionClass field.
+func (o *Cluster) SetMetricsRetentionClass(v MetricsRetentionClass) {
+	o.MetricsRetentionClass = &v
 }
 
 // GetId returns the Id field value if set, zero value otherwise.
@@ -1167,6 +1198,7 @@ func (o *Cluster) UnsetNodeGroup() {
 }
 
 // GetCodeShort returns the CodeShort field value if set, zero value otherwise.
+// Deprecated
 func (o *Cluster) GetCodeShort() string {
 	if o == nil || o.CodeShort == nil {
 		var ret string
@@ -1177,6 +1209,7 @@ func (o *Cluster) GetCodeShort() string {
 
 // GetCodeShortOk returns a tuple with the CodeShort field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *Cluster) GetCodeShortOk() (*string, bool) {
 	if o == nil || o.CodeShort == nil {
 		return nil, false
@@ -1190,6 +1223,7 @@ func (o *Cluster) HasCodeShort() bool {
 }
 
 // SetCodeShort gets a reference to the given string and assigns it to the CodeShort field.
+// Deprecated
 func (o *Cluster) SetCodeShort(v string) {
 	o.CodeShort = &v
 }
@@ -1491,6 +1525,9 @@ func (o Cluster) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.MetricsRetentionClass != nil {
+		toSerialize["metricsRetentionClass"] = o.MetricsRetentionClass
+	}
 	if o.Id != nil {
 		toSerialize["id"] = o.Id
 	}
@@ -1638,6 +1675,7 @@ func (o Cluster) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *Cluster) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
+		MetricsRetentionClass    *MetricsRetentionClass               `json:"metricsRetentionClass,omitempty"`
 		Id                       *string                              `json:"id,omitempty"`
 		ParentId                 common.NullableString                `json:"parentId,omitempty"`
 		ParentName               common.NullableString                `json:"parentName,omitempty"`
@@ -1698,12 +1736,17 @@ func (o *Cluster) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"id", "parentId", "parentName", "parentDisplayName", "clusterType", "delay", "orgName", "cloudProvider", "environmentId", "environmentName", "cloudRegion", "project", "name", "hash", "engine", "license", "paramTpls", "version", "terminationPolicy", "tlsEnabled", "nodePortEnabled", "status", "createdAt", "updatedAt", "mode", "proxyEnabled", "components", "extra", "initOptions", "singleZone", "availabilityZones", "podAntiAffinityEnabled", "backup", "nodeGroup", "codeShort", "displayName", "static", "networkMode", "serviceRefs", "referencedBy", "objectStorageConfig", "maintainceWindow", "schedulingPolicy", "schedulerName", "reservationResourceClass"})
+		common.DeleteKeys(additionalProperties, &[]string{"metricsRetentionClass", "id", "parentId", "parentName", "parentDisplayName", "clusterType", "delay", "orgName", "cloudProvider", "environmentId", "environmentName", "cloudRegion", "project", "name", "hash", "engine", "license", "paramTpls", "version", "terminationPolicy", "tlsEnabled", "nodePortEnabled", "status", "createdAt", "updatedAt", "mode", "proxyEnabled", "components", "extra", "initOptions", "singleZone", "availabilityZones", "podAntiAffinityEnabled", "backup", "nodeGroup", "codeShort", "displayName", "static", "networkMode", "serviceRefs", "referencedBy", "objectStorageConfig", "maintainceWindow", "schedulingPolicy", "schedulerName", "reservationResourceClass"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
+	if all.MetricsRetentionClass != nil && !all.MetricsRetentionClass.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.MetricsRetentionClass = all.MetricsRetentionClass
+	}
 	o.Id = all.Id
 	o.ParentId = all.ParentId
 	o.ParentName = all.ParentName

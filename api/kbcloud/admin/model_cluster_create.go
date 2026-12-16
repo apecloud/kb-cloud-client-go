@@ -12,6 +12,8 @@ import (
 
 // ClusterCreate KubeBlocks cluster information
 type ClusterCreate struct {
+	// Metrics retention class for KubeBlocks 1.x workloads. Use default to restore the default storage policy.
+	MetricsRetentionClass *MetricsRetentionClass `json:"metricsRetentionClass,omitempty"`
 	// When two clusters have a relationship, parentId records the parent cluster id.Can be empty when there is no relationship
 	ParentId common.NullableString `json:"parentId,omitempty"`
 	// Describes the type of cluster
@@ -113,6 +115,34 @@ func NewClusterCreateWithDefaults() *ClusterCreate {
 	var schedulingPolicy SchedulingPolicyType = SchedulingPolicyTypeDisabled
 	this.SchedulingPolicy = &schedulingPolicy
 	return &this
+}
+
+// GetMetricsRetentionClass returns the MetricsRetentionClass field value if set, zero value otherwise.
+func (o *ClusterCreate) GetMetricsRetentionClass() MetricsRetentionClass {
+	if o == nil || o.MetricsRetentionClass == nil {
+		var ret MetricsRetentionClass
+		return ret
+	}
+	return *o.MetricsRetentionClass
+}
+
+// GetMetricsRetentionClassOk returns a tuple with the MetricsRetentionClass field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterCreate) GetMetricsRetentionClassOk() (*MetricsRetentionClass, bool) {
+	if o == nil || o.MetricsRetentionClass == nil {
+		return nil, false
+	}
+	return o.MetricsRetentionClass, true
+}
+
+// HasMetricsRetentionClass returns a boolean if a field has been set.
+func (o *ClusterCreate) HasMetricsRetentionClass() bool {
+	return o != nil && o.MetricsRetentionClass != nil
+}
+
+// SetMetricsRetentionClass gets a reference to the given MetricsRetentionClass and assigns it to the MetricsRetentionClass field.
+func (o *ClusterCreate) SetMetricsRetentionClass(v MetricsRetentionClass) {
+	o.MetricsRetentionClass = &v
 }
 
 // GetParentId returns the ParentId field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -965,6 +995,9 @@ func (o ClusterCreate) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.MetricsRetentionClass != nil {
+		toSerialize["metricsRetentionClass"] = o.MetricsRetentionClass
+	}
 	if o.ParentId.IsSet() {
 		toSerialize["parentId"] = o.ParentId.Get()
 	}
@@ -1056,6 +1089,7 @@ func (o ClusterCreate) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ClusterCreate) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
+		MetricsRetentionClass    *MetricsRetentionClass               `json:"metricsRetentionClass,omitempty"`
 		ParentId                 common.NullableString                `json:"parentId,omitempty"`
 		ClusterType              NullableClusterType                  `json:"clusterType,omitempty"`
 		OrgName                  *string                              `json:"orgName,omitempty"`
@@ -1100,12 +1134,17 @@ func (o *ClusterCreate) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"parentId", "clusterType", "orgName", "environmentName", "project", "name", "engine", "license", "paramTpls", "version", "terminationPolicy", "mode", "components", "extra", "initOptions", "singleZone", "availabilityZones", "backup", "nodeGroup", "displayName", "static", "networkMode", "vipPoolName", "serviceRefs", "objectStorageConfig", "maintainceWindow", "schedulingPolicy", "schedulerName", "reservationResourceClass"})
+		common.DeleteKeys(additionalProperties, &[]string{"metricsRetentionClass", "parentId", "clusterType", "orgName", "environmentName", "project", "name", "engine", "license", "paramTpls", "version", "terminationPolicy", "mode", "components", "extra", "initOptions", "singleZone", "availabilityZones", "backup", "nodeGroup", "displayName", "static", "networkMode", "vipPoolName", "serviceRefs", "objectStorageConfig", "maintainceWindow", "schedulingPolicy", "schedulerName", "reservationResourceClass"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
+	if all.MetricsRetentionClass != nil && !all.MetricsRetentionClass.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.MetricsRetentionClass = all.MetricsRetentionClass
+	}
 	o.ParentId = all.ParentId
 	if all.ClusterType.Get() != nil && !all.ClusterType.Get().IsValid() {
 		hasInvalidField = true

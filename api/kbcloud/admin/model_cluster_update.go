@@ -10,6 +10,8 @@ import (
 
 // ClusterUpdate ClusterUpdate is the payload to update a KubeBlocks cluster
 type ClusterUpdate struct {
+	// Metrics retention class for KubeBlocks 1.x workloads. Use default to restore the default storage policy.
+	MetricsRetentionClass *MetricsRetentionClass `json:"metricsRetentionClass,omitempty"`
 	// The termination policy of cluster.
 	TerminationPolicy *ClusterTerminationPolicy `json:"terminationPolicy,omitempty"`
 	// Display name of cluster.
@@ -53,6 +55,34 @@ func NewClusterUpdateWithDefaults() *ClusterUpdate {
 	var terminationPolicy ClusterTerminationPolicy = ClusterTerminationPolicyDelete
 	this.TerminationPolicy = &terminationPolicy
 	return &this
+}
+
+// GetMetricsRetentionClass returns the MetricsRetentionClass field value if set, zero value otherwise.
+func (o *ClusterUpdate) GetMetricsRetentionClass() MetricsRetentionClass {
+	if o == nil || o.MetricsRetentionClass == nil {
+		var ret MetricsRetentionClass
+		return ret
+	}
+	return *o.MetricsRetentionClass
+}
+
+// GetMetricsRetentionClassOk returns a tuple with the MetricsRetentionClass field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterUpdate) GetMetricsRetentionClassOk() (*MetricsRetentionClass, bool) {
+	if o == nil || o.MetricsRetentionClass == nil {
+		return nil, false
+	}
+	return o.MetricsRetentionClass, true
+}
+
+// HasMetricsRetentionClass returns a boolean if a field has been set.
+func (o *ClusterUpdate) HasMetricsRetentionClass() bool {
+	return o != nil && o.MetricsRetentionClass != nil
+}
+
+// SetMetricsRetentionClass gets a reference to the given MetricsRetentionClass and assigns it to the MetricsRetentionClass field.
+func (o *ClusterUpdate) SetMetricsRetentionClass(v MetricsRetentionClass) {
+	o.MetricsRetentionClass = &v
 }
 
 // GetTerminationPolicy returns the TerminationPolicy field value if set, zero value otherwise.
@@ -212,6 +242,9 @@ func (o ClusterUpdate) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.MetricsRetentionClass != nil {
+		toSerialize["metricsRetentionClass"] = o.MetricsRetentionClass
+	}
 	if o.TerminationPolicy != nil {
 		toSerialize["terminationPolicy"] = o.TerminationPolicy
 	}
@@ -237,23 +270,29 @@ func (o ClusterUpdate) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ClusterUpdate) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		TerminationPolicy *ClusterTerminationPolicy `json:"terminationPolicy,omitempty"`
-		DisplayName       common.NullableString     `json:"displayName,omitempty"`
-		MaintainceWindow  *ClusterMaintainceWindow  `json:"maintainceWindow,omitempty"`
-		NewServiceRefs    []ServiceRef              `json:"newServiceRefs,omitempty"`
-		ServiceRefsUpdate []ServiceRef              `json:"serviceRefsUpdate,omitempty"`
+		MetricsRetentionClass *MetricsRetentionClass    `json:"metricsRetentionClass,omitempty"`
+		TerminationPolicy     *ClusterTerminationPolicy `json:"terminationPolicy,omitempty"`
+		DisplayName           common.NullableString     `json:"displayName,omitempty"`
+		MaintainceWindow      *ClusterMaintainceWindow  `json:"maintainceWindow,omitempty"`
+		NewServiceRefs        []ServiceRef              `json:"newServiceRefs,omitempty"`
+		ServiceRefsUpdate     []ServiceRef              `json:"serviceRefsUpdate,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"terminationPolicy", "displayName", "maintainceWindow", "newServiceRefs", "serviceRefsUpdate"})
+		common.DeleteKeys(additionalProperties, &[]string{"metricsRetentionClass", "terminationPolicy", "displayName", "maintainceWindow", "newServiceRefs", "serviceRefsUpdate"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
+	if all.MetricsRetentionClass != nil && !all.MetricsRetentionClass.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.MetricsRetentionClass = all.MetricsRetentionClass
+	}
 	if all.TerminationPolicy != nil && !all.TerminationPolicy.IsValid() {
 		hasInvalidField = true
 	} else {
