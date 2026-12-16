@@ -265,7 +265,7 @@ func (a *DataReplicationApi) CreateAdminDataEndpoint(ctx _context.Context, orgNa
 }
 
 // CreateDataChannelOps Create a new data channel ops.
-// Create a new data channel ops.
+// Submit an operation for a data channel. A successful restart request is processed asynchronously by the operator.
 func (a *DataReplicationApi) CreateDataChannelOps(ctx _context.Context, orgName string, channelId string, opsType DataReplicationOpsType) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodPost
@@ -321,7 +321,7 @@ func (a *DataReplicationApi) CreateDataChannelOps(ctx _context.Context, orgName 
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 409 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -860,6 +860,7 @@ func (a *DataReplicationApi) GetDataCheck(ctx _context.Context, orgName string, 
 
 // GetDataCheckDetailsOptionalParameters holds optional parameters for GetDataCheckDetails.
 type GetDataCheckDetailsOptionalParameters struct {
+	Database *string
 	Schema   *string
 	Table    *string
 	Key      *string
@@ -871,6 +872,12 @@ type GetDataCheckDetailsOptionalParameters struct {
 func NewGetDataCheckDetailsOptionalParameters() *GetDataCheckDetailsOptionalParameters {
 	this := GetDataCheckDetailsOptionalParameters{}
 	return &this
+}
+
+// WithDatabase sets the corresponding parameter name and returns the struct.
+func (r *GetDataCheckDetailsOptionalParameters) WithDatabase(database string) *GetDataCheckDetailsOptionalParameters {
+	r.Database = &database
+	return r
 }
 
 // WithSchema sets the corresponding parameter name and returns the struct.
@@ -942,6 +949,9 @@ func (a *DataReplicationApi) GetDataCheckDetails(ctx _context.Context, orgName s
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
 	localVarQueryParams.Add("type", common.ParameterToString(typeVar, ""))
+	if optionalParams.Database != nil {
+		localVarQueryParams.Add("database", common.ParameterToString(*optionalParams.Database, ""))
+	}
 	if optionalParams.Schema != nil {
 		localVarQueryParams.Add("schema", common.ParameterToString(*optionalParams.Schema, ""))
 	}
@@ -2177,7 +2187,7 @@ func (a *DataReplicationApi) QueryReplicationObject(ctx _context.Context, orgNam
 }
 
 // UpdateDataChannel Update a data channel.
-// Update a new data channel.
+// Update a data channel. When isRestart is true, success means the update and restart request have been submitted to the operator.
 func (a *DataReplicationApi) UpdateDataChannel(ctx _context.Context, orgName string, channelId string, body DataReplicationUpdate) (DataChannelResponse, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPatch
@@ -2236,7 +2246,7 @@ func (a *DataReplicationApi) UpdateDataChannel(ctx _context.Context, orgName str
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 409 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
