@@ -17512,7 +17512,7 @@ paths:
         - agentTask
       operationId: createAdminOrgAgentTask
       summary: Diagnose a database cluster alert as a platform administrator
-      description: Requires admin alert write permission and the AI feature. Diagnoses a management alert belonging to the named organization even when organization diagnosis is disabled. Uses the same organization limits, in-flight task and latest report as organization users. Returns 404 if the alert is absent from the management inventory for this organization, and 429 if an execution limit is reached. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. These checks precede admission and preserve the previous report and execution budget.
+      description: Requires admin alert write permission and the AI feature. Diagnoses a management alert belonging to the named organization. Shares the in-flight task and latest report with organization users. Returns 404 if the alert is absent from the management inventory for this organization. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. These checks precede admission and preserve the previous report.
       parameters:
         - name: orgName
           in: path
@@ -17547,8 +17547,6 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
-        '429':
-          $ref: '#/components/responses/429'
         '503':
           $ref: '#/components/responses/503'
       x-codegen-request-body-name: body
@@ -17611,70 +17609,6 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
-  /admin/v1/organizations/{orgName}/agent-task-policy:
-    get:
-      tags:
-        - agentTask
-      operationId: getAdminAgentTaskPolicy
-      summary: Get an organization's agent task diagnosis policy
-      description: Returns the effective per-organization policy for agent task diagnosis for platform operators. Organizations without a persisted policy use the service defaults.
-      parameters:
-        - name: orgName
-          in: path
-          description: name of the Org
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: A successful response.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/agentTaskPolicy'
-        '400':
-          $ref: '#/components/responses/400'
-        '401':
-          $ref: '#/components/responses/401'
-        '403':
-          $ref: '#/components/responses/403'
-        '404':
-          $ref: '#/components/responses/404'
-    put:
-      tags:
-        - agentTask
-      operationId: updateAdminAgentTaskPolicy
-      summary: Replace an organization's agent task diagnosis policy
-      description: Replaces the whole per-organization policy for agent task diagnosis as a platform operator. The endpoint remains available without the AI license so diagnosis by organization users can be disabled during an incident.
-      parameters:
-        - name: orgName
-          in: path
-          description: name of the Org
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/agentTaskPolicy'
-        required: true
-      responses:
-        '200':
-          description: The updated policy.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/agentTaskPolicy'
-        '400':
-          $ref: '#/components/responses/400'
-        '401':
-          $ref: '#/components/responses/401'
-        '403':
-          $ref: '#/components/responses/403'
-        '404':
-          $ref: '#/components/responses/404'
-      x-codegen-request-body-name: body
   /admin/v1/alerts/strategies:
     get:
       tags:
@@ -46597,30 +46531,6 @@ components:
         subjectRef:
           type: string
           description: stable identity of the subject within its kind, e.g. the alert fingerprint
-    agentTaskPolicy:
-      type: object
-      description: per-organization diagnosis access and intervention policy. PUT replaces the whole policy; organizations without a persisted policy use the service defaults. Execution limits apply to organization users and platform administrators.
-      required:
-        - enabled
-        - maxConcurrent
-        - maxPerHour
-        - maxPerDay
-      properties:
-        enabled:
-          type: boolean
-          description: enables organization diagnosis. Defaults to false. Authorized platform administrators can still manually diagnose alerts.
-        maxConcurrent:
-          type: integer
-          minimum: 0
-          description: maximum simultaneously Running executions in the organization, counting only executions that may still be alive remotely. 0 means unlimited.
-        maxPerHour:
-          type: integer
-          minimum: 0
-          description: maximum accepted executions within the trailing hour. 0 means unlimited.
-        maxPerDay:
-          type: integer
-          minimum: 0
-          description: maximum accepted executions within the trailing 24 hours. 0 means unlimited.
     alertReceiverCategory:
       type: string
       enum:
