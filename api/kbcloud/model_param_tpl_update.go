@@ -12,8 +12,8 @@ type ParamTplUpdate struct {
 	SpecName *string `json:"specName,omitempty"`
 	// The configuration file to update. Required when modifying the content of a spec that contains multiple files.
 	FileName *string `json:"fileName,omitempty"`
-	// Specify parameters list to be updated
-	Parameters map[string]string `json:"parameters,omitempty"`
+	// Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
+	Parameters map[string]interface{} `json:"parameters,omitempty"`
 	// Specify parameters list to be removed from the template
 	ParametersToRemove []string `json:"parametersToRemove,omitempty"`
 	// Specify the new name of the parameter template
@@ -101,9 +101,9 @@ func (o *ParamTplUpdate) SetFileName(v string) {
 }
 
 // GetParameters returns the Parameters field value if set, zero value otherwise.
-func (o *ParamTplUpdate) GetParameters() map[string]string {
+func (o *ParamTplUpdate) GetParameters() map[string]interface{} {
 	if o == nil || o.Parameters == nil {
-		var ret map[string]string
+		var ret map[string]interface{}
 		return ret
 	}
 	return o.Parameters
@@ -111,7 +111,7 @@ func (o *ParamTplUpdate) GetParameters() map[string]string {
 
 // GetParametersOk returns a tuple with the Parameters field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ParamTplUpdate) GetParametersOk() (*map[string]string, bool) {
+func (o *ParamTplUpdate) GetParametersOk() (*map[string]interface{}, bool) {
 	if o == nil || o.Parameters == nil {
 		return nil, false
 	}
@@ -123,8 +123,8 @@ func (o *ParamTplUpdate) HasParameters() bool {
 	return o != nil && o.Parameters != nil
 }
 
-// SetParameters gets a reference to the given map[string]string and assigns it to the Parameters field.
-func (o *ParamTplUpdate) SetParameters(v map[string]string) {
+// SetParameters gets a reference to the given map[string]interface{} and assigns it to the Parameters field.
+func (o *ParamTplUpdate) SetParameters(v map[string]interface{}) {
 	o.Parameters = v
 }
 
@@ -277,13 +277,13 @@ func (o ParamTplUpdate) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ParamTplUpdate) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		SpecName           *string           `json:"specName,omitempty"`
-		FileName           *string           `json:"fileName,omitempty"`
-		Parameters         map[string]string `json:"parameters,omitempty"`
-		ParametersToRemove []string          `json:"parametersToRemove,omitempty"`
-		NewParamTplName    *string           `json:"newParamTplName,omitempty"`
-		Description        *string           `json:"description,omitempty"`
-		RawContent         *string           `json:"rawContent,omitempty"`
+		SpecName           *string                `json:"specName,omitempty"`
+		FileName           *string                `json:"fileName,omitempty"`
+		Parameters         map[string]interface{} `json:"parameters,omitempty"`
+		ParametersToRemove []string               `json:"parametersToRemove,omitempty"`
+		NewParamTplName    *string                `json:"newParamTplName,omitempty"`
+		Description        *string                `json:"description,omitempty"`
+		RawContent         *string                `json:"rawContent,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
