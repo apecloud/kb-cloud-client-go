@@ -10,7 +10,7 @@ import (
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
-// AgentTask execution record of one agent task, keyed by subject identity
+// AgentTask one execution of an agent task
 type AgentTask struct {
 	Kind        *AgentTaskKind        `json:"kind,omitempty"`
 	SubjectKind *AgentTaskSubjectKind `json:"subjectKind,omitempty"`
