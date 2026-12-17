@@ -25,6 +25,8 @@ type ScheduledTaskDetail struct {
 	Enabled *ScheduledTaskEnableStatus `json:"enabled,omitempty"`
 	// Scope affected by the task, such as platform, organization, environment, or cluster
 	Scope *string `json:"scope,omitempty"`
+	// ID of the resource within the task scope. Omitted for platform tasks or when unknown.
+	ScopeId *string `json:"scopeId,omitempty"`
 	// Current normalized status of the scheduled task
 	Status *ScheduledTaskStatus `json:"status,omitempty"`
 	// Most recent execution start time as a Unix timestamp in seconds
@@ -249,6 +251,34 @@ func (o *ScheduledTaskDetail) HasScope() bool {
 // SetScope gets a reference to the given string and assigns it to the Scope field.
 func (o *ScheduledTaskDetail) SetScope(v string) {
 	o.Scope = &v
+}
+
+// GetScopeId returns the ScopeId field value if set, zero value otherwise.
+func (o *ScheduledTaskDetail) GetScopeId() string {
+	if o == nil || o.ScopeId == nil {
+		var ret string
+		return ret
+	}
+	return *o.ScopeId
+}
+
+// GetScopeIdOk returns a tuple with the ScopeId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ScheduledTaskDetail) GetScopeIdOk() (*string, bool) {
+	if o == nil || o.ScopeId == nil {
+		return nil, false
+	}
+	return o.ScopeId, true
+}
+
+// HasScopeId returns a boolean if a field has been set.
+func (o *ScheduledTaskDetail) HasScopeId() bool {
+	return o != nil && o.ScopeId != nil
+}
+
+// SetScopeId gets a reference to the given string and assigns it to the ScopeId field.
+func (o *ScheduledTaskDetail) SetScopeId(v string) {
+	o.ScopeId = &v
 }
 
 // GetStatus returns the Status field value if set, zero value otherwise.
@@ -502,6 +532,9 @@ func (o ScheduledTaskDetail) MarshalJSON() ([]byte, error) {
 	if o.Scope != nil {
 		toSerialize["scope"] = o.Scope
 	}
+	if o.ScopeId != nil {
+		toSerialize["scopeId"] = o.ScopeId
+	}
 	if o.Status != nil {
 		toSerialize["status"] = o.Status
 	}
@@ -551,6 +584,7 @@ func (o *ScheduledTaskDetail) UnmarshalJSON(bytes []byte) (err error) {
 		LastExecutionStatus *ScheduledTaskLastExecutionStatus `json:"lastExecutionStatus,omitempty"`
 		Enabled             *ScheduledTaskEnableStatus        `json:"enabled,omitempty"`
 		Scope               *string                           `json:"scope,omitempty"`
+		ScopeId             *string                           `json:"scopeId,omitempty"`
 		Status              *ScheduledTaskStatus              `json:"status,omitempty"`
 		LastRunAt           *string                           `json:"lastRunAt,omitempty"`
 		NextRunAt           *string                           `json:"nextRunAt,omitempty"`
@@ -565,7 +599,7 @@ func (o *ScheduledTaskDetail) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"scheduledTaskId", "name", "provider", "cronExpression", "lastExecutionStatus", "enabled", "scope", "status", "lastRunAt", "nextRunAt", "createdAt", "providerTaskId", "message", "providerDetails", "lastObservedAt"})
+		common.DeleteKeys(additionalProperties, &[]string{"scheduledTaskId", "name", "provider", "cronExpression", "lastExecutionStatus", "enabled", "scope", "scopeId", "status", "lastRunAt", "nextRunAt", "createdAt", "providerTaskId", "message", "providerDetails", "lastObservedAt"})
 	} else {
 		return err
 	}
@@ -589,6 +623,7 @@ func (o *ScheduledTaskDetail) UnmarshalJSON(bytes []byte) (err error) {
 		o.Enabled = all.Enabled
 	}
 	o.Scope = all.Scope
+	o.ScopeId = all.ScopeId
 	if all.Status != nil && !all.Status.IsValid() {
 		hasInvalidField = true
 	} else {

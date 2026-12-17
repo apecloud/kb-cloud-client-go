@@ -10,6 +10,8 @@ import "github.com/apecloud/kb-cloud-client-go/api/common"
 type ClusterRawLogItem struct {
 	Message   *string `json:"message,omitempty"`
 	Timestamp *int64  `json:"timestamp,omitempty"`
+	// Log entry timestamp in epoch nanoseconds
+	AnchorTime *string `json:"anchorTime,omitempty"`
 	// Instance name that produced the log entry
 	InstanceName *string `json:"instanceName,omitempty"`
 	// Component name that produced the log entry
@@ -94,6 +96,34 @@ func (o *ClusterRawLogItem) HasTimestamp() bool {
 // SetTimestamp gets a reference to the given int64 and assigns it to the Timestamp field.
 func (o *ClusterRawLogItem) SetTimestamp(v int64) {
 	o.Timestamp = &v
+}
+
+// GetAnchorTime returns the AnchorTime field value if set, zero value otherwise.
+func (o *ClusterRawLogItem) GetAnchorTime() string {
+	if o == nil || o.AnchorTime == nil {
+		var ret string
+		return ret
+	}
+	return *o.AnchorTime
+}
+
+// GetAnchorTimeOk returns a tuple with the AnchorTime field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterRawLogItem) GetAnchorTimeOk() (*string, bool) {
+	if o == nil || o.AnchorTime == nil {
+		return nil, false
+	}
+	return o.AnchorTime, true
+}
+
+// HasAnchorTime returns a boolean if a field has been set.
+func (o *ClusterRawLogItem) HasAnchorTime() bool {
+	return o != nil && o.AnchorTime != nil
+}
+
+// SetAnchorTime gets a reference to the given string and assigns it to the AnchorTime field.
+func (o *ClusterRawLogItem) SetAnchorTime(v string) {
+	o.AnchorTime = &v
 }
 
 // GetInstanceName returns the InstanceName field value if set, zero value otherwise.
@@ -220,6 +250,9 @@ func (o ClusterRawLogItem) MarshalJSON() ([]byte, error) {
 	if o.Timestamp != nil {
 		toSerialize["timestamp"] = o.Timestamp
 	}
+	if o.AnchorTime != nil {
+		toSerialize["anchorTime"] = o.AnchorTime
+	}
 	if o.InstanceName != nil {
 		toSerialize["instanceName"] = o.InstanceName
 	}
@@ -244,6 +277,7 @@ func (o *ClusterRawLogItem) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Message       *string `json:"message,omitempty"`
 		Timestamp     *int64  `json:"timestamp,omitempty"`
+		AnchorTime    *string `json:"anchorTime,omitempty"`
 		InstanceName  *string `json:"instanceName,omitempty"`
 		ComponentName *string `json:"componentName,omitempty"`
 		Filename      *string `json:"filename,omitempty"`
@@ -254,12 +288,13 @@ func (o *ClusterRawLogItem) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"message", "timestamp", "instanceName", "componentName", "filename", "level"})
+		common.DeleteKeys(additionalProperties, &[]string{"message", "timestamp", "anchorTime", "instanceName", "componentName", "filename", "level"})
 	} else {
 		return err
 	}
 	o.Message = all.Message
 	o.Timestamp = all.Timestamp
+	o.AnchorTime = all.AnchorTime
 	o.InstanceName = all.InstanceName
 	o.ComponentName = all.ComponentName
 	o.Filename = all.Filename
