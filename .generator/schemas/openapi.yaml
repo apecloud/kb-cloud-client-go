@@ -21829,7 +21829,21 @@ paths:
         - AI Agent
       operationId: deleteAIAgentConversation
       summary: Delete an AI diagnosis conversation
+      description: |
+        Active conversations require explicit force and the observed activeTurnId.
+        A stale turn returns 409. Force deletion removes the conversation from Cloud
+        even if the runtime cannot be stopped or its session cannot be deleted.
       parameters:
+        - name: force
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: expectedTurnId
+          in: query
+          description: Current activeTurnId for force deletion. Omit only when there is no active turn ID.
+          schema:
+            type: string
         - name: orgName
           in: path
           required: true
@@ -42467,6 +42481,9 @@ components:
       properties:
         conversationId:
           type: string
+        activeTurnId:
+          type: string
+          description: Identifies the active turn for conditional force deletion.
         entryClusterName:
           type: string
           x-nullable: true
