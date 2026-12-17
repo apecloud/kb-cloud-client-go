@@ -17552,7 +17552,7 @@ paths:
     get:
       tags:
         - agentTask
-      operationId: listAdminAgentTaskExecutions
+      operationId: listAdminAgentTasks
       summary: List agent task executions across organizations
       description: Requires admin alert read permission and the AI feature. Returns reports for current organizations, newest first by creation time and then internal ID. Running executions past their deadline count as TimedOut. Trace progress is omitted.
       parameters:
@@ -17581,11 +17581,11 @@ paths:
             $ref: '#/components/schemas/agentTaskPhase'
       responses:
         '200':
-          description: A page of executions with their individual reports.
+          description: Each task includes taskId, orgName and createdAt.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/agentTaskExecutionList'
+                $ref: '#/components/schemas/agentTaskList'
         '400':
           $ref: '#/components/responses/400'
         '401':
@@ -46804,6 +46804,16 @@ components:
       type: object
       description: one execution of an agent task
       properties:
+        taskId:
+          type: string
+          description: Unique execution identifier, returned only by listAdminAgentTasks.
+        orgName:
+          type: string
+          description: Organization name, returned only by listAdminAgentTasks.
+        createdAt:
+          type: string
+          format: date-time
+          description: Execution creation time, returned only by listAdminAgentTasks.
         kind:
           $ref: '#/components/schemas/agentTaskKind'
         subjectKind:
@@ -46842,36 +46852,6 @@ components:
         investigatedAt:
           type: string
           format: date-time
-    agentTaskExecution:
-      type: object
-      required:
-        - taskId
-        - orgName
-        - createdAt
-        - task
-      properties:
-        taskId:
-          type: string
-          description: Unique identifier of this execution
-        orgName:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-        task:
-          $ref: '#/components/schemas/agentTask'
-    agentTaskExecutionList:
-      type: object
-      required:
-        - items
-        - pagination
-      properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/agentTaskExecution'
-        pagination:
-          $ref: '#/components/schemas/paginationResult'
     agentTaskList:
       type: object
       required:
