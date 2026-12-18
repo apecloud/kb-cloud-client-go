@@ -18394,6 +18394,148 @@ paths:
           $ref: '#/components/responses/403'
       tags:
         - engineOption
+  /admin/v1/credentialKeyEngines/{engineName}/keys:
+    get:
+      operationId: listEngineCredentialKeys
+      summary: List credential key versions
+      tags:
+        - credentialKey
+      responses:
+        '200':
+          description: List credential key versions
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/credentialKeyMetadata'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+    post:
+      operationId: setDefaultCredentialKeyForNewClusters
+      summary: Set the default credential key for new encrypted clusters
+      tags:
+        - credentialKey
+      responses:
+        '201':
+          description: Metadata of the new default version. Existing clusters and recycle-bin restores retain their original keys.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/credentialKeyMetadata'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/credentialKeyCreate'
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+  /admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}:
+    delete:
+      operationId: deleteEngineCredentialKey
+      summary: Permanently delete an unused historical credential key
+      description: The default key and keys bound to active or recoverable clusters cannot be deleted.
+      tags:
+        - credentialKey
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: keyId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: name
+          in: query
+          description: Exact version name to confirm deletion.
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: The credential key was deleted.
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+  /admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}/clusters:
+    get:
+      operationId: listEngineCredentialKeyClusters
+      summary: List live and recoverable clusters bound to this key
+      tags:
+        - credentialKey
+      responses:
+        '200':
+          description: List live and recoverable clusters bound to this key
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/credentialKeyCluster'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: keyId
+          in: path
+          required: true
+          schema:
+            type: string
   /admin/v1/engineLicenses:
     get:
       description: list all engineLicenses
@@ -46726,6 +46868,7 @@ components:
     agentTaskProgressStatus:
       type: string
       enum:
+        - running
         - succeeded
         - failed
         - incomplete
@@ -46733,9 +46876,20 @@ components:
       type: object
       description: One recorded tool check, without tool names, arguments or output.
       required:
+        - seq
         - kind
         - status
       properties:
+        seq:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Stable check sequence within this execution, ordered by start. Gaps are allowed.
+        startedAt:
+          type: string
+          format: date-time
+          x-nullable: true
+          description: Time the check started, when observed.
         kind:
           $ref: '#/components/schemas/agentTaskProgressKind'
         status:
@@ -46839,8 +46993,7 @@ components:
           description: identity of the requesting organization user. Empty for administrator triggers.
         progress:
           type: array
-          description: Up to three most recent tool checks in execution sequence order. Only returned by GET for a running alert diagnosis when available.
-          maxItems: 3
+          description: Full snapshot of observed checks in start order. Only returned by GET for a running alert diagnosis when available.
           items:
             $ref: '#/components/schemas/agentTaskProgressItem'
         conclusion:
@@ -49529,6 +49682,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/componentOpsOption'
+        supportsCredentialKeys:
+          type: boolean
+          description: Whether to show credential key management in the engine settings menu.
         needAddonlicense:
           type: boolean
           description: Whether the cluster chart consumes the platform license through the standard addon-license.existingSecret name/key values.
@@ -49667,6 +49823,65 @@ components:
           description: Items is the list of engineOptionHistory objects in the list
           items:
             $ref: '#/components/schemas/engineOptionHistory'
+    credentialKeyMetadata:
+      type: object
+      required:
+        - id
+        - name
+        - isCurrent
+        - createdAt
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        isCurrent:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    credentialKeySource:
+      type: string
+      enum:
+        - generated
+        - manual
+      description: Defaults to generated when omitted.
+    credentialKeyCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_\-]{1,128}$
+        source:
+          $ref: '#/components/schemas/credentialKeySource'
+        credentialKey:
+          type: string
+          x-nullable: true
+          description: Required for manual input. Standard padded Base64 encoding of exactly 32 bytes.
+    credentialKeyCluster:
+      type: object
+      required:
+        - id
+        - name
+        - orgName
+        - environmentName
+        - inRecycleBin
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        orgName:
+          type: string
+        environmentName:
+          type: string
+        inRecycleBin:
+          type: boolean
     engineLicense:
       type: object
       required:

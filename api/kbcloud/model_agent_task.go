@@ -34,7 +34,7 @@ type AgentTask struct {
 	TriggerKind *string `json:"triggerKind,omitempty"`
 	// identity of the requesting organization user. Empty for administrator triggers.
 	TriggerRef *string `json:"triggerRef,omitempty"`
-	// Up to three most recent tool checks in execution sequence order. Only returned by GET for a running alert diagnosis when available.
+	// Full snapshot of observed checks in start order. Only returned by GET for a running alert diagnosis when available.
 	Progress []AgentTaskProgressItem `json:"progress,omitempty"`
 	// validated conclusion of a successful investigation
 	Conclusion     *AgentTaskConclusion `json:"conclusion,omitempty"`
