@@ -18,7 +18,7 @@ import (
 type DashboardConfigApi common.Service
 
 // DeleteDashboardConfig Delete dashboard configuration by key.
-// Requires platform configuration write access. Deleting a missing key succeeds.
+// Requires screen.write permission. Deleting a missing key succeeds.
 func (a *DashboardConfigApi) DeleteDashboardConfig(ctx _context.Context, key string) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodDelete
@@ -93,7 +93,7 @@ func (a *DashboardConfigApi) DeleteDashboardConfig(ctx _context.Context, key str
 }
 
 // GetDashboardConfig Get dashboard configuration by key.
-// Requires platform configuration read access. Missing keys return 200 with a null value.
+// Requires screen.read permission. Missing keys return 200 with a null value.
 func (a *DashboardConfigApi) GetDashboardConfig(ctx _context.Context, key string) (DashboardConfig, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
@@ -178,7 +178,7 @@ func (a *DashboardConfigApi) GetDashboardConfig(ctx _context.Context, key string
 }
 
 // PutDashboardConfig Create or replace dashboard configuration by key.
-// Requires platform configuration write access. Atomic upsert with last-write-wins semantics. Request body is limited to 1 MiB.
+// Requires screen.write permission. Atomic upsert with last-write-wins semantics. Request body is limited to 1 MiB.
 func (a *DashboardConfigApi) PutDashboardConfig(ctx _context.Context, key string, body DashboardConfigUpdate) (DashboardConfig, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPut
