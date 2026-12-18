@@ -16,7 +16,7 @@ type CreateAgentTaskRequest struct {
 	SubjectKind AgentTaskSubjectKind `json:"subjectKind"`
 	// Alert fingerprint for diagnose_alert or decimal platform cluster ID for inspection_report.
 	SubjectRef string `json:"subjectRef"`
-	// Optional for inspection_report only. Defaults to the latest Completed cluster inspection by creation time.
+	// Optional for inspection_report only. Defaults to the latest Completed cluster inspection by creation time. Only reports containing exclusively system rules are eligible.
 	InspectionTaskId *string `json:"inspectionTaskId,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`

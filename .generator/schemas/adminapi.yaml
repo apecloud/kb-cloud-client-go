@@ -17653,7 +17653,7 @@ paths:
         - agentTask
       operationId: createAdminOrgAgentTask
       summary: Start a diagnosis as a platform administrator
-      description: Use inspection_report with subjectKind cluster and inspection write permission for a completed organization cluster report. Omit inspectionTaskId for the latest report. Returns 404 when the cluster or matching completed report is absent. A running diagnosis for the same cluster is reused even when a different report is requested. Alert diagnosis requires admin alert write permission. Both scenarios require the AI feature. Diagnoses a management alert belonging to the named organization. Shares the in-flight task and latest report with organization users. Returns 404 if the alert is absent from the management inventory for this organization. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. These checks precede admission and preserve the previous report.
+      description: Use inspection_report with subjectKind cluster and inspection write permission for a completed organization cluster report. Omit inspectionTaskId for the latest completed report. Every item in the selected report must belong to a system rule. Custom or unrecognized rules and nonempty nested dependency checks (Doris or SelectDB) return 400 before starting or reusing a task, including for historical reports. No older report is selected as a fallback. Returns 404 when the cluster or matching completed report is absent. A running diagnosis for the same cluster is reused even when a different report is requested. Alert diagnosis requires admin alert write permission. Both scenarios require the AI feature. Diagnoses a management alert belonging to the named organization. Shares the in-flight task and latest report with organization users. Returns 404 if the alert is absent from the management inventory for this organization. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. These checks precede admission and preserve the previous report.
       parameters:
         - name: orgName
           in: path
@@ -18350,6 +18350,148 @@ paths:
           $ref: '#/components/responses/403'
       tags:
         - engineOption
+  /admin/v1/credentialKeyEngines/{engineName}/keys:
+    get:
+      operationId: listEngineCredentialKeys
+      summary: List credential key versions
+      tags:
+        - credentialKey
+      responses:
+        '200':
+          description: List credential key versions
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/credentialKeyMetadata'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+    post:
+      operationId: setDefaultCredentialKeyForNewClusters
+      summary: Set the default credential key for new encrypted clusters
+      tags:
+        - credentialKey
+      responses:
+        '201':
+          description: Metadata of the new default version. Existing clusters and recycle-bin restores retain their original keys.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/credentialKeyMetadata'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/credentialKeyCreate'
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+  /admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}:
+    delete:
+      operationId: deleteEngineCredentialKey
+      summary: Permanently delete an unused historical credential key
+      description: The default key and keys bound to active or recoverable clusters cannot be deleted.
+      tags:
+        - credentialKey
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: keyId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: name
+          in: query
+          description: Exact version name to confirm deletion.
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: The credential key was deleted.
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+  /admin/v1/credentialKeyEngines/{engineName}/keys/{keyId}/clusters:
+    get:
+      operationId: listEngineCredentialKeyClusters
+      summary: List live and recoverable clusters bound to this key
+      tags:
+        - credentialKey
+      responses:
+        '200':
+          description: List live and recoverable clusters bound to this key
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/credentialKeyCluster'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: keyId
+          in: path
+          required: true
+          schema:
+            type: string
   /admin/v1/engineLicenses:
     get:
       description: list all engineLicenses
@@ -19819,6 +19961,7 @@ paths:
         - inspection
       operationId: createInspectionScript
       summary: Create inspection script
+      description: Creates a custom rule with a server-assigned ID. Returns 400 for the reserved system scope.
       requestBody:
         content:
           application/json:
@@ -19832,6 +19975,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inspectionScript'
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -19844,6 +19989,7 @@ paths:
         - inspection
       operationId: updateInspectionScript
       summary: Update inspection script
+      description: Returns 400 when updating a system rule or changing a custom rule to the reserved system scope.
       parameters:
         - description: id of the inspection script
           in: path
@@ -19864,6 +20010,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inspectionScript'
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -46948,7 +47096,7 @@ components:
         inspectionTaskId:
           type: string
           pattern: ^[1-9][0-9]*$
-          description: Optional for inspection_report only. Defaults to the latest Completed cluster inspection by creation time.
+          description: Optional for inspection_report only. Defaults to the latest Completed cluster inspection by creation time. Only reports containing exclusively system rules are eligible.
     alertReceiverCategory:
       type: string
       enum:
@@ -49599,6 +49747,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/componentOpsOption'
+        supportsCredentialKeys:
+          type: boolean
+          description: Whether to show credential key management in the engine settings menu.
         needAddonlicense:
           type: boolean
           description: Whether the cluster chart consumes the platform license through the standard addon-license.existingSecret name/key values.
@@ -49737,6 +49888,65 @@ components:
           description: Items is the list of engineOptionHistory objects in the list
           items:
             $ref: '#/components/schemas/engineOptionHistory'
+    credentialKeyMetadata:
+      type: object
+      required:
+        - id
+        - name
+        - isCurrent
+        - createdAt
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        isCurrent:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    credentialKeySource:
+      type: string
+      enum:
+        - generated
+        - manual
+      description: Defaults to generated when omitted.
+    credentialKeyCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_\-]{1,128}$
+        source:
+          $ref: '#/components/schemas/credentialKeySource'
+        credentialKey:
+          type: string
+          x-nullable: true
+          description: Required for manual input. Standard padded Base64 encoding of exactly 32 bytes.
+    credentialKeyCluster:
+      type: object
+      required:
+        - id
+        - name
+        - orgName
+        - environmentName
+        - inRecycleBin
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        orgName:
+          type: string
+        environmentName:
+          type: string
+        inRecycleBin:
+          type: boolean
     engineLicense:
       type: object
       required:

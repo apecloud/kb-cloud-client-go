@@ -98,6 +98,7 @@ func (a *InspectionApi) CreateAutoInspection(ctx _context.Context, body AutoInsp
 }
 
 // CreateInspectionScript Create inspection script.
+// Creates a custom rule with a server-assigned ID. Returns 400 for the reserved system scope.
 func (a *InspectionApi) CreateInspectionScript(ctx _context.Context, body InspectionScript) (InspectionScript, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost
@@ -154,7 +155,7 @@ func (a *InspectionApi) CreateInspectionScript(ctx _context.Context, body Inspec
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -1424,6 +1425,7 @@ func (a *InspectionApi) UpdateAutoInspection(ctx _context.Context, id string, bo
 }
 
 // UpdateInspectionScript Update inspection script.
+// Returns 400 when updating a system rule or changing a custom rule to the reserved system scope.
 func (a *InspectionApi) UpdateInspectionScript(ctx _context.Context, scriptId string, body InspectionScript) (InspectionScript, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPatch
@@ -1481,7 +1483,7 @@ func (a *InspectionApi) UpdateInspectionScript(ctx _context.Context, scriptId st
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

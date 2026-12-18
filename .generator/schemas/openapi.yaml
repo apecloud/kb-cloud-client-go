@@ -12689,7 +12689,7 @@ paths:
         - agentTask
       operationId: createAgentTask
       summary: Start an agent task for one subject
-      description: Use inspection_report with subjectKind cluster and inspection write permission for a completed organization cluster report. Omit inspectionTaskId for the latest report. Returns 404 when the cluster or matching completed report is absent. A running diagnosis for the same cluster is reused even when a different report is requested. Use diagnose_alert with subjectKind alert to start an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. These checks precede admission and preserve the previous report.
+      description: Use inspection_report with subjectKind cluster and inspection write permission for a completed organization cluster report. Omit inspectionTaskId for the latest completed report. Every item in the selected report must belong to a system rule. Custom or unrecognized rules and nonempty nested dependency checks (Doris or SelectDB) return 400 before starting or reusing a task, including for historical reports. No older report is selected as a fallback. Returns 404 when the cluster or matching completed report is absent. A running diagnosis for the same cluster is reused even when a different report is requested. Use diagnose_alert with subjectKind alert to start an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. These checks precede admission and preserve the previous report.
       parameters:
         - name: orgName
           in: path
@@ -27479,6 +27479,7 @@ paths:
         - inspection
       operationId: createInspectionScript
       summary: Create inspection script
+      description: Creates a custom rule with a server-assigned ID. Returns 400 for the reserved system scope.
       requestBody:
         content:
           application/json:
@@ -27492,6 +27493,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inspectionScript'
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -27504,6 +27507,7 @@ paths:
         - inspection
       operationId: updateInspectionScript
       summary: Update inspection script
+      description: Returns 400 when updating a system rule or changing a custom rule to the reserved system scope.
       parameters:
         - description: id of the inspection script
           in: path
@@ -27524,6 +27528,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inspectionScript'
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -40405,7 +40411,7 @@ components:
         inspectionTaskId:
           type: string
           pattern: ^[1-9][0-9]*$
-          description: Optional for inspection_report only. Defaults to the latest Completed cluster inspection by creation time.
+          description: Optional for inspection_report only. Defaults to the latest Completed cluster inspection by creation time. Only reports containing exclusively system rules are eligible.
     agentTaskList:
       type: object
       required:
@@ -43172,6 +43178,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/componentOpsOption'
+        supportsCredentialKeys:
+          type: boolean
+          description: Whether to show credential key management in the engine settings menu.
         needAddonlicense:
           type: boolean
           description: Whether the cluster chart consumes the platform license through the standard addon-license.existingSecret name/key values.
