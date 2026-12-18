@@ -40264,6 +40264,9 @@ components:
           type: number
           format: double
           x-nullable: true
+        valueScale:
+          type: string
+          description: Stored scale of valueNum from the inspection evidence (ratio, unit, or raw). An absent scale is unknown.
         unit:
           type: string
         direction:

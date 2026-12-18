@@ -16,8 +16,10 @@ type InspectionRedItem struct {
 	// SHA-256 of the recorded measurement definition, when available. Compare values only for matching digests.
 	MeasurementDigest *string  `json:"measurementDigest,omitempty"`
 	ValueNum          *float64 `json:"valueNum,omitempty"`
-	Unit              *string  `json:"unit,omitempty"`
-	Direction         *string  `json:"direction,omitempty"`
+	// Stored scale of valueNum from the inspection evidence (ratio, unit, or raw). An absent scale is unknown.
+	ValueScale *string `json:"valueScale,omitempty"`
+	Unit       *string `json:"unit,omitempty"`
+	Direction  *string `json:"direction,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -144,6 +146,34 @@ func (o *InspectionRedItem) SetValueNum(v float64) {
 	o.ValueNum = &v
 }
 
+// GetValueScale returns the ValueScale field value if set, zero value otherwise.
+func (o *InspectionRedItem) GetValueScale() string {
+	if o == nil || o.ValueScale == nil {
+		var ret string
+		return ret
+	}
+	return *o.ValueScale
+}
+
+// GetValueScaleOk returns a tuple with the ValueScale field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InspectionRedItem) GetValueScaleOk() (*string, bool) {
+	if o == nil || o.ValueScale == nil {
+		return nil, false
+	}
+	return o.ValueScale, true
+}
+
+// HasValueScale returns a boolean if a field has been set.
+func (o *InspectionRedItem) HasValueScale() bool {
+	return o != nil && o.ValueScale != nil
+}
+
+// SetValueScale gets a reference to the given string and assigns it to the ValueScale field.
+func (o *InspectionRedItem) SetValueScale(v string) {
+	o.ValueScale = &v
+}
+
 // GetUnit returns the Unit field value if set, zero value otherwise.
 func (o *InspectionRedItem) GetUnit() string {
 	if o == nil || o.Unit == nil {
@@ -214,6 +244,9 @@ func (o InspectionRedItem) MarshalJSON() ([]byte, error) {
 	if o.ValueNum != nil {
 		toSerialize["valueNum"] = o.ValueNum
 	}
+	if o.ValueScale != nil {
+		toSerialize["valueScale"] = o.ValueScale
+	}
 	if o.Unit != nil {
 		toSerialize["unit"] = o.Unit
 	}
@@ -234,6 +267,7 @@ func (o *InspectionRedItem) UnmarshalJSON(bytes []byte) (err error) {
 		ScriptName        *string  `json:"scriptName"`
 		MeasurementDigest *string  `json:"measurementDigest,omitempty"`
 		ValueNum          *float64 `json:"valueNum,omitempty"`
+		ValueScale        *string  `json:"valueScale,omitempty"`
 		Unit              *string  `json:"unit,omitempty"`
 		Direction         *string  `json:"direction,omitempty"`
 	}{}
@@ -248,7 +282,7 @@ func (o *InspectionRedItem) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"scriptId", "scriptName", "measurementDigest", "valueNum", "unit", "direction"})
+		common.DeleteKeys(additionalProperties, &[]string{"scriptId", "scriptName", "measurementDigest", "valueNum", "valueScale", "unit", "direction"})
 	} else {
 		return err
 	}
@@ -256,6 +290,7 @@ func (o *InspectionRedItem) UnmarshalJSON(bytes []byte) (err error) {
 	o.ScriptName = *all.ScriptName
 	o.MeasurementDigest = all.MeasurementDigest
 	o.ValueNum = all.ValueNum
+	o.ValueScale = all.ValueScale
 	o.Unit = all.Unit
 	o.Direction = all.Direction
 
