@@ -40241,6 +40241,16 @@ components:
       type: object
       description: one execution of an agent task
       properties:
+        taskId:
+          type: string
+          description: Unique execution identifier, returned only by listAdminAgentTasks.
+        orgName:
+          type: string
+          description: Organization name, returned only by listAdminAgentTasks.
+        createdAt:
+          type: string
+          format: date-time
+          description: Execution creation time, returned only by listAdminAgentTasks.
         kind:
           $ref: '#/components/schemas/agentTaskKind'
         subjectKind:

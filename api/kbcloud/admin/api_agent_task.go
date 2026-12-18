@@ -381,6 +381,142 @@ func (a *AgentTaskApi) ListAdminAgentTaskHistory(ctx _context.Context, kind Agen
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+// ListAdminAgentTasksOptionalParameters holds optional parameters for ListAdminAgentTasks.
+type ListAdminAgentTasksOptionalParameters struct {
+	PageNumber *int32
+	PageSize   *int32
+	OrgName    *string
+	Phase      *AgentTaskPhase
+}
+
+// NewListAdminAgentTasksOptionalParameters creates an empty struct for parameters.
+func NewListAdminAgentTasksOptionalParameters() *ListAdminAgentTasksOptionalParameters {
+	this := ListAdminAgentTasksOptionalParameters{}
+	return &this
+}
+
+// WithPageNumber sets the corresponding parameter name and returns the struct.
+func (r *ListAdminAgentTasksOptionalParameters) WithPageNumber(pageNumber int32) *ListAdminAgentTasksOptionalParameters {
+	r.PageNumber = &pageNumber
+	return r
+}
+
+// WithPageSize sets the corresponding parameter name and returns the struct.
+func (r *ListAdminAgentTasksOptionalParameters) WithPageSize(pageSize int32) *ListAdminAgentTasksOptionalParameters {
+	r.PageSize = &pageSize
+	return r
+}
+
+// WithOrgName sets the corresponding parameter name and returns the struct.
+func (r *ListAdminAgentTasksOptionalParameters) WithOrgName(orgName string) *ListAdminAgentTasksOptionalParameters {
+	r.OrgName = &orgName
+	return r
+}
+
+// WithPhase sets the corresponding parameter name and returns the struct.
+func (r *ListAdminAgentTasksOptionalParameters) WithPhase(phase AgentTaskPhase) *ListAdminAgentTasksOptionalParameters {
+	r.Phase = &phase
+	return r
+}
+
+// ListAdminAgentTasks List agent task executions across organizations.
+// Requires admin alert read permission and the AI feature. Returns reports for current organizations, newest first by creation time and then internal ID. Running executions past their deadline count as TimedOut. Trace progress is omitted.
+func (a *AgentTaskApi) ListAdminAgentTasks(ctx _context.Context, o ...ListAdminAgentTasksOptionalParameters) (AgentTaskList, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue AgentTaskList
+		optionalParams      ListAdminAgentTasksOptionalParameters
+	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type ListAdminAgentTasksOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "agentTask",
+		OperationID: "listAdminAgentTasks",
+		Path:        "/admin/v1/agent-tasks/executions",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".AgentTaskApi.ListAdminAgentTasks")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/v1/agent-tasks/executions"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	if optionalParams.PageNumber != nil {
+		localVarQueryParams.Add("pageNumber", common.ParameterToString(*optionalParams.PageNumber, ""))
+	}
+	if optionalParams.PageSize != nil {
+		localVarQueryParams.Add("pageSize", common.ParameterToString(*optionalParams.PageSize, ""))
+	}
+	if optionalParams.OrgName != nil {
+		localVarQueryParams.Add("orgName", common.ParameterToString(*optionalParams.OrgName, ""))
+	}
+	if optionalParams.Phase != nil {
+		localVarQueryParams.Add("phase", common.ParameterToString(*optionalParams.Phase, ""))
+	}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 // ListAdminOrgAgentTaskHistoryOptionalParameters holds optional parameters for ListAdminOrgAgentTaskHistory.
 type ListAdminOrgAgentTaskHistoryOptionalParameters struct {
 	PageNumber *int32
