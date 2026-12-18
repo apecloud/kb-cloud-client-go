@@ -281,6 +281,7 @@
 //   - [computeGroupApi.setDefaultComputeGroup]
 //   - [computeGroupApi.startComputeGroup]
 //   - [computeGroupApi.stopComputeGroup]
+//   - [credentialKeyApi.deleteEngineCredentialKey]
 //   - [credentialKeyApi.listEngineCredentialKeyClusters]
 //   - [credentialKeyApi.listEngineCredentialKeys]
 //   - [credentialKeyApi.setDefaultCredentialKeyForNewClusters]

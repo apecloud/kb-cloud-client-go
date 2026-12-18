@@ -14,12 +14,14 @@ type AgentTaskProgressStatus string
 
 // List of AgentTaskProgressStatus.
 const (
+	AgentTaskProgressStatusRunning    AgentTaskProgressStatus = "running"
 	AgentTaskProgressStatusSucceeded  AgentTaskProgressStatus = "succeeded"
 	AgentTaskProgressStatusFailed     AgentTaskProgressStatus = "failed"
 	AgentTaskProgressStatusIncomplete AgentTaskProgressStatus = "incomplete"
 )
 
 var allowedAgentTaskProgressStatusEnumValues = []AgentTaskProgressStatus{
+	AgentTaskProgressStatusRunning,
 	AgentTaskProgressStatusSucceeded,
 	AgentTaskProgressStatusFailed,
 	AgentTaskProgressStatusIncomplete,

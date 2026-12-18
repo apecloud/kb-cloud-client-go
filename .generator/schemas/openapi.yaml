@@ -40151,6 +40151,7 @@ components:
     agentTaskProgressStatus:
       type: string
       enum:
+        - running
         - succeeded
         - failed
         - incomplete
@@ -40158,9 +40159,20 @@ components:
       type: object
       description: One recorded tool check, without tool names, arguments or output.
       required:
+        - seq
         - kind
         - status
       properties:
+        seq:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Stable check sequence within this execution, ordered by start. Gaps are allowed.
+        startedAt:
+          type: string
+          format: date-time
+          x-nullable: true
+          description: Time the check started, when observed.
         kind:
           $ref: '#/components/schemas/agentTaskProgressKind'
         status:
@@ -40254,8 +40266,7 @@ components:
           description: identity of the requesting organization user. Empty for administrator triggers.
         progress:
           type: array
-          description: Up to three most recent tool checks in execution sequence order. Only returned by GET for a running alert diagnosis when available.
-          maxItems: 3
+          description: Full snapshot of observed checks in start order. Only returned by GET for a running alert diagnosis when available.
           items:
             $ref: '#/components/schemas/agentTaskProgressItem'
         conclusion:

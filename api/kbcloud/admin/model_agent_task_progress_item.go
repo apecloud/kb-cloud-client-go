@@ -6,12 +6,17 @@ package admin
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
 // AgentTaskProgressItem One recorded tool check, without tool names, arguments or output.
 type AgentTaskProgressItem struct {
+	// Stable check sequence within this execution, ordered by start. Gaps are allowed.
+	Seq int64 `json:"seq"`
+	// Time the check started, when observed.
+	StartedAt  *time.Time              `json:"startedAt,omitempty"`
 	Kind       AgentTaskProgressKind   `json:"kind"`
 	Status     AgentTaskProgressStatus `json:"status"`
 	DurationMs *int64                  `json:"durationMs,omitempty"`
@@ -24,8 +29,9 @@ type AgentTaskProgressItem struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewAgentTaskProgressItem(kind AgentTaskProgressKind, status AgentTaskProgressStatus) *AgentTaskProgressItem {
+func NewAgentTaskProgressItem(seq int64, kind AgentTaskProgressKind, status AgentTaskProgressStatus) *AgentTaskProgressItem {
 	this := AgentTaskProgressItem{}
+	this.Seq = seq
 	this.Kind = kind
 	this.Status = status
 	return &this
@@ -37,6 +43,57 @@ func NewAgentTaskProgressItem(kind AgentTaskProgressKind, status AgentTaskProgre
 func NewAgentTaskProgressItemWithDefaults() *AgentTaskProgressItem {
 	this := AgentTaskProgressItem{}
 	return &this
+}
+
+// GetSeq returns the Seq field value.
+func (o *AgentTaskProgressItem) GetSeq() int64 {
+	if o == nil {
+		var ret int64
+		return ret
+	}
+	return o.Seq
+}
+
+// GetSeqOk returns a tuple with the Seq field value
+// and a boolean to check if the value has been set.
+func (o *AgentTaskProgressItem) GetSeqOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Seq, true
+}
+
+// SetSeq sets field value.
+func (o *AgentTaskProgressItem) SetSeq(v int64) {
+	o.Seq = v
+}
+
+// GetStartedAt returns the StartedAt field value if set, zero value otherwise.
+func (o *AgentTaskProgressItem) GetStartedAt() time.Time {
+	if o == nil || o.StartedAt == nil {
+		var ret time.Time
+		return ret
+	}
+	return *o.StartedAt
+}
+
+// GetStartedAtOk returns a tuple with the StartedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTaskProgressItem) GetStartedAtOk() (*time.Time, bool) {
+	if o == nil || o.StartedAt == nil {
+		return nil, false
+	}
+	return o.StartedAt, true
+}
+
+// HasStartedAt returns a boolean if a field has been set.
+func (o *AgentTaskProgressItem) HasStartedAt() bool {
+	return o != nil && o.StartedAt != nil
+}
+
+// SetStartedAt gets a reference to the given time.Time and assigns it to the StartedAt field.
+func (o *AgentTaskProgressItem) SetStartedAt(v time.Time) {
+	o.StartedAt = &v
 }
 
 // GetKind returns the Kind field value.
@@ -119,6 +176,14 @@ func (o AgentTaskProgressItem) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	toSerialize["seq"] = o.Seq
+	if o.StartedAt != nil {
+		if o.StartedAt.Nanosecond() == 0 {
+			toSerialize["startedAt"] = o.StartedAt.Format("2006-01-02T15:04:05Z07:00")
+		} else {
+			toSerialize["startedAt"] = o.StartedAt.Format("2006-01-02T15:04:05.000Z07:00")
+		}
+	}
 	toSerialize["kind"] = o.Kind
 	toSerialize["status"] = o.Status
 	if o.DurationMs != nil {
@@ -134,12 +199,17 @@ func (o AgentTaskProgressItem) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *AgentTaskProgressItem) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
+		Seq        *int64                   `json:"seq"`
+		StartedAt  *time.Time               `json:"startedAt,omitempty"`
 		Kind       *AgentTaskProgressKind   `json:"kind"`
 		Status     *AgentTaskProgressStatus `json:"status"`
 		DurationMs *int64                   `json:"durationMs,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
+	}
+	if all.Seq == nil {
+		return fmt.Errorf("required field seq missing")
 	}
 	if all.Kind == nil {
 		return fmt.Errorf("required field kind missing")
@@ -149,12 +219,14 @@ func (o *AgentTaskProgressItem) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"kind", "status", "durationMs"})
+		common.DeleteKeys(additionalProperties, &[]string{"seq", "startedAt", "kind", "status", "durationMs"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
+	o.Seq = *all.Seq
+	o.StartedAt = all.StartedAt
 	if !all.Kind.IsValid() {
 		hasInvalidField = true
 	} else {
