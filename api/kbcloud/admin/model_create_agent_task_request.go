@@ -17,7 +17,7 @@ type CreateAgentTaskRequest struct {
 	// Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
 	SubjectRef string `json:"subjectRef"`
 	// Source record interpreted by kind. Required for both kinds. Use a database alert fingerprint for diagnose_alert or the canonical positive decimal ID of a terminal system-only cluster inspection task for diagnose_inspection. The source must belong to the requested cluster and organization.
-	SourceRef *string `json:"sourceRef,omitempty"`
+	SourceRef string `json:"sourceRef"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -27,11 +27,12 @@ type CreateAgentTaskRequest struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewCreateAgentTaskRequest(kind AgentTaskKind, subjectKind AgentTaskSubjectKind, subjectRef string) *CreateAgentTaskRequest {
+func NewCreateAgentTaskRequest(kind AgentTaskKind, subjectKind AgentTaskSubjectKind, subjectRef string, sourceRef string) *CreateAgentTaskRequest {
 	this := CreateAgentTaskRequest{}
 	this.Kind = kind
 	this.SubjectKind = subjectKind
 	this.SubjectRef = subjectRef
+	this.SourceRef = sourceRef
 	return &this
 }
 
@@ -112,32 +113,27 @@ func (o *CreateAgentTaskRequest) SetSubjectRef(v string) {
 	o.SubjectRef = v
 }
 
-// GetSourceRef returns the SourceRef field value if set, zero value otherwise.
+// GetSourceRef returns the SourceRef field value.
 func (o *CreateAgentTaskRequest) GetSourceRef() string {
-	if o == nil || o.SourceRef == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.SourceRef
+	return o.SourceRef
 }
 
-// GetSourceRefOk returns a tuple with the SourceRef field value if set, nil otherwise
+// GetSourceRefOk returns a tuple with the SourceRef field value
 // and a boolean to check if the value has been set.
 func (o *CreateAgentTaskRequest) GetSourceRefOk() (*string, bool) {
-	if o == nil || o.SourceRef == nil {
+	if o == nil {
 		return nil, false
 	}
-	return o.SourceRef, true
+	return &o.SourceRef, true
 }
 
-// HasSourceRef returns a boolean if a field has been set.
-func (o *CreateAgentTaskRequest) HasSourceRef() bool {
-	return o != nil && o.SourceRef != nil
-}
-
-// SetSourceRef gets a reference to the given string and assigns it to the SourceRef field.
+// SetSourceRef sets field value.
 func (o *CreateAgentTaskRequest) SetSourceRef(v string) {
-	o.SourceRef = &v
+	o.SourceRef = v
 }
 
 // MarshalJSON serializes the struct using spec logic.
@@ -149,9 +145,7 @@ func (o CreateAgentTaskRequest) MarshalJSON() ([]byte, error) {
 	toSerialize["kind"] = o.Kind
 	toSerialize["subjectKind"] = o.SubjectKind
 	toSerialize["subjectRef"] = o.SubjectRef
-	if o.SourceRef != nil {
-		toSerialize["sourceRef"] = o.SourceRef
-	}
+	toSerialize["sourceRef"] = o.SourceRef
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -165,7 +159,7 @@ func (o *CreateAgentTaskRequest) UnmarshalJSON(bytes []byte) (err error) {
 		Kind        *AgentTaskKind        `json:"kind"`
 		SubjectKind *AgentTaskSubjectKind `json:"subjectKind"`
 		SubjectRef  *string               `json:"subjectRef"`
-		SourceRef   *string               `json:"sourceRef,omitempty"`
+		SourceRef   *string               `json:"sourceRef"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -178,6 +172,9 @@ func (o *CreateAgentTaskRequest) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	if all.SubjectRef == nil {
 		return fmt.Errorf("required field subjectRef missing")
+	}
+	if all.SourceRef == nil {
+		return fmt.Errorf("required field sourceRef missing")
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
@@ -198,7 +195,7 @@ func (o *CreateAgentTaskRequest) UnmarshalJSON(bytes []byte) (err error) {
 		o.SubjectKind = *all.SubjectKind
 	}
 	o.SubjectRef = *all.SubjectRef
-	o.SourceRef = all.SourceRef
+	o.SourceRef = *all.SourceRef
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties

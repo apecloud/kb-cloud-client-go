@@ -98,7 +98,7 @@ func (a *InspectionApi) CreateAutoInspection(ctx _context.Context, body AutoInsp
 }
 
 // CreateInspectionScript Create inspection script.
-// System scope is reserved for built-in scripts. Creating a script with scopeType system returns 400.
+// IDs are assigned by the server. Supplying a nonempty id or requesting scopeType system returns 400. System scripts are read-only through this API. Upgrading does not verify the origin of existing system scripts, which earlier versions allowed API clients to create or promote.
 func (a *InspectionApi) CreateInspectionScript(ctx _context.Context, body InspectionScript) (InspectionScript, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost
@@ -1061,7 +1061,7 @@ func (a *InspectionApi) UpdateAutoInspection(ctx _context.Context, id string, bo
 }
 
 // UpdateInspectionScript Update inspection script.
-// System scripts are read-only. Changing another script to scopeType system also returns 400.
+// System scripts are read-only through this API. Changing another script to scopeType system also returns 400. These restrictions do not establish the origin of system scripts stored before an upgrade.
 func (a *InspectionApi) UpdateInspectionScript(ctx _context.Context, scriptId string, body InspectionScript) (InspectionScript, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPatch

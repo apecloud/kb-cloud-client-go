@@ -17697,7 +17697,7 @@ paths:
         - agentTask
       operationId: createAdminOrgAgentTask
       summary: Start a cluster diagnosis as a platform administrator
-      description: Requires the AI feature and write permission for the selected kind (alert or inspection). Use subjectKind cluster and the canonical positive decimal platform cluster ID as subjectRef. For diagnose_inspection, sourceRef is the canonical positive decimal inspection task ID. The task must belong to this organization and cluster and be terminal, regardless of result color. Missing scripts and non-system rules are rejected with 400. An inspection absent from this organization returns 404. For diagnose_alert, sourceRef is a database alert fingerprint from the management inventory for this organization. Returns 404 if the alert is absent from the management inventory for this organization. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. Admission checks precede reuse. A running task of the same kind for the same organization and cluster is shared across administrator and organization requests and returned with 200, retaining its original sourceRef. A new execution returns 202.
+      description: Requires the AI feature and write permission for the selected kind (alert or inspection). Use subjectKind cluster and the canonical positive decimal platform cluster ID as subjectRef. For diagnose_inspection, sourceRef is the canonical positive decimal inspection task ID. The task must belong to this organization and cluster and be terminal, regardless of result color. In v1, a single custom rule causes the entire inspection to be rejected with 400, even if it passed. Every item must reference an existing system script with an empty scope ID. An inspection absent from this organization returns 404. For diagnose_alert, sourceRef is a database alert fingerprint from the management inventory for this organization. Returns 404 if the alert is absent from the management inventory for this organization. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. Admission checks precede reuse. A running task of the same kind for the same organization and cluster is shared across administrator and organization requests and returned with 200, retaining its original sourceRef. A new execution returns 202.
       parameters:
         - name: orgName
           in: path
@@ -20005,7 +20005,7 @@ paths:
         - inspection
       operationId: createInspectionScript
       summary: Create inspection script
-      description: System scope is reserved for built-in scripts. Creating a script with scopeType system returns 400.
+      description: IDs are assigned by the server. Supplying a nonempty id or requesting scopeType system returns 400. System scripts are read-only through this API. Upgrading does not verify the origin of existing system scripts, which earlier versions allowed API clients to create or promote.
       requestBody:
         content:
           application/json:
@@ -20033,7 +20033,7 @@ paths:
         - inspection
       operationId: updateInspectionScript
       summary: Update inspection script
-      description: System scripts are read-only. Changing another script to scopeType system also returns 400.
+      description: System scripts are read-only through this API. Changing another script to scopeType system also returns 400. These restrictions do not establish the origin of system scripts stored before an upgrade.
       parameters:
         - description: id of the inspection script
           in: path
@@ -47035,6 +47035,7 @@ components:
         - kind
         - subjectKind
         - subjectRef
+        - sourceRef
       properties:
         kind:
           $ref: '#/components/schemas/agentTaskKind'
