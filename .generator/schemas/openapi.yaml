@@ -4834,10 +4834,13 @@ paths:
           name: instanceName
           schema:
             type: string
+        - $ref: '#/components/parameters/rawLogInstanceNames'
         - in: query
           name: filename
           schema:
             type: string
+        - $ref: '#/components/parameters/rawLogLevels'
+        - $ref: '#/components/parameters/rawLogTemplateId'
         - in: query
           name: startTime
           description: Start time in epoch nanoseconds.
@@ -4854,10 +4857,8 @@ paths:
           name: limit
           schema:
             type: string
-        - in: query
-          name: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: sortType
           schema:
@@ -4869,12 +4870,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/clusterRawLogResponse'
           description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -6047,9 +6054,31 @@ paths:
           schema:
             type: string
         - in: query
-          name: query
+          name: instanceNames
+          description: Filter by multiple instance names when logType is runninglog or errorlog.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: filename
+          description: Filter by source log filename when logType is runninglog or errorlog.
           schema:
             type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels when logType is runninglog or errorlog: FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: groupBy
+          description: 'Optional bucket breakdown dimension (supported value: level for runninglog and errorlog).'
+          schema:
+            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: minExecutionTime
           description: Minimum slow log execution time in seconds. Only applies when logType=slow.
@@ -6137,6 +6166,10 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -6164,10 +6197,13 @@ paths:
           name: instanceName
           schema:
             type: string
+        - $ref: '#/components/parameters/rawLogInstanceNames'
         - in: query
           name: filename
           schema:
             type: string
+        - $ref: '#/components/parameters/rawLogLevels'
+        - $ref: '#/components/parameters/rawLogTemplateId'
         - in: query
           name: startTime
           description: Start time in epoch nanoseconds.
@@ -6180,10 +6216,8 @@ paths:
           required: true
           schema:
             type: string
-        - in: query
-          name: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: limit
           schema:
@@ -6199,12 +6233,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/clusterRawLogResponse'
           description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -6312,11 +6352,8 @@ paths:
             type: string
             default: csv
           description: 'Export format: csv, raw, jsonl. The JSON-style slow log export format is newline-delimited JSON (jsonl), not a single JSON array.'
-        - in: query
-          name: query
-          schema:
-            type: string
-          description: Optional search query
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
         - in: query
           name: filename
           schema:
@@ -6332,6 +6369,20 @@ paths:
           schema:
             type: string
           description: Optional instance name filter
+        - in: query
+          name: instanceNames
+          description: Filter by multiple instance names when logType is runninglog or errorlog.
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: levels
+          description: 'Filter by log levels when logType is runninglog or errorlog: FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+          schema:
+            type: array
+            items:
+              type: string
         - in: query
           name: minExecutionTime
           description: Minimum slow log execution time in seconds. Only applies when logType=slow.
@@ -6409,7 +6460,9 @@ paths:
           schema:
             type: integer
             format: int64
-          description: Maximum number of lines to export. Defaults to 100000 if omitted
+            minimum: 1
+            maximum: 100000
+          description: Maximum number of lines to export, from 1 to 100000. Defaults to 100000 if omitted
       responses:
         '200':
           content:
@@ -6417,7 +6470,7 @@ paths:
               schema:
                 type: string
                 format: binary
-          description: File download
+          description: File download. If the export fails after the download starts, the transfer is interrupted instead of completing.
         '400':
           $ref: '#/components/responses/400'
         '401':
@@ -6426,6 +6479,169 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
+      tags:
+        - clusterLog
+        - shared
+  /api/v1/organizations/{orgName}/clusters/{clusterName}/logs/context:
+    get:
+      description: Query log entries surrounding an anchor entry on an instance
+      summary: Query cluster log context
+      operationId: queryLogContext
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/clusterName'
+        - $ref: '#/components/parameters/rawLogType'
+        - in: query
+          name: instanceName
+          required: true
+          description: Instance name of the anchor log entry.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/componentName'
+        - $ref: '#/components/parameters/filename'
+        - in: query
+          name: anchorTime
+          required: true
+          description: Timestamp of the anchor log entry in epoch nanoseconds.
+          schema:
+            type: string
+        - in: query
+          name: anchorMessage
+          description: Log message used to disambiguate entries at anchorTime.
+          schema:
+            type: string
+        - in: query
+          name: before
+          description: Number of preceding entries to return. Cannot be 0 when after is 0.
+          schema:
+            type: integer
+            format: int32
+            default: 50
+            minimum: 0
+            maximum: 200
+        - in: query
+          name: after
+          description: Number of following entries to return. Cannot be 0 when before is 0.
+          schema:
+            type: integer
+            format: int32
+            default: 50
+            minimum: 0
+            maximum: 200
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/clusterLogContextResponse'
+          description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
+      tags:
+        - clusterLog
+        - shared
+  /api/v1/organizations/{orgName}/clusters/{clusterName}/logs/facets:
+    get:
+      description: Query instance log count distribution for matching running or error logs
+      summary: Query cluster log facets
+      operationId: queryLogFacets
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/clusterName'
+        - $ref: '#/components/parameters/rawLogType'
+        - $ref: '#/components/parameters/clusterLogStartTime'
+        - $ref: '#/components/parameters/clusterLogEndTime'
+        - $ref: '#/components/parameters/componentName'
+        - $ref: '#/components/parameters/instanceName'
+        - $ref: '#/components/parameters/rawLogInstanceNames'
+        - $ref: '#/components/parameters/filename'
+        - $ref: '#/components/parameters/rawLogLevels'
+        - $ref: '#/components/parameters/rawLogTemplateId'
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/clusterLogFacetsResponse'
+          description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
+      tags:
+        - clusterLog
+        - shared
+  /api/v1/organizations/{orgName}/clusters/{clusterName}/logs/patterns:
+    get:
+      description: Query top recurring error log patterns
+      summary: Query cluster error log patterns
+      operationId: queryLogPatterns
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - $ref: '#/components/parameters/clusterName'
+        - $ref: '#/components/parameters/rawLogType'
+        - $ref: '#/components/parameters/clusterLogStartTime'
+        - $ref: '#/components/parameters/clusterLogEndTime'
+        - $ref: '#/components/parameters/componentName'
+        - $ref: '#/components/parameters/instanceName'
+        - $ref: '#/components/parameters/rawLogInstanceNames'
+        - $ref: '#/components/parameters/filename'
+        - $ref: '#/components/parameters/rawLogLevels'
+        - $ref: '#/components/parameters/rawLogTemplateId'
+        - $ref: '#/components/parameters/rawLogQuery'
+        - $ref: '#/components/parameters/rawLogQueryMode'
+        - in: query
+          name: topN
+          description: Maximum number of patterns to return.
+          schema:
+            type: integer
+            format: int32
+            default: 10
+            minimum: 1
+            maximum: 50
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/clusterLogPatternList'
+          description: Successful operation
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+        '504':
+          $ref: '#/components/responses/504'
       tags:
         - clusterLog
         - shared
@@ -6653,10 +6869,12 @@ paths:
         - $ref: '#/components/parameters/instanceName'
         - in: query
           name: maxLines
-          description: Maximum number of lines to export. Defaults to 100000 if omitted
+          description: Maximum number of lines to export, from 1 to 100000. Defaults to 100000 if omitted
           schema:
             type: integer
             format: int64
+            minimum: 1
+            maximum: 100000
       responses:
         '200':
           description: File download
@@ -7508,6 +7726,112 @@ paths:
       tags:
         - cluster
         - shared
+  /api/v1/organizations/{orgName}/clusters/{clusterName}/endpoints/{serviceName}/ports/{portName}:
+    patch:
+      operationId: updateClusterEndpointNodePort
+      summary: Update the NodePort of an exposed cluster service
+      description: |
+        Updates the nodePort of one port on a cluster-level exposed service.
+        Only services in cluster.spec.services are supported; services selected
+        by a sharding are rejected. The APIServer patches the KubeBlocks Cluster
+        spec and the KubeBlocks controller reconciles the Service.
+      parameters:
+        - description: name of the Org
+          in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - description: name of the KubeBlocks cluster
+          in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - description: name of the exposed Kubernetes Service
+          in: path
+          name: serviceName
+          required: true
+          schema:
+            type: string
+        - description: name of the Service port
+          in: path
+          name: portName
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/endpointNodePortUpdate'
+        required: true
+      responses:
+        '204':
+          description: NodePort updated
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+      tags:
+        - cluster
+        - shared
+      x-codegen-request-body-name: body
+  /api/v1/organizations/{orgName}/clusters/{clusterName}/endpoints/{serviceName}/externalTrafficPolicy:
+    patch:
+      operationId: updateClusterEndpointExternalTrafficPolicy
+      summary: Update the externalTrafficPolicy of an exposed cluster service
+      description: |
+        Updates the externalTrafficPolicy of a cluster-level exposed Service.
+        Only services in cluster.spec.services are supported. The APIServer
+        patches the KubeBlocks Cluster spec and the KubeBlocks controller
+        reconciles the Service.
+      parameters:
+        - description: name of the Org
+          in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - description: name of the KubeBlocks cluster
+          in: path
+          name: clusterName
+          required: true
+          schema:
+            type: string
+        - description: name of the exposed Kubernetes Service
+          in: path
+          name: serviceName
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/endpointExternalTrafficPolicyUpdate'
+        required: true
+      responses:
+        '204':
+          description: External traffic policy updated
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      tags:
+        - cluster
+        - shared
+      x-codegen-request-body-name: body
   /api/v1/organizations/{orgName}/clusters/{clusterName}/sqlAudit:
     get:
       operationId: getSqlAudit
@@ -12307,6 +12631,155 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/alertObject'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+  /api/v1/organizations/{orgName}/agent-tasks:
+    get:
+      tags:
+        - agentTask
+      operationId: getAgentTask
+      summary: Get the latest agent task record for one subject
+      description: Returns the most recently created execution for the subject in the organization, including a running execution. Returns 404 when no task exists.
+      parameters:
+        - name: orgName
+          in: path
+          description: name of the Org
+          required: true
+          schema:
+            type: string
+        - name: kind
+          in: query
+          description: task kind
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskKind'
+        - name: subjectKind
+          in: query
+          description: kind of the subject the task acts on
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskSubjectKind'
+        - name: subjectRef
+          in: query
+          description: Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTask'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+    post:
+      tags:
+        - agentTask
+      operationId: createAgentTask
+      summary: Start an agent task for one subject
+      description: Requires the AI feature and write permission for the selected kind (alert or inspection). Use subjectKind cluster and the canonical positive decimal platform cluster ID as subjectRef. For diagnose_inspection, sourceRef is the canonical positive decimal inspection task ID. The task must belong to this organization and cluster and be terminal, regardless of result color. Missing scripts and non-system rules are rejected with 400. An inspection absent from this organization returns 404. For diagnose_alert, sourceRef is a database alert fingerprint from the organization inventory for this organization. Returns 404 if the alert is absent from the organization inventory. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. Admission checks precede reuse. A running task of the same kind for the same organization and cluster is shared across administrator and organization requests and returned with 200, retaining its original sourceRef. A new execution returns 202.
+      parameters:
+        - name: orgName
+          in: path
+          description: name of the Org
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/createAgentTaskRequest'
+        required: true
+      responses:
+        '200':
+          description: A task for the same subject is already in flight; no duplicate execution was started.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTask'
+        '202':
+          description: The task was accepted and started.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTask'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '503':
+          $ref: '#/components/responses/503'
+      x-codegen-request-body-name: body
+  /api/v1/organizations/{orgName}/agent-tasks/history:
+    get:
+      tags:
+        - agentTask
+      operationId: listAgentTaskHistory
+      summary: List agent task executions for one subject in the organization
+      description: Returns complete reports, including ongoing executions, newest first by creation time and then internal ID.
+      parameters:
+        - name: orgName
+          in: path
+          description: name of the Org
+          required: true
+          schema:
+            type: string
+        - name: kind
+          in: query
+          description: task kind
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskKind'
+        - name: subjectKind
+          in: query
+          description: kind of the subject the task acts on
+          required: true
+          schema:
+            $ref: '#/components/schemas/agentTaskSubjectKind'
+        - name: subjectRef
+          in: query
+          description: Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
+          required: true
+          schema:
+            type: string
+        - name: pageNumber
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 10
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTaskList'
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -17771,6 +18244,53 @@ paths:
           $ref: '#/components/responses/409'
         '500':
           $ref: '#/components/responses/500'
+  /api/v1/data/{engineName}/organizations/{orgName}/clusters/{clusterName}/accounts/{accountName}/computeGroups:
+    get:
+      tags:
+        - computeGroup
+      operationId: listAccountComputeGroups
+      summary: List compute group access and available actions for a wildcard-host account
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          description: Engine name.
+          schema:
+            type: string
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clusterName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: accountName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account compute group access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/accountComputeGroupList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
   /api/v1/data/{engineName}/organizations/{orgName}/clusters/{clusterName}/computeGroups/{groupName}/accounts:
     get:
       tags:
@@ -17919,6 +18439,53 @@ paths:
         - computeGroup
       operationId: setDefaultComputeGroup
       summary: Set default compute group
+      parameters:
+        - name: engineName
+          in: path
+          required: true
+          description: Engine name.
+          schema:
+            type: string
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clusterName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: groupName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: accountName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Updated
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
+    delete:
+      tags:
+        - computeGroup
+      operationId: clearDefaultComputeGroup
+      summary: Clear this account default only if it is still the specified group, retaining access
       parameters:
         - name: engineName
           in: path
@@ -24747,7 +25314,21 @@ paths:
         - AI Agent
       operationId: deleteAIAgentConversation
       summary: Delete an AI diagnosis conversation
+      description: |
+        Active conversations require explicit force and the observed activeTurnId.
+        A stale turn returns 409. Force deletion removes the conversation from Cloud
+        even if the runtime cannot be stopped or its session cannot be deleted.
       parameters:
+        - name: force
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: expectedTurnId
+          in: query
+          description: Current activeTurnId for force deletion. Omit only when there is no active turn ID.
+          schema:
+            type: string
         - name: orgName
           in: path
           required: true
@@ -25494,7 +26075,7 @@ paths:
     patch:
       operationId: updateDataChannel
       summary: Update a data channel
-      description: Update a new data channel.
+      description: Update a data channel. When isRestart is true, success means the update and restart request have been submitted to the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -25527,6 +26108,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
       x-codegen-request-body-name: body
@@ -25534,7 +26117,7 @@ paths:
     post:
       operationId: createDataChannelOps
       summary: Create a new data channel ops
-      description: Create a new data channel ops.
+      description: Submit an operation for a data channel. A successful restart request is processed asynchronously by the operator.
       parameters:
         - description: The Name of the organization
           in: path
@@ -25557,13 +26140,15 @@ paths:
       responses:
         '204':
           content: {}
-          description: Returned when operation is completed successfully.
+          description: The operation was submitted successfully.
         '401':
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
       tags:
         - dataReplication
   /api/v1/organizations/{orgName}/replication/channel/{channelID}/events:
@@ -25591,6 +26176,79 @@ paths:
               schema:
                 $ref: '#/components/schemas/dataReplicationEventList'
           description: A list of data channel events.
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      tags:
+        - dataReplication
+  /api/v1/organizations/{orgName}/replication/channel/{channelID}/modules/{moduleName}/progress:
+    get:
+      operationId: getDataChannelModuleProgress
+      summary: Get Data Channel Module Progress
+      description: |
+        Return the configured progress metrics for one module in configuration order.
+        Range queries cover the last five minutes. Instant queries return at most one point.
+        A module without configured metrics returns an empty metrics array.
+      parameters:
+        - description: The Name of the organization
+          in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - description: The ID of the data channel
+          in: path
+          name: channelID
+          required: true
+          schema:
+            type: string
+        - description: Runtime module name from the channel's moduleProgress list.
+          in: path
+          name: moduleName
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/dataChannelModuleProgressResponse'
+              example:
+                moduleName: cdc
+                start: 1797373620000
+                end: 1797373920000
+                metrics:
+                  - name: timestamp
+                    points:
+                      - timestamp: 1797373905000
+                        sampledAt: 1797373902000
+                        value: 1797373900000
+                      - timestamp: 1797373920000
+                        sampledAt: 1797373917000
+                        value: 1797373915000
+                  - name: extractRps
+                    points:
+                      - timestamp: 1797373905000
+                        sampledAt: 1797373902000
+                        value: 1200
+                      - timestamp: 1797373920000
+                        sampledAt: 1797373917000
+                        value: 1248
+                  - name: sinkRps
+                    points:
+                      - timestamp: 1797373905000
+                        sampledAt: 1797373902000
+                        value: 1180
+                      - timestamp: 1797373920000
+                        sampledAt: 1797373917000
+                        value: 1236
+          description: Progress metrics for the requested module.
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -26194,19 +26852,25 @@ paths:
           required: true
           schema:
             $ref: '#/components/schemas/dataCheckDetailType'
-        - description: Source schema or database. Required for snapshot checks.
+        - description: Source database from the table summary (db). Omit for a two-level table path.
+          in: query
+          name: database
+          required: false
+          schema:
+            type: string
+        - description: Source schema (database for MySQL). Required for table queries.
           in: query
           name: schema
           required: false
           schema:
             type: string
-        - description: Source table. Required for snapshot checks.
+        - description: Source table. Required for table queries.
           in: query
           name: table
           required: false
           schema:
             type: string
-        - description: Struct object key. Optional for struct checks; omitted to page all struct details.
+        - description: Complete struct object key. Omit to query all objects of the specified table.
           in: query
           name: key
           required: false
@@ -26815,6 +27479,7 @@ paths:
         - inspection
       operationId: createInspectionScript
       summary: Create inspection script
+      description: System scope is reserved for built-in scripts. Creating a script with scopeType system returns 400.
       requestBody:
         content:
           application/json:
@@ -26828,6 +27493,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inspectionScript'
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -26840,6 +27507,7 @@ paths:
         - inspection
       operationId: updateInspectionScript
       summary: Update inspection script
+      description: System scripts are read-only. Changing another script to scopeType system also returns 400.
       parameters:
         - description: id of the inspection script
           in: path
@@ -26860,6 +27528,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inspectionScript'
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -29294,6 +29964,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit. Omit it to keep the current limit.
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -29322,6 +30002,16 @@ components:
           type: number
           description: Maximum available storage in GB. if set to 0, no limit
           x-nullable: false
+        readIOPS:
+          type: number
+          description: Maximum available read IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
+        writeIOPS:
+          type: number
+          description: Maximum available write IOPS. if set to -1, no limit
+          minimum: -1
+          nullable: true
         clusters:
           type: object
           description: Number of the clusters. key is engine type, values is the maximum number of engine
@@ -30718,6 +31408,12 @@ components:
       enum:
         - Internet
         - Intranet
+    serviceExternalTrafficPolicy:
+      description: External traffic policy of a Service.
+      type: string
+      enum:
+        - Local
+        - Cluster
     endpoint:
       description: Endpoint is the information of cluster endpoints
       properties:
@@ -30740,6 +31436,8 @@ components:
           $ref: '#/components/schemas/endpointType'
         networkType:
           $ref: '#/components/schemas/endpointNetworkType'
+        externalTrafficPolicy:
+          $ref: '#/components/schemas/serviceExternalTrafficPolicy'
         serviceName:
           description: Service name of endpoint
           type: string
@@ -31475,8 +32173,12 @@ components:
           items:
             $ref: '#/components/schemas/componentVolumeItem'
         codeShort:
-          description: Cluster main component codeShort
+          description: Component codeShort
           type: string
+        isMain:
+          description: Present and true only on the component selected as primary for the current cluster mode.
+          type: boolean
+          readOnly: true
         systemAccountSecretName:
           description: The name of the secret that contains the system account credentials
           type: string
@@ -31646,7 +32348,8 @@ components:
           type: string
           nullable: true
         codeShort:
-          description: Cluster main component codeShort
+          description: 'Deprecated: use the codeShort of the component marked isMain. This field is retained for compatibility.'
+          deprecated: true
           type: string
         displayName:
           description: Display name of cluster.
@@ -32223,6 +32926,26 @@ components:
         timestamp:
           type: integer
           format: int64
+        anchorTime:
+          type: string
+          description: Log entry timestamp in epoch nanoseconds
+          x-omitempty: true
+        instanceName:
+          type: string
+          description: Instance name that produced the log entry
+          x-omitempty: true
+        componentName:
+          type: string
+          description: Component name that produced the log entry
+          x-omitempty: true
+        filename:
+          type: string
+          description: Source log filename
+          x-omitempty: true
+        level:
+          type: string
+          description: 'Normalized log level when recognized: FATAL, ERROR, WARNING, INFO, DEBUG'
+          x-omitempty: true
     clusterLogPagination:
       type: object
       description: Cluster log pagination is the pagination of the cluster log
@@ -32797,6 +33520,13 @@ components:
           format: double
           description: Average slow log execution time in seconds for this time bucket. Only returned for slow logs.
           x-omitempty: true
+        levelCounts:
+          type: object
+          description: Log counts grouped by level in this time bucket when groupBy=level
+          additionalProperties:
+            type: integer
+            format: int64
+          x-omitempty: true
     clusterLogHitsResponse:
       type: object
       description: Log hits histogram response with time-bucketed counts
@@ -32809,6 +33539,86 @@ components:
           type: integer
           format: int64
           x-omitempty: false
+        levelSummary:
+          type: object
+          description: Total log counts grouped by level across the queried window when groupBy=level
+          additionalProperties:
+            type: integer
+            format: int64
+          x-omitempty: true
+    clusterLogContextResponse:
+      type: object
+      description: Log entries surrounding an anchor entry on an instance
+      properties:
+        before:
+          type: array
+          description: Preceding log entries
+          items:
+            $ref: '#/components/schemas/clusterRawLogItem'
+        anchor:
+          $ref: '#/components/schemas/clusterRawLogItem'
+          x-omitempty: true
+        after:
+          type: array
+          description: Following log entries
+          items:
+            $ref: '#/components/schemas/clusterRawLogItem'
+        hasMoreBefore:
+          type: boolean
+          description: Whether earlier entries exist
+          x-omitempty: false
+        hasMoreAfter:
+          type: boolean
+          description: Whether later entries exist
+          x-omitempty: false
+    clusterLogFacetItem:
+      type: object
+      description: Facet value and matching log count
+      properties:
+        value:
+          type: string
+          x-omitempty: false
+        count:
+          type: integer
+          format: int64
+          x-omitempty: false
+    clusterLogFacetsResponse:
+      type: object
+      description: Instance log count distribution
+      properties:
+        instances:
+          type: array
+          items:
+            $ref: '#/components/schemas/clusterLogFacetItem'
+    clusterLogPatternItem:
+      type: object
+      description: Aggregated error log pattern
+      properties:
+        templateId:
+          type: string
+          description: Error template identifier
+          x-omitempty: false
+        pattern:
+          type: string
+          description: Normalized error message template
+          x-omitempty: false
+        count:
+          type: integer
+          format: int64
+          description: Matching log count
+          x-omitempty: false
+        level:
+          type: string
+          description: 'Normalized severity level: FATAL or ERROR'
+          x-omitempty: false
+    clusterLogPatternList:
+      type: object
+      description: Top recurring error log patterns
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/clusterLogPatternItem'
     reconfigureCreate:
       description: ReconfigureCreate is the payload to reconfigure a KubeBlocks cluster
       properties:
@@ -32820,9 +33630,8 @@ components:
           description: config file name
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         rawContent:
           description: The raw content of the configuration file
@@ -33254,6 +34063,8 @@ components:
         vpcServiceType:
           description: Service type for vpc exposure. Omit for internal exposure, which always uses ClusterIP.
           $ref: '#/components/schemas/opsExposeVPCServiceType'
+        externalTrafficPolicy:
+          $ref: '#/components/schemas/serviceExternalTrafficPolicy'
         portsMapping:
           type: array
           items:
@@ -33457,6 +34268,26 @@ components:
           description: Items is the list of endpoint objects in the list
           items:
             $ref: '#/components/schemas/endpoint'
+    endpointNodePortUpdate:
+      type: object
+      description: NodePort update for one port of an exposed cluster service.
+      required:
+        - nodePort
+      properties:
+        nodePort:
+          type: integer
+          format: int32
+          minimum: 30000
+          maximum: 32767
+          description: Requested NodePort. It must be in the cluster NodePort range and must not be used by another Service in the cluster.
+    endpointExternalTrafficPolicyUpdate:
+      type: object
+      description: External traffic policy update for an exposed cluster service.
+      required:
+        - externalTrafficPolicy
+      properties:
+        externalTrafficPolicy:
+          $ref: '#/components/schemas/serviceExternalTrafficPolicy'
     sqlAuditStatus:
       type: object
       description: SQL audit log status
@@ -38638,6 +39469,9 @@ components:
         type:
           description: The type of the parameter value
           type: string
+        itemType:
+          description: The element type when type is array (string, integer, number, or boolean)
+          type: string
         value:
           description: The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
           type: object
@@ -38805,9 +39639,8 @@ components:
           description: The configuration file to update. Required when modifying the content of a spec that contains multiple files.
           type: string
         parameters:
-          additionalProperties:
-            type: string
-          description: Specify parameters list to be updated
+          additionalProperties: {}
+          description: Specify parameters list to be updated. Array parameters accept JSON arrays, JSON array strings, or comma-separated strings for text formats.
           type: object
         parametersToRemove:
           description: Specify parameters list to be removed from the template
@@ -39289,6 +40122,213 @@ components:
         pageResult:
           $ref: '#/components/schemas/pageResult'
       description: AlertObjectList is a list of alert object
+    agentTaskKind:
+      type: string
+      enum:
+        - diagnose_alert
+        - diagnose_inspection
+    agentTaskSubjectKind:
+      type: string
+      enum:
+        - cluster
+    agentTaskPhase:
+      type: string
+      description: lifecycle phase of one agent task
+      enum:
+        - Running
+        - Succeeded
+        - Failed
+        - TimedOut
+        - Cancelled
+    agentTaskVerdict:
+      type: string
+      description: investigation verdict, present only when the task succeeded
+      enum:
+        - conclusive
+        - inconclusive
+    agentTaskProgressKind:
+      type: string
+      enum:
+        - events
+        - logs
+        - metrics
+        - cluster
+        - command
+        - tool
+    agentTaskProgressStatus:
+      type: string
+      enum:
+        - running
+        - succeeded
+        - failed
+        - incomplete
+    agentTaskProgressItem:
+      type: object
+      description: One recorded tool check, without tool names, arguments or output.
+      required:
+        - seq
+        - kind
+        - status
+      properties:
+        seq:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Stable check sequence within this execution, ordered by start. Gaps are allowed.
+        startedAt:
+          type: string
+          format: date-time
+          x-nullable: true
+          description: Time the check started, when observed.
+        kind:
+          $ref: '#/components/schemas/agentTaskProgressKind'
+        status:
+          $ref: '#/components/schemas/agentTaskProgressStatus'
+        durationMs:
+          type: integer
+          format: int64
+          minimum: 0
+    agentTaskEvidenceSourceType:
+      type: string
+      description: kind of source an evidence item was observed in
+      enum:
+        - tool_call
+        - inspection_item
+    agentTaskEvidenceSource:
+      type: object
+      description: verifiable reference behind one evidence item
+      properties:
+        type:
+          $ref: '#/components/schemas/agentTaskEvidenceSourceType'
+        ref:
+          type: string
+          description: Exact tool_call_id for tool_call or the decimal inspection task item ID from this execution for inspection_item.
+    agentTaskEvidenceItem:
+      type: object
+      description: one verifiable fact backing the conclusion
+      properties:
+        statement:
+          type: string
+          description: the fact the investigation asserts
+        source:
+          $ref: '#/components/schemas/agentTaskEvidenceSource'
+        observation:
+          type: string
+          description: summary of what was actually observed at the source
+    agentTaskConfidence:
+      type: string
+      description: confidence the engine declares in its conclusion
+      enum:
+        - high
+        - medium
+        - low
+    agentTaskConclusion:
+      type: object
+      description: validated conclusion of a successful investigation
+      required:
+        - rootCause
+        - verdict
+        - confidence
+        - suggestions
+      properties:
+        rootCause:
+          type: string
+        verdict:
+          $ref: '#/components/schemas/agentTaskVerdict'
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/agentTaskEvidenceItem'
+        suggestions:
+          type: array
+          items:
+            type: string
+        confidence:
+          $ref: '#/components/schemas/agentTaskConfidence'
+    agentTask:
+      type: object
+      description: one execution of an agent task
+      properties:
+        taskId:
+          type: string
+          description: Unique execution identifier, returned only by listAdminAgentTasks.
+        orgName:
+          type: string
+          description: Organization name, returned only by listAdminAgentTasks.
+        createdAt:
+          type: string
+          format: date-time
+          description: Execution creation time, returned only by listAdminAgentTasks.
+        kind:
+          $ref: '#/components/schemas/agentTaskKind'
+        subjectKind:
+          $ref: '#/components/schemas/agentTaskSubjectKind'
+        subjectRef:
+          type: string
+          description: Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
+        sourceRef:
+          type: string
+          description: Source selected at admission, interpreted by kind. The original alert fingerprint for diagnose_alert or inspection task ID for diagnose_inspection is retained on reuse and in terminal phases.
+        subjectName:
+          type: string
+          description: Display name of the subject cluster.
+        phase:
+          $ref: '#/components/schemas/agentTaskPhase'
+        verdict:
+          $ref: '#/components/schemas/agentTaskVerdict'
+        scenarioVersion:
+          type: integer
+          description: version of the scenario definition the task was created from, snapshotted at creation
+        triggerKind:
+          type: string
+          description: trigger source of the task, user or admin
+        triggerRef:
+          type: string
+          description: identity of the requesting organization user. Empty for administrator triggers.
+        progress:
+          type: array
+          description: Full snapshot of observed checks in start order. Only returned by GET for a running task with tools when available.
+          items:
+            $ref: '#/components/schemas/agentTaskProgressItem'
+        conclusion:
+          $ref: '#/components/schemas/agentTaskConclusion'
+        narrative:
+          type: string
+        error:
+          type: string
+        investigatedAt:
+          type: string
+          format: date-time
+    createAgentTaskRequest:
+      type: object
+      description: subject of the agent task to start
+      required:
+        - kind
+        - subjectKind
+        - subjectRef
+      properties:
+        kind:
+          $ref: '#/components/schemas/agentTaskKind'
+        subjectKind:
+          $ref: '#/components/schemas/agentTaskSubjectKind'
+        subjectRef:
+          type: string
+          description: Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
+        sourceRef:
+          type: string
+          description: Source record interpreted by kind. Required for both kinds. Use a database alert fingerprint for diagnose_alert or the canonical positive decimal ID of a terminal system-only cluster inspection task for diagnose_inspection. The source must belong to the requested cluster and organization.
+    agentTaskList:
+      type: object
+      required:
+        - items
+        - pagination
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/agentTask'
+        pagination:
+          $ref: '#/components/schemas/paginationResult'
     clusterAlertSummary:
       type: object
       properties:
@@ -39518,6 +40558,12 @@ components:
           title: availableVersion
           type: array
           description: engine available versions
+          items:
+            type: string
+        upgradeableVersions:
+          title: upgradeableVersions
+          type: array
+          description: catalog versions strictly newer than the version in this response, sorted by semver from high to low; empty when no newer version exists
           items:
             type: string
         upgradeHistory:
@@ -41418,6 +42464,17 @@ components:
           type: number
           format: double
           nullable: true
+    moduleProgressMetric:
+      type: object
+      properties:
+        name:
+          type: string
+        title:
+          $ref: '#/components/schemas/internationalDesc'
+        description:
+          $ref: '#/components/schemas/internationalDesc'
+        metricSource:
+          $ref: '#/components/schemas/metricsOptionQuery'
     moduleDefinition:
       type: object
       properties:
@@ -41429,6 +42486,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/moduleDefinitionValues'
+        progressMetrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/moduleProgressMetric'
     engineDefinitionVersionQuery:
       type: object
       properties:
@@ -42022,6 +43083,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/componentOpsOption'
+        supportsCredentialKeys:
+          type: boolean
+          description: Whether to show credential key management in the engine settings menu.
         needAddonlicense:
           type: boolean
           description: Whether the cluster chart consumes the platform license through the standard addon-license.existingSecret name/key values.
@@ -42049,11 +43113,6 @@ components:
               description: Engine versions that support license installation. Entries match an exact service version or its major version according to the main component version rule. Omit or leave empty for unrestricted versions.
               items:
                 type: string
-            networkModes:
-              type: array
-              description: Effective cluster network modes that support license installation. Omit or leave empty for unrestricted network modes.
-              items:
-                $ref: '#/components/schemas/networkMode'
             files:
               type: array
               description: Explicit license file upload slots. Each item maps one UI upload field to the file name written into the license Secret.
@@ -42328,6 +43387,11 @@ components:
         stepName:
           type: string
           description: Name of the step
+        parentStepNames:
+          type: array
+          description: Names of the direct predecessors recorded for this step in this task
+          items:
+            type: string
         methodName:
           type: string
           description: Method to be executed in this step
@@ -45620,6 +46684,44 @@ components:
           minLength: 1
           maxLength: 128
       additionalProperties: false
+    accountComputeGroup:
+      type: object
+      description: Effective and direct access of a single account to a registered compute group.
+      properties:
+        name:
+          type: string
+        isDefault:
+          type: boolean
+          description: Whether new sessions for this account default to the group.
+        available:
+          type: boolean
+          description: At least one live, non-decommissioned backend is available.
+        direct:
+          type: boolean
+          description: The account has a direct usage grant on this exact group.
+        inherited:
+          type: boolean
+          description: Usage is also granted through a role.
+        globalAccess:
+          type: boolean
+          description: A broader privilege allows use of this group.
+        allowedActions:
+          type: array
+          items:
+            type: string
+          description: Permitted transitions (grant, revoke, setDefault, clearDefault). Revalidated on write.
+    accountComputeGroupList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/accountComputeGroup'
+        sharedUsername:
+          type: boolean
+          description: Another host identity shares this username. Default changes are unavailable because the setting is username-wide.
     computeGroupAccount:
       type: object
       properties:
@@ -48072,6 +49174,9 @@ components:
       properties:
         conversationId:
           type: string
+        activeTurnId:
+          type: string
+          description: Identifies the active turn for conditional force deletion.
         entryClusterName:
           type: string
           x-nullable: true
@@ -48574,6 +49679,7 @@ components:
         - Pausing
         - Paused
         - Deleting
+        - Restarting
       type: string
     dataReplicationEndpointType:
       enum:
@@ -48642,6 +49748,9 @@ components:
           type: string
           nullable: true
         name:
+          type: string
+          nullable: true
+        orgName:
           type: string
           nullable: true
         engineName:
@@ -48897,6 +50006,66 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/eventItem'
+    dataChannelModuleMetricPoint:
+      type: object
+      required:
+        - timestamp
+        - value
+      properties:
+        timestamp:
+          type: integer
+          format: int64
+          description: Query evaluation time in Unix milliseconds, used to align charts.
+        sampledAt:
+          type: integer
+          format: int64
+          description: |
+            Original sample time in Unix milliseconds. Omit when unknown or when the
+            result has no single source sample. Do not substitute the evaluation time.
+        value:
+          type: number
+          format: double
+          description: |
+            Finite numeric metric value. For CDC, timestamp is the source event time in
+            Unix milliseconds, and extractRps and sinkRps are measured in records per second.
+    dataChannelModuleMetricSeries:
+      type: object
+      required:
+        - name
+        - points
+      properties:
+        name:
+          type: string
+          description: Matches moduleDefinition.progressMetrics[].name for localized display metadata.
+        points:
+          type: array
+          description: |
+            Points in ascending evaluation time order. The last point is the latest available value.
+            Return an empty array when no samples are available. Preserve zero values.
+          items:
+            $ref: '#/components/schemas/dataChannelModuleMetricPoint'
+    dataChannelModuleProgressResponse:
+      type: object
+      required:
+        - moduleName
+        - start
+        - end
+        - metrics
+      properties:
+        moduleName:
+          type: string
+        start:
+          type: integer
+          format: int64
+          description: Inclusive start of the query window in Unix milliseconds.
+        end:
+          type: integer
+          format: int64
+          description: Inclusive end of the query window in Unix milliseconds.
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/dataChannelModuleMetricSeries'
     replicationObjectQuery:
       type: object
       properties:
@@ -48918,6 +50087,9 @@ components:
     replicationObjectNode:
       type: object
       properties:
+        fullNodeName:
+          type: string
+          description: Full object path with each identifier escaped for the engine and joined by dots. Pass this value as nodeValue when expanding the node.
         nodeName:
           type: string
         nodeValue:
@@ -49224,10 +50396,16 @@ components:
     dataCheckTableSummary:
       type: object
       properties:
+        db:
+          type: string
+          description: Source database for three-level table names (MSSQL).
         schema:
           type: string
         tb:
           type: string
+        target_db:
+          type: string
+          description: Target database when routing changes the database.
         target_schema:
           type: string
         target_tb:
@@ -49333,12 +50511,19 @@ components:
         key:
           type: string
           description: Struct check object key. Present for struct details; omitted for snapshot row details.
+        db:
+          type: string
+          description: Source database for three-level table names (MSSQL).
         schema:
           type: string
           description: Source schema or database from the requested detail scope.
         tb:
           type: string
           description: Source table from the requested detail scope.
+        target_db:
+          type: string
+          description: Target database when routing changes the database.
+          nullable: true
         target_schema:
           type: string
           nullable: true
@@ -49818,6 +51003,7 @@ components:
         - vacuumWraparound
         - backup
         - security
+        - configuration
     inspectionEvaluationMode:
       type: string
       description: Empty legacy values mean check. Display collects information without scoring. Manual requires type=manual and presents scriptExpr verbatim as instructions; it executes no SQL or templates, returns severity=unknown, and retains rule importance.
@@ -50496,6 +51682,40 @@ components:
         type: boolean
       required: false
       default: true
+    rawLogInstanceNames:
+      in: query
+      name: instanceNames
+      description: Filter by multiple instance names. Supports repeated parameters or comma-separated values.
+      schema:
+        type: array
+        items:
+          type: string
+    rawLogLevels:
+      in: query
+      name: levels
+      description: 'Filter by log levels: FATAL, ERROR, WARNING, INFO, DEBUG, OTHER.'
+      schema:
+        type: array
+        items:
+          type: string
+    rawLogTemplateId:
+      in: query
+      name: templateId
+      description: Filter by error template identifier.
+      schema:
+        type: string
+    rawLogQuery:
+      in: query
+      name: query
+      description: Search text. Matched as a single phrase by default. For running and error logs, set queryMode to expression to combine search conditions.
+      schema:
+        type: string
+    rawLogQueryMode:
+      in: query
+      name: queryMode
+      description: 'Set to expression to combine search conditions for running or error logs. Supports message terms or quoted phrases, field filters (text, level, instance, component, filename, template_id with : or =), boolean operators (whitespace/AND, OR, NOT, leading -), and parentheses. Quote phrases or values containing spaces or punctuation (e.g. level:ERROR "connection refused" -instance:"pg-0").'
+      schema:
+        type: string
     orgName:
       in: path
       name: orgName
@@ -50508,14 +51728,16 @@ components:
       required: true
       schema:
         type: string
+    rawLogType:
+      in: query
+      name: logType
+      required: true
+      description: 'Log type: runninglog or errorlog.'
+      schema:
+        type: string
     componentName:
       in: query
       name: componentName
-      schema:
-        type: string
-    instanceName:
-      in: query
-      name: instanceName
       schema:
         type: string
     filename:
@@ -50535,6 +51757,11 @@ components:
       name: endTime
       description: End time in epoch nanoseconds.
       required: true
+      schema:
+        type: string
+    instanceName:
+      in: query
+      name: instanceName
       schema:
         type: string
     limit:
