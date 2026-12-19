@@ -7,8 +7,10 @@ package admin
 import (
 	"context"
 	_context "context"
+	_io "io"
 	_nethttp "net/http"
 	_neturl "net/url"
+	"reflect"
 	"strings"
 
 	"github.com/apecloud/kb-cloud-client-go/api/common"
@@ -737,6 +739,363 @@ func (a *ClusterLogApi) ExplainSlowLogTemplate(ctx _context.Context, orgName str
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+// ExportClusterLogsOptionalParameters holds optional parameters for ExportClusterLogs.
+type ExportClusterLogsOptionalParameters struct {
+	StartTime        *int64
+	EndTime          *int64
+	Format           *string
+	Query            *string
+	QueryMode        *string
+	Filename         *string
+	ComponentName    *string
+	InstanceName     *string
+	InstanceNames    *[]string
+	Levels           *[]string
+	MinExecutionTime *float64
+	MaxExecutionTime *float64
+	MinLockTime      *float64
+	MaxLockTime      *float64
+	MinRowsExamined  *int64
+	MaxRowsExamined  *int64
+	MinRowsSent      *int64
+	MaxRowsSent      *int64
+	DbName           *string
+	UserName         *string
+	ClientIp         *string
+	AppName          *string
+	TemplateId       *string
+	UnclassifiedOnly *bool
+	MaxLines         *int64
+}
+
+// NewExportClusterLogsOptionalParameters creates an empty struct for parameters.
+func NewExportClusterLogsOptionalParameters() *ExportClusterLogsOptionalParameters {
+	this := ExportClusterLogsOptionalParameters{}
+	return &this
+}
+
+// WithStartTime sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithStartTime(startTime int64) *ExportClusterLogsOptionalParameters {
+	r.StartTime = &startTime
+	return r
+}
+
+// WithEndTime sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithEndTime(endTime int64) *ExportClusterLogsOptionalParameters {
+	r.EndTime = &endTime
+	return r
+}
+
+// WithFormat sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithFormat(format string) *ExportClusterLogsOptionalParameters {
+	r.Format = &format
+	return r
+}
+
+// WithQuery sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithQuery(query string) *ExportClusterLogsOptionalParameters {
+	r.Query = &query
+	return r
+}
+
+// WithQueryMode sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithQueryMode(queryMode string) *ExportClusterLogsOptionalParameters {
+	r.QueryMode = &queryMode
+	return r
+}
+
+// WithFilename sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithFilename(filename string) *ExportClusterLogsOptionalParameters {
+	r.Filename = &filename
+	return r
+}
+
+// WithComponentName sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithComponentName(componentName string) *ExportClusterLogsOptionalParameters {
+	r.ComponentName = &componentName
+	return r
+}
+
+// WithInstanceName sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithInstanceName(instanceName string) *ExportClusterLogsOptionalParameters {
+	r.InstanceName = &instanceName
+	return r
+}
+
+// WithInstanceNames sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithInstanceNames(instanceNames []string) *ExportClusterLogsOptionalParameters {
+	r.InstanceNames = &instanceNames
+	return r
+}
+
+// WithLevels sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithLevels(levels []string) *ExportClusterLogsOptionalParameters {
+	r.Levels = &levels
+	return r
+}
+
+// WithMinExecutionTime sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithMinExecutionTime(minExecutionTime float64) *ExportClusterLogsOptionalParameters {
+	r.MinExecutionTime = &minExecutionTime
+	return r
+}
+
+// WithMaxExecutionTime sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithMaxExecutionTime(maxExecutionTime float64) *ExportClusterLogsOptionalParameters {
+	r.MaxExecutionTime = &maxExecutionTime
+	return r
+}
+
+// WithMinLockTime sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithMinLockTime(minLockTime float64) *ExportClusterLogsOptionalParameters {
+	r.MinLockTime = &minLockTime
+	return r
+}
+
+// WithMaxLockTime sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithMaxLockTime(maxLockTime float64) *ExportClusterLogsOptionalParameters {
+	r.MaxLockTime = &maxLockTime
+	return r
+}
+
+// WithMinRowsExamined sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithMinRowsExamined(minRowsExamined int64) *ExportClusterLogsOptionalParameters {
+	r.MinRowsExamined = &minRowsExamined
+	return r
+}
+
+// WithMaxRowsExamined sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithMaxRowsExamined(maxRowsExamined int64) *ExportClusterLogsOptionalParameters {
+	r.MaxRowsExamined = &maxRowsExamined
+	return r
+}
+
+// WithMinRowsSent sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithMinRowsSent(minRowsSent int64) *ExportClusterLogsOptionalParameters {
+	r.MinRowsSent = &minRowsSent
+	return r
+}
+
+// WithMaxRowsSent sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithMaxRowsSent(maxRowsSent int64) *ExportClusterLogsOptionalParameters {
+	r.MaxRowsSent = &maxRowsSent
+	return r
+}
+
+// WithDbName sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithDbName(dbName string) *ExportClusterLogsOptionalParameters {
+	r.DbName = &dbName
+	return r
+}
+
+// WithUserName sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithUserName(userName string) *ExportClusterLogsOptionalParameters {
+	r.UserName = &userName
+	return r
+}
+
+// WithClientIp sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithClientIp(clientIp string) *ExportClusterLogsOptionalParameters {
+	r.ClientIp = &clientIp
+	return r
+}
+
+// WithAppName sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithAppName(appName string) *ExportClusterLogsOptionalParameters {
+	r.AppName = &appName
+	return r
+}
+
+// WithTemplateId sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithTemplateId(templateId string) *ExportClusterLogsOptionalParameters {
+	r.TemplateId = &templateId
+	return r
+}
+
+// WithUnclassifiedOnly sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithUnclassifiedOnly(unclassifiedOnly bool) *ExportClusterLogsOptionalParameters {
+	r.UnclassifiedOnly = &unclassifiedOnly
+	return r
+}
+
+// WithMaxLines sets the corresponding parameter name and returns the struct.
+func (r *ExportClusterLogsOptionalParameters) WithMaxLines(maxLines int64) *ExportClusterLogsOptionalParameters {
+	r.MaxLines = &maxLines
+	return r
+}
+
+// ExportClusterLogs Export cluster logs.
+// Export cluster logs and return as a file download
+func (a *ClusterLogApi) ExportClusterLogs(ctx _context.Context, orgName string, clusterName string, logType string, o ...ExportClusterLogsOptionalParameters) (_io.Reader, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue _io.Reader
+		optionalParams      ExportClusterLogsOptionalParameters
+	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type ExportClusterLogsOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "clusterLog",
+		OperationID: "exportClusterLogs",
+		Path:        "/admin/v1/organizations/{orgName}/clusters/{clusterName}/logs/export",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".ClusterLogApi.ExportClusterLogs")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/v1/organizations/{orgName}/clusters/{clusterName}/logs/export"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterName"+"}", _neturl.PathEscape(common.ParameterToString(clusterName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	localVarQueryParams.Add("logType", common.ParameterToString(logType, ""))
+	if optionalParams.StartTime != nil {
+		localVarQueryParams.Add("startTime", common.ParameterToString(*optionalParams.StartTime, ""))
+	}
+	if optionalParams.EndTime != nil {
+		localVarQueryParams.Add("endTime", common.ParameterToString(*optionalParams.EndTime, ""))
+	}
+	if optionalParams.Format != nil {
+		localVarQueryParams.Add("format", common.ParameterToString(*optionalParams.Format, ""))
+	}
+	if optionalParams.Query != nil {
+		localVarQueryParams.Add("query", common.ParameterToString(*optionalParams.Query, ""))
+	}
+	if optionalParams.QueryMode != nil {
+		localVarQueryParams.Add("queryMode", common.ParameterToString(*optionalParams.QueryMode, ""))
+	}
+	if optionalParams.Filename != nil {
+		localVarQueryParams.Add("filename", common.ParameterToString(*optionalParams.Filename, ""))
+	}
+	if optionalParams.ComponentName != nil {
+		localVarQueryParams.Add("componentName", common.ParameterToString(*optionalParams.ComponentName, ""))
+	}
+	if optionalParams.InstanceName != nil {
+		localVarQueryParams.Add("instanceName", common.ParameterToString(*optionalParams.InstanceName, ""))
+	}
+	if optionalParams.InstanceNames != nil {
+		t := *optionalParams.InstanceNames
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("instanceNames", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("instanceNames", common.ParameterToString(t, "multi"))
+		}
+	}
+	if optionalParams.Levels != nil {
+		t := *optionalParams.Levels
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("levels", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("levels", common.ParameterToString(t, "multi"))
+		}
+	}
+	if optionalParams.MinExecutionTime != nil {
+		localVarQueryParams.Add("minExecutionTime", common.ParameterToString(*optionalParams.MinExecutionTime, ""))
+	}
+	if optionalParams.MaxExecutionTime != nil {
+		localVarQueryParams.Add("maxExecutionTime", common.ParameterToString(*optionalParams.MaxExecutionTime, ""))
+	}
+	if optionalParams.MinLockTime != nil {
+		localVarQueryParams.Add("minLockTime", common.ParameterToString(*optionalParams.MinLockTime, ""))
+	}
+	if optionalParams.MaxLockTime != nil {
+		localVarQueryParams.Add("maxLockTime", common.ParameterToString(*optionalParams.MaxLockTime, ""))
+	}
+	if optionalParams.MinRowsExamined != nil {
+		localVarQueryParams.Add("minRowsExamined", common.ParameterToString(*optionalParams.MinRowsExamined, ""))
+	}
+	if optionalParams.MaxRowsExamined != nil {
+		localVarQueryParams.Add("maxRowsExamined", common.ParameterToString(*optionalParams.MaxRowsExamined, ""))
+	}
+	if optionalParams.MinRowsSent != nil {
+		localVarQueryParams.Add("minRowsSent", common.ParameterToString(*optionalParams.MinRowsSent, ""))
+	}
+	if optionalParams.MaxRowsSent != nil {
+		localVarQueryParams.Add("maxRowsSent", common.ParameterToString(*optionalParams.MaxRowsSent, ""))
+	}
+	if optionalParams.DbName != nil {
+		localVarQueryParams.Add("dbName", common.ParameterToString(*optionalParams.DbName, ""))
+	}
+	if optionalParams.UserName != nil {
+		localVarQueryParams.Add("userName", common.ParameterToString(*optionalParams.UserName, ""))
+	}
+	if optionalParams.ClientIp != nil {
+		localVarQueryParams.Add("clientIp", common.ParameterToString(*optionalParams.ClientIp, ""))
+	}
+	if optionalParams.AppName != nil {
+		localVarQueryParams.Add("appName", common.ParameterToString(*optionalParams.AppName, ""))
+	}
+	if optionalParams.TemplateId != nil {
+		localVarQueryParams.Add("templateId", common.ParameterToString(*optionalParams.TemplateId, ""))
+	}
+	if optionalParams.UnclassifiedOnly != nil {
+		localVarQueryParams.Add("unclassifiedOnly", common.ParameterToString(*optionalParams.UnclassifiedOnly, ""))
+	}
+	if optionalParams.MaxLines != nil {
+		localVarQueryParams.Add("maxLines", common.ParameterToString(*optionalParams.MaxLines, ""))
+	}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+
+		localVarBody, err := common.ReadBody(localVarHTTPResponse)
+		if err != nil {
+			return localVarReturnValue, localVarHTTPResponse, err
+		}
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 503 || localVarHTTPResponse.StatusCode == 504 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+	localVarReturnValue = localVarHTTPResponse.Body
 
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
@@ -1588,8 +1947,12 @@ func (a *ClusterLogApi) QueryAuditLogs(ctx _context.Context, orgName string, clu
 type QueryErrorLogsOptionalParameters struct {
 	ComponentName *string
 	InstanceName  *string
+	InstanceNames *[]string
 	Filename      *string
+	Levels        *[]string
+	TemplateId    *string
 	Query         *string
+	QueryMode     *string
 	Limit         *string
 	SortType      *SortType
 }
@@ -1612,15 +1975,39 @@ func (r *QueryErrorLogsOptionalParameters) WithInstanceName(instanceName string)
 	return r
 }
 
+// WithInstanceNames sets the corresponding parameter name and returns the struct.
+func (r *QueryErrorLogsOptionalParameters) WithInstanceNames(instanceNames []string) *QueryErrorLogsOptionalParameters {
+	r.InstanceNames = &instanceNames
+	return r
+}
+
 // WithFilename sets the corresponding parameter name and returns the struct.
 func (r *QueryErrorLogsOptionalParameters) WithFilename(filename string) *QueryErrorLogsOptionalParameters {
 	r.Filename = &filename
 	return r
 }
 
+// WithLevels sets the corresponding parameter name and returns the struct.
+func (r *QueryErrorLogsOptionalParameters) WithLevels(levels []string) *QueryErrorLogsOptionalParameters {
+	r.Levels = &levels
+	return r
+}
+
+// WithTemplateId sets the corresponding parameter name and returns the struct.
+func (r *QueryErrorLogsOptionalParameters) WithTemplateId(templateId string) *QueryErrorLogsOptionalParameters {
+	r.TemplateId = &templateId
+	return r
+}
+
 // WithQuery sets the corresponding parameter name and returns the struct.
 func (r *QueryErrorLogsOptionalParameters) WithQuery(query string) *QueryErrorLogsOptionalParameters {
 	r.Query = &query
+	return r
+}
+
+// WithQueryMode sets the corresponding parameter name and returns the struct.
+func (r *QueryErrorLogsOptionalParameters) WithQueryMode(queryMode string) *QueryErrorLogsOptionalParameters {
+	r.QueryMode = &queryMode
 	return r
 }
 
@@ -1682,11 +2069,39 @@ func (a *ClusterLogApi) QueryErrorLogs(ctx _context.Context, orgName string, clu
 	if optionalParams.InstanceName != nil {
 		localVarQueryParams.Add("instanceName", common.ParameterToString(*optionalParams.InstanceName, ""))
 	}
+	if optionalParams.InstanceNames != nil {
+		t := *optionalParams.InstanceNames
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("instanceNames", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("instanceNames", common.ParameterToString(t, "multi"))
+		}
+	}
 	if optionalParams.Filename != nil {
 		localVarQueryParams.Add("filename", common.ParameterToString(*optionalParams.Filename, ""))
 	}
+	if optionalParams.Levels != nil {
+		t := *optionalParams.Levels
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("levels", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("levels", common.ParameterToString(t, "multi"))
+		}
+	}
+	if optionalParams.TemplateId != nil {
+		localVarQueryParams.Add("templateId", common.ParameterToString(*optionalParams.TemplateId, ""))
+	}
 	if optionalParams.Query != nil {
 		localVarQueryParams.Add("query", common.ParameterToString(*optionalParams.Query, ""))
+	}
+	if optionalParams.QueryMode != nil {
+		localVarQueryParams.Add("queryMode", common.ParameterToString(*optionalParams.QueryMode, ""))
 	}
 	if optionalParams.Limit != nil {
 		localVarQueryParams.Add("limit", common.ParameterToString(*optionalParams.Limit, ""))
@@ -1721,7 +2136,355 @@ func (a *ClusterLogApi) QueryErrorLogs(ctx _context.Context, orgName string, clu
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 503 || localVarHTTPResponse.StatusCode == 504 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+// QueryLogContextOptionalParameters holds optional parameters for QueryLogContext.
+type QueryLogContextOptionalParameters struct {
+	ComponentName *string
+	Filename      *string
+	AnchorMessage *string
+	Before        *int32
+	After         *int32
+}
+
+// NewQueryLogContextOptionalParameters creates an empty struct for parameters.
+func NewQueryLogContextOptionalParameters() *QueryLogContextOptionalParameters {
+	this := QueryLogContextOptionalParameters{}
+	return &this
+}
+
+// WithComponentName sets the corresponding parameter name and returns the struct.
+func (r *QueryLogContextOptionalParameters) WithComponentName(componentName string) *QueryLogContextOptionalParameters {
+	r.ComponentName = &componentName
+	return r
+}
+
+// WithFilename sets the corresponding parameter name and returns the struct.
+func (r *QueryLogContextOptionalParameters) WithFilename(filename string) *QueryLogContextOptionalParameters {
+	r.Filename = &filename
+	return r
+}
+
+// WithAnchorMessage sets the corresponding parameter name and returns the struct.
+func (r *QueryLogContextOptionalParameters) WithAnchorMessage(anchorMessage string) *QueryLogContextOptionalParameters {
+	r.AnchorMessage = &anchorMessage
+	return r
+}
+
+// WithBefore sets the corresponding parameter name and returns the struct.
+func (r *QueryLogContextOptionalParameters) WithBefore(before int32) *QueryLogContextOptionalParameters {
+	r.Before = &before
+	return r
+}
+
+// WithAfter sets the corresponding parameter name and returns the struct.
+func (r *QueryLogContextOptionalParameters) WithAfter(after int32) *QueryLogContextOptionalParameters {
+	r.After = &after
+	return r
+}
+
+// QueryLogContext Query cluster log context.
+// Query log entries surrounding an anchor entry on an instance
+func (a *ClusterLogApi) QueryLogContext(ctx _context.Context, orgName string, clusterName string, logType string, instanceName string, anchorTime string, o ...QueryLogContextOptionalParameters) (ClusterLogContextResponse, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue ClusterLogContextResponse
+		optionalParams      QueryLogContextOptionalParameters
+	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type QueryLogContextOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "clusterLog",
+		OperationID: "queryLogContext",
+		Path:        "/admin/v1/organizations/{orgName}/clusters/{clusterName}/logs/context",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".ClusterLogApi.QueryLogContext")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/v1/organizations/{orgName}/clusters/{clusterName}/logs/context"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterName"+"}", _neturl.PathEscape(common.ParameterToString(clusterName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	localVarQueryParams.Add("logType", common.ParameterToString(logType, ""))
+	localVarQueryParams.Add("instanceName", common.ParameterToString(instanceName, ""))
+	localVarQueryParams.Add("anchorTime", common.ParameterToString(anchorTime, ""))
+	if optionalParams.ComponentName != nil {
+		localVarQueryParams.Add("componentName", common.ParameterToString(*optionalParams.ComponentName, ""))
+	}
+	if optionalParams.Filename != nil {
+		localVarQueryParams.Add("filename", common.ParameterToString(*optionalParams.Filename, ""))
+	}
+	if optionalParams.AnchorMessage != nil {
+		localVarQueryParams.Add("anchorMessage", common.ParameterToString(*optionalParams.AnchorMessage, ""))
+	}
+	if optionalParams.Before != nil {
+		localVarQueryParams.Add("before", common.ParameterToString(*optionalParams.Before, ""))
+	}
+	if optionalParams.After != nil {
+		localVarQueryParams.Add("after", common.ParameterToString(*optionalParams.After, ""))
+	}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 503 || localVarHTTPResponse.StatusCode == 504 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+// QueryLogFacetsOptionalParameters holds optional parameters for QueryLogFacets.
+type QueryLogFacetsOptionalParameters struct {
+	ComponentName *string
+	InstanceName  *string
+	InstanceNames *[]string
+	Filename      *string
+	Levels        *[]string
+	TemplateId    *string
+	Query         *string
+	QueryMode     *string
+}
+
+// NewQueryLogFacetsOptionalParameters creates an empty struct for parameters.
+func NewQueryLogFacetsOptionalParameters() *QueryLogFacetsOptionalParameters {
+	this := QueryLogFacetsOptionalParameters{}
+	return &this
+}
+
+// WithComponentName sets the corresponding parameter name and returns the struct.
+func (r *QueryLogFacetsOptionalParameters) WithComponentName(componentName string) *QueryLogFacetsOptionalParameters {
+	r.ComponentName = &componentName
+	return r
+}
+
+// WithInstanceName sets the corresponding parameter name and returns the struct.
+func (r *QueryLogFacetsOptionalParameters) WithInstanceName(instanceName string) *QueryLogFacetsOptionalParameters {
+	r.InstanceName = &instanceName
+	return r
+}
+
+// WithInstanceNames sets the corresponding parameter name and returns the struct.
+func (r *QueryLogFacetsOptionalParameters) WithInstanceNames(instanceNames []string) *QueryLogFacetsOptionalParameters {
+	r.InstanceNames = &instanceNames
+	return r
+}
+
+// WithFilename sets the corresponding parameter name and returns the struct.
+func (r *QueryLogFacetsOptionalParameters) WithFilename(filename string) *QueryLogFacetsOptionalParameters {
+	r.Filename = &filename
+	return r
+}
+
+// WithLevels sets the corresponding parameter name and returns the struct.
+func (r *QueryLogFacetsOptionalParameters) WithLevels(levels []string) *QueryLogFacetsOptionalParameters {
+	r.Levels = &levels
+	return r
+}
+
+// WithTemplateId sets the corresponding parameter name and returns the struct.
+func (r *QueryLogFacetsOptionalParameters) WithTemplateId(templateId string) *QueryLogFacetsOptionalParameters {
+	r.TemplateId = &templateId
+	return r
+}
+
+// WithQuery sets the corresponding parameter name and returns the struct.
+func (r *QueryLogFacetsOptionalParameters) WithQuery(query string) *QueryLogFacetsOptionalParameters {
+	r.Query = &query
+	return r
+}
+
+// WithQueryMode sets the corresponding parameter name and returns the struct.
+func (r *QueryLogFacetsOptionalParameters) WithQueryMode(queryMode string) *QueryLogFacetsOptionalParameters {
+	r.QueryMode = &queryMode
+	return r
+}
+
+// QueryLogFacets Query cluster log facets.
+// Query instance log count distribution for matching running or error logs
+func (a *ClusterLogApi) QueryLogFacets(ctx _context.Context, orgName string, clusterName string, logType string, startTime string, endTime string, o ...QueryLogFacetsOptionalParameters) (ClusterLogFacetsResponse, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue ClusterLogFacetsResponse
+		optionalParams      QueryLogFacetsOptionalParameters
+	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type QueryLogFacetsOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "clusterLog",
+		OperationID: "queryLogFacets",
+		Path:        "/admin/v1/organizations/{orgName}/clusters/{clusterName}/logs/facets",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".ClusterLogApi.QueryLogFacets")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/v1/organizations/{orgName}/clusters/{clusterName}/logs/facets"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterName"+"}", _neturl.PathEscape(common.ParameterToString(clusterName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	localVarQueryParams.Add("logType", common.ParameterToString(logType, ""))
+	localVarQueryParams.Add("startTime", common.ParameterToString(startTime, ""))
+	localVarQueryParams.Add("endTime", common.ParameterToString(endTime, ""))
+	if optionalParams.ComponentName != nil {
+		localVarQueryParams.Add("componentName", common.ParameterToString(*optionalParams.ComponentName, ""))
+	}
+	if optionalParams.InstanceName != nil {
+		localVarQueryParams.Add("instanceName", common.ParameterToString(*optionalParams.InstanceName, ""))
+	}
+	if optionalParams.InstanceNames != nil {
+		t := *optionalParams.InstanceNames
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("instanceNames", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("instanceNames", common.ParameterToString(t, "multi"))
+		}
+	}
+	if optionalParams.Filename != nil {
+		localVarQueryParams.Add("filename", common.ParameterToString(*optionalParams.Filename, ""))
+	}
+	if optionalParams.Levels != nil {
+		t := *optionalParams.Levels
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("levels", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("levels", common.ParameterToString(t, "multi"))
+		}
+	}
+	if optionalParams.TemplateId != nil {
+		localVarQueryParams.Add("templateId", common.ParameterToString(*optionalParams.TemplateId, ""))
+	}
+	if optionalParams.Query != nil {
+		localVarQueryParams.Add("query", common.ParameterToString(*optionalParams.Query, ""))
+	}
+	if optionalParams.QueryMode != nil {
+		localVarQueryParams.Add("queryMode", common.ParameterToString(*optionalParams.QueryMode, ""))
+	}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 503 || localVarHTTPResponse.StatusCode == 504 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -1748,7 +2511,12 @@ func (a *ClusterLogApi) QueryErrorLogs(ctx _context.Context, orgName string, clu
 type QueryLogHitsOptionalParameters struct {
 	ComponentName    *string
 	InstanceName     *string
+	InstanceNames    *[]string
+	Filename         *string
+	Levels           *[]string
+	GroupBy          *string
 	Query            *string
+	QueryMode        *string
 	MinExecutionTime *float64
 	MaxExecutionTime *float64
 	MinLockTime      *float64
@@ -1783,9 +2551,39 @@ func (r *QueryLogHitsOptionalParameters) WithInstanceName(instanceName string) *
 	return r
 }
 
+// WithInstanceNames sets the corresponding parameter name and returns the struct.
+func (r *QueryLogHitsOptionalParameters) WithInstanceNames(instanceNames []string) *QueryLogHitsOptionalParameters {
+	r.InstanceNames = &instanceNames
+	return r
+}
+
+// WithFilename sets the corresponding parameter name and returns the struct.
+func (r *QueryLogHitsOptionalParameters) WithFilename(filename string) *QueryLogHitsOptionalParameters {
+	r.Filename = &filename
+	return r
+}
+
+// WithLevels sets the corresponding parameter name and returns the struct.
+func (r *QueryLogHitsOptionalParameters) WithLevels(levels []string) *QueryLogHitsOptionalParameters {
+	r.Levels = &levels
+	return r
+}
+
+// WithGroupBy sets the corresponding parameter name and returns the struct.
+func (r *QueryLogHitsOptionalParameters) WithGroupBy(groupBy string) *QueryLogHitsOptionalParameters {
+	r.GroupBy = &groupBy
+	return r
+}
+
 // WithQuery sets the corresponding parameter name and returns the struct.
 func (r *QueryLogHitsOptionalParameters) WithQuery(query string) *QueryLogHitsOptionalParameters {
 	r.Query = &query
+	return r
+}
+
+// WithQueryMode sets the corresponding parameter name and returns the struct.
+func (r *QueryLogHitsOptionalParameters) WithQueryMode(queryMode string) *QueryLogHitsOptionalParameters {
+	r.QueryMode = &queryMode
 	return r
 }
 
@@ -1921,8 +2719,39 @@ func (a *ClusterLogApi) QueryLogHits(ctx _context.Context, orgName string, clust
 	if optionalParams.InstanceName != nil {
 		localVarQueryParams.Add("instanceName", common.ParameterToString(*optionalParams.InstanceName, ""))
 	}
+	if optionalParams.InstanceNames != nil {
+		t := *optionalParams.InstanceNames
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("instanceNames", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("instanceNames", common.ParameterToString(t, "multi"))
+		}
+	}
+	if optionalParams.Filename != nil {
+		localVarQueryParams.Add("filename", common.ParameterToString(*optionalParams.Filename, ""))
+	}
+	if optionalParams.Levels != nil {
+		t := *optionalParams.Levels
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("levels", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("levels", common.ParameterToString(t, "multi"))
+		}
+	}
+	if optionalParams.GroupBy != nil {
+		localVarQueryParams.Add("groupBy", common.ParameterToString(*optionalParams.GroupBy, ""))
+	}
 	if optionalParams.Query != nil {
 		localVarQueryParams.Add("query", common.ParameterToString(*optionalParams.Query, ""))
+	}
+	if optionalParams.QueryMode != nil {
+		localVarQueryParams.Add("queryMode", common.ParameterToString(*optionalParams.QueryMode, ""))
 	}
 	if optionalParams.MinExecutionTime != nil {
 		localVarQueryParams.Add("minExecutionTime", common.ParameterToString(*optionalParams.MinExecutionTime, ""))
@@ -1993,7 +2822,214 @@ func (a *ClusterLogApi) QueryLogHits(ctx _context.Context, orgName string, clust
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 503 || localVarHTTPResponse.StatusCode == 504 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+// QueryLogPatternsOptionalParameters holds optional parameters for QueryLogPatterns.
+type QueryLogPatternsOptionalParameters struct {
+	ComponentName *string
+	InstanceName  *string
+	InstanceNames *[]string
+	Filename      *string
+	Levels        *[]string
+	TemplateId    *string
+	Query         *string
+	QueryMode     *string
+	TopN          *int32
+}
+
+// NewQueryLogPatternsOptionalParameters creates an empty struct for parameters.
+func NewQueryLogPatternsOptionalParameters() *QueryLogPatternsOptionalParameters {
+	this := QueryLogPatternsOptionalParameters{}
+	return &this
+}
+
+// WithComponentName sets the corresponding parameter name and returns the struct.
+func (r *QueryLogPatternsOptionalParameters) WithComponentName(componentName string) *QueryLogPatternsOptionalParameters {
+	r.ComponentName = &componentName
+	return r
+}
+
+// WithInstanceName sets the corresponding parameter name and returns the struct.
+func (r *QueryLogPatternsOptionalParameters) WithInstanceName(instanceName string) *QueryLogPatternsOptionalParameters {
+	r.InstanceName = &instanceName
+	return r
+}
+
+// WithInstanceNames sets the corresponding parameter name and returns the struct.
+func (r *QueryLogPatternsOptionalParameters) WithInstanceNames(instanceNames []string) *QueryLogPatternsOptionalParameters {
+	r.InstanceNames = &instanceNames
+	return r
+}
+
+// WithFilename sets the corresponding parameter name and returns the struct.
+func (r *QueryLogPatternsOptionalParameters) WithFilename(filename string) *QueryLogPatternsOptionalParameters {
+	r.Filename = &filename
+	return r
+}
+
+// WithLevels sets the corresponding parameter name and returns the struct.
+func (r *QueryLogPatternsOptionalParameters) WithLevels(levels []string) *QueryLogPatternsOptionalParameters {
+	r.Levels = &levels
+	return r
+}
+
+// WithTemplateId sets the corresponding parameter name and returns the struct.
+func (r *QueryLogPatternsOptionalParameters) WithTemplateId(templateId string) *QueryLogPatternsOptionalParameters {
+	r.TemplateId = &templateId
+	return r
+}
+
+// WithQuery sets the corresponding parameter name and returns the struct.
+func (r *QueryLogPatternsOptionalParameters) WithQuery(query string) *QueryLogPatternsOptionalParameters {
+	r.Query = &query
+	return r
+}
+
+// WithQueryMode sets the corresponding parameter name and returns the struct.
+func (r *QueryLogPatternsOptionalParameters) WithQueryMode(queryMode string) *QueryLogPatternsOptionalParameters {
+	r.QueryMode = &queryMode
+	return r
+}
+
+// WithTopN sets the corresponding parameter name and returns the struct.
+func (r *QueryLogPatternsOptionalParameters) WithTopN(topN int32) *QueryLogPatternsOptionalParameters {
+	r.TopN = &topN
+	return r
+}
+
+// QueryLogPatterns Query cluster error log patterns.
+// Query top recurring error log patterns
+func (a *ClusterLogApi) QueryLogPatterns(ctx _context.Context, orgName string, clusterName string, logType string, startTime string, endTime string, o ...QueryLogPatternsOptionalParameters) (ClusterLogPatternList, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue ClusterLogPatternList
+		optionalParams      QueryLogPatternsOptionalParameters
+	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type QueryLogPatternsOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "clusterLog",
+		OperationID: "queryLogPatterns",
+		Path:        "/admin/v1/organizations/{orgName}/clusters/{clusterName}/logs/patterns",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".ClusterLogApi.QueryLogPatterns")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/v1/organizations/{orgName}/clusters/{clusterName}/logs/patterns"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterName"+"}", _neturl.PathEscape(common.ParameterToString(clusterName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	localVarQueryParams.Add("logType", common.ParameterToString(logType, ""))
+	localVarQueryParams.Add("startTime", common.ParameterToString(startTime, ""))
+	localVarQueryParams.Add("endTime", common.ParameterToString(endTime, ""))
+	if optionalParams.ComponentName != nil {
+		localVarQueryParams.Add("componentName", common.ParameterToString(*optionalParams.ComponentName, ""))
+	}
+	if optionalParams.InstanceName != nil {
+		localVarQueryParams.Add("instanceName", common.ParameterToString(*optionalParams.InstanceName, ""))
+	}
+	if optionalParams.InstanceNames != nil {
+		t := *optionalParams.InstanceNames
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("instanceNames", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("instanceNames", common.ParameterToString(t, "multi"))
+		}
+	}
+	if optionalParams.Filename != nil {
+		localVarQueryParams.Add("filename", common.ParameterToString(*optionalParams.Filename, ""))
+	}
+	if optionalParams.Levels != nil {
+		t := *optionalParams.Levels
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("levels", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("levels", common.ParameterToString(t, "multi"))
+		}
+	}
+	if optionalParams.TemplateId != nil {
+		localVarQueryParams.Add("templateId", common.ParameterToString(*optionalParams.TemplateId, ""))
+	}
+	if optionalParams.Query != nil {
+		localVarQueryParams.Add("query", common.ParameterToString(*optionalParams.Query, ""))
+	}
+	if optionalParams.QueryMode != nil {
+		localVarQueryParams.Add("queryMode", common.ParameterToString(*optionalParams.QueryMode, ""))
+	}
+	if optionalParams.TopN != nil {
+		localVarQueryParams.Add("topN", common.ParameterToString(*optionalParams.TopN, ""))
+	}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 503 || localVarHTTPResponse.StatusCode == 504 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -2170,9 +3206,13 @@ func (a *ClusterLogApi) QueryPodLogs(ctx _context.Context, orgName string, clust
 type QueryRunningLogsOptionalParameters struct {
 	ComponentName *string
 	InstanceName  *string
+	InstanceNames *[]string
 	Filename      *string
+	Levels        *[]string
+	TemplateId    *string
 	Limit         *string
 	Query         *string
+	QueryMode     *string
 	SortType      *SortType
 }
 
@@ -2194,9 +3234,27 @@ func (r *QueryRunningLogsOptionalParameters) WithInstanceName(instanceName strin
 	return r
 }
 
+// WithInstanceNames sets the corresponding parameter name and returns the struct.
+func (r *QueryRunningLogsOptionalParameters) WithInstanceNames(instanceNames []string) *QueryRunningLogsOptionalParameters {
+	r.InstanceNames = &instanceNames
+	return r
+}
+
 // WithFilename sets the corresponding parameter name and returns the struct.
 func (r *QueryRunningLogsOptionalParameters) WithFilename(filename string) *QueryRunningLogsOptionalParameters {
 	r.Filename = &filename
+	return r
+}
+
+// WithLevels sets the corresponding parameter name and returns the struct.
+func (r *QueryRunningLogsOptionalParameters) WithLevels(levels []string) *QueryRunningLogsOptionalParameters {
+	r.Levels = &levels
+	return r
+}
+
+// WithTemplateId sets the corresponding parameter name and returns the struct.
+func (r *QueryRunningLogsOptionalParameters) WithTemplateId(templateId string) *QueryRunningLogsOptionalParameters {
+	r.TemplateId = &templateId
 	return r
 }
 
@@ -2209,6 +3267,12 @@ func (r *QueryRunningLogsOptionalParameters) WithLimit(limit string) *QueryRunni
 // WithQuery sets the corresponding parameter name and returns the struct.
 func (r *QueryRunningLogsOptionalParameters) WithQuery(query string) *QueryRunningLogsOptionalParameters {
 	r.Query = &query
+	return r
+}
+
+// WithQueryMode sets the corresponding parameter name and returns the struct.
+func (r *QueryRunningLogsOptionalParameters) WithQueryMode(queryMode string) *QueryRunningLogsOptionalParameters {
+	r.QueryMode = &queryMode
 	return r
 }
 
@@ -2264,14 +3328,42 @@ func (a *ClusterLogApi) QueryRunningLogs(ctx _context.Context, orgName string, c
 	if optionalParams.InstanceName != nil {
 		localVarQueryParams.Add("instanceName", common.ParameterToString(*optionalParams.InstanceName, ""))
 	}
+	if optionalParams.InstanceNames != nil {
+		t := *optionalParams.InstanceNames
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("instanceNames", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("instanceNames", common.ParameterToString(t, "multi"))
+		}
+	}
 	if optionalParams.Filename != nil {
 		localVarQueryParams.Add("filename", common.ParameterToString(*optionalParams.Filename, ""))
+	}
+	if optionalParams.Levels != nil {
+		t := *optionalParams.Levels
+		if reflect.TypeOf(t).Kind() == reflect.Slice {
+			s := reflect.ValueOf(t)
+			for i := 0; i < s.Len(); i++ {
+				localVarQueryParams.Add("levels", common.ParameterToString(s.Index(i), "multi"))
+			}
+		} else {
+			localVarQueryParams.Add("levels", common.ParameterToString(t, "multi"))
+		}
+	}
+	if optionalParams.TemplateId != nil {
+		localVarQueryParams.Add("templateId", common.ParameterToString(*optionalParams.TemplateId, ""))
 	}
 	if optionalParams.Limit != nil {
 		localVarQueryParams.Add("limit", common.ParameterToString(*optionalParams.Limit, ""))
 	}
 	if optionalParams.Query != nil {
 		localVarQueryParams.Add("query", common.ParameterToString(*optionalParams.Query, ""))
+	}
+	if optionalParams.QueryMode != nil {
+		localVarQueryParams.Add("queryMode", common.ParameterToString(*optionalParams.QueryMode, ""))
 	}
 	if optionalParams.SortType != nil {
 		localVarQueryParams.Add("sortType", common.ParameterToString(*optionalParams.SortType, ""))
@@ -2303,7 +3395,7 @@ func (a *ClusterLogApi) QueryRunningLogs(ctx _context.Context, orgName string, c
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 503 || localVarHTTPResponse.StatusCode == 504 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
