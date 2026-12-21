@@ -17,6 +17,8 @@ type ParameterProp struct {
 	Description *string `json:"description,omitempty"`
 	// The type of the parameter value
 	Type string `json:"type"`
+	// The element type when type is array (string, integer, number, or boolean)
+	ItemType *string `json:"itemType,omitempty"`
 	// The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
 	Value interface{} `json:"value,omitempty"`
 	// The value of the parameter, if parameter is not set in tpl, it's value equal to cue default value.
@@ -131,6 +133,34 @@ func (o *ParameterProp) GetTypeOk() (*string, bool) {
 // SetType sets field value.
 func (o *ParameterProp) SetType(v string) {
 	o.Type = v
+}
+
+// GetItemType returns the ItemType field value if set, zero value otherwise.
+func (o *ParameterProp) GetItemType() string {
+	if o == nil || o.ItemType == nil {
+		var ret string
+		return ret
+	}
+	return *o.ItemType
+}
+
+// GetItemTypeOk returns a tuple with the ItemType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ParameterProp) GetItemTypeOk() (*string, bool) {
+	if o == nil || o.ItemType == nil {
+		return nil, false
+	}
+	return o.ItemType, true
+}
+
+// HasItemType returns a boolean if a field has been set.
+func (o *ParameterProp) HasItemType() bool {
+	return o != nil && o.ItemType != nil
+}
+
+// SetItemType gets a reference to the given string and assigns it to the ItemType field.
+func (o *ParameterProp) SetItemType(v string) {
+	o.ItemType = &v
 }
 
 // GetValue returns the Value field value if set, zero value otherwise.
@@ -358,6 +388,9 @@ func (o ParameterProp) MarshalJSON() ([]byte, error) {
 		toSerialize["description"] = o.Description
 	}
 	toSerialize["type"] = o.Type
+	if o.ItemType != nil {
+		toSerialize["itemType"] = o.ItemType
+	}
 	if o.Value != nil {
 		toSerialize["value"] = o.Value
 	}
@@ -391,6 +424,7 @@ func (o *ParameterProp) UnmarshalJSON(bytes []byte) (err error) {
 		Name        *string       `json:"name"`
 		Description *string       `json:"description,omitempty"`
 		Type        *string       `json:"type"`
+		ItemType    *string       `json:"itemType,omitempty"`
 		Value       interface{}   `json:"value,omitempty"`
 		Default     interface{}   `json:"default,omitempty"`
 		NeedRestart *bool         `json:"needRestart"`
@@ -417,13 +451,14 @@ func (o *ParameterProp) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"name", "description", "type", "value", "default", "needRestart", "immutable", "maximum", "minimum", "enum", "unit"})
+		common.DeleteKeys(additionalProperties, &[]string{"name", "description", "type", "itemType", "value", "default", "needRestart", "immutable", "maximum", "minimum", "enum", "unit"})
 	} else {
 		return err
 	}
 	o.Name = *all.Name
 	o.Description = all.Description
 	o.Type = *all.Type
+	o.ItemType = all.ItemType
 	o.Value = all.Value
 	o.Default = all.Default
 	o.NeedRestart = *all.NeedRestart
