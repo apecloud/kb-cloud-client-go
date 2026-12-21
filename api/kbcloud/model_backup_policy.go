@@ -12,6 +12,8 @@ import (
 
 // BackupPolicy BackupPolicy is the payload for KubeBlocks cluster backup policy
 type BackupPolicy struct {
+	// Backup task timeout threshold in minutes for timed-out detection (default 240, range 30-4320)
+	BackupTimeoutMinutes common.NullableInt32 `json:"backupTimeoutMinutes,omitempty"`
 	// specify whether to use auto backup
 	AutoBackup *bool `json:"autoBackup,omitempty"`
 	// the auto full backup method
@@ -48,6 +50,8 @@ type BackupPolicy struct {
 // will change when the set of required properties is changed.
 func NewBackupPolicy() *BackupPolicy {
 	this := BackupPolicy{}
+	var backupTimeoutMinutes int32 = 240
+	this.BackupTimeoutMinutes = *common.NewNullableInt32(&backupTimeoutMinutes)
 	var autoBackup bool = false
 	this.AutoBackup = &autoBackup
 	var pitrEnabled bool = false
@@ -62,6 +66,8 @@ func NewBackupPolicy() *BackupPolicy {
 // but it doesn't guarantee that properties required by API are set.
 func NewBackupPolicyWithDefaults() *BackupPolicy {
 	this := BackupPolicy{}
+	var backupTimeoutMinutes int32 = 240
+	this.BackupTimeoutMinutes = *common.NewNullableInt32(&backupTimeoutMinutes)
 	var autoBackup bool = false
 	this.AutoBackup = &autoBackup
 	var pitrEnabled bool = false
@@ -69,6 +75,45 @@ func NewBackupPolicyWithDefaults() *BackupPolicy {
 	var incrementalBackupEnabled bool = false
 	this.IncrementalBackupEnabled = &incrementalBackupEnabled
 	return &this
+}
+
+// GetBackupTimeoutMinutes returns the BackupTimeoutMinutes field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BackupPolicy) GetBackupTimeoutMinutes() int32 {
+	if o == nil || o.BackupTimeoutMinutes.Get() == nil {
+		var ret int32
+		return ret
+	}
+	return *o.BackupTimeoutMinutes.Get()
+}
+
+// GetBackupTimeoutMinutesOk returns a tuple with the BackupTimeoutMinutes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned.
+func (o *BackupPolicy) GetBackupTimeoutMinutesOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.BackupTimeoutMinutes.Get(), o.BackupTimeoutMinutes.IsSet()
+}
+
+// HasBackupTimeoutMinutes returns a boolean if a field has been set.
+func (o *BackupPolicy) HasBackupTimeoutMinutes() bool {
+	return o != nil && o.BackupTimeoutMinutes.IsSet()
+}
+
+// SetBackupTimeoutMinutes gets a reference to the given common.NullableInt32 and assigns it to the BackupTimeoutMinutes field.
+func (o *BackupPolicy) SetBackupTimeoutMinutes(v int32) {
+	o.BackupTimeoutMinutes.Set(&v)
+}
+
+// SetBackupTimeoutMinutesNil sets the value for BackupTimeoutMinutes to be an explicit nil.
+func (o *BackupPolicy) SetBackupTimeoutMinutesNil() {
+	o.BackupTimeoutMinutes.Set(nil)
+}
+
+// UnsetBackupTimeoutMinutes ensures that no value is present for BackupTimeoutMinutes, not even an explicit nil.
+func (o *BackupPolicy) UnsetBackupTimeoutMinutes() {
+	o.BackupTimeoutMinutes.Unset()
 }
 
 // GetAutoBackup returns the AutoBackup field value if set, zero value otherwise.
@@ -452,6 +497,9 @@ func (o BackupPolicy) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.BackupTimeoutMinutes.IsSet() {
+		toSerialize["backupTimeoutMinutes"] = o.BackupTimeoutMinutes.Get()
+	}
 	if o.AutoBackup != nil {
 		toSerialize["autoBackup"] = o.AutoBackup
 	}
@@ -501,6 +549,7 @@ func (o BackupPolicy) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *BackupPolicy) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
+		BackupTimeoutMinutes      common.NullableInt32         `json:"backupTimeoutMinutes,omitempty"`
 		AutoBackup                *bool                        `json:"autoBackup,omitempty"`
 		AutoBackupMethod          *string                      `json:"autoBackupMethod,omitempty"`
 		PitrEnabled               *bool                        `json:"pitrEnabled,omitempty"`
@@ -520,12 +569,13 @@ func (o *BackupPolicy) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"autoBackup", "autoBackupMethod", "pitrEnabled", "continuousBackupMethod", "cronExpression", "incrementalBackupEnabled", "incrementalCronExpression", "retentionPeriod", "backupRepo", "retentionPolicy", "nextBackupTime", "encryptionConfig", "backupParameters"})
+		common.DeleteKeys(additionalProperties, &[]string{"backupTimeoutMinutes", "autoBackup", "autoBackupMethod", "pitrEnabled", "continuousBackupMethod", "cronExpression", "incrementalBackupEnabled", "incrementalCronExpression", "retentionPeriod", "backupRepo", "retentionPolicy", "nextBackupTime", "encryptionConfig", "backupParameters"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
+	o.BackupTimeoutMinutes = all.BackupTimeoutMinutes
 	o.AutoBackup = all.AutoBackup
 	o.AutoBackupMethod = all.AutoBackupMethod
 	o.PitrEnabled = all.PitrEnabled
