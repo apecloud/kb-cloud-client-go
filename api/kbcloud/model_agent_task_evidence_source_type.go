@@ -15,11 +15,13 @@ type AgentTaskEvidenceSourceType string
 
 // List of AgentTaskEvidenceSourceType.
 const (
-	AgentTaskEvidenceSourceTypeToolCall AgentTaskEvidenceSourceType = "tool_call"
+	AgentTaskEvidenceSourceTypeToolCall       AgentTaskEvidenceSourceType = "tool_call"
+	AgentTaskEvidenceSourceTypeInspectionItem AgentTaskEvidenceSourceType = "inspection_item"
 )
 
 var allowedAgentTaskEvidenceSourceTypeEnumValues = []AgentTaskEvidenceSourceType{
 	AgentTaskEvidenceSourceTypeToolCall,
+	AgentTaskEvidenceSourceTypeInspectionItem,
 }
 
 // GetAllowedValues returns the list of possible values.

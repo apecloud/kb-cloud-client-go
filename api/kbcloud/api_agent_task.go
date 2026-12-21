@@ -18,7 +18,7 @@ import (
 type AgentTaskApi common.Service
 
 // CreateAgentTask Start an agent task for one subject.
-// Starts an alert diagnosis task for the given subject. When a task for the same subject is already in flight, no duplicate execution is started and the in-flight task is returned with 200; otherwise the new task is accepted and returned with 202. 404 when the subject does not exist in the org. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. These checks precede admission and preserve the previous report.
+// Requires the AI feature and write permission for the selected kind (alert or inspection). Use subjectKind cluster and the canonical positive decimal platform cluster ID as subjectRef. For diagnose_inspection, sourceRef is the canonical positive decimal inspection task ID. The task must belong to this organization and cluster and be terminal, regardless of result color. In v1, a single custom rule causes the entire inspection to be rejected with 400, even if it passed. Every item must reference an existing system script with an empty scope ID. An inspection absent from this organization returns 404. For diagnose_alert, sourceRef is a database alert fingerprint from the organization inventory for this organization. Returns 404 if the alert is absent from the organization inventory. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. Admission checks precede reuse. A running task of the same kind for the same organization and cluster is shared across administrator and organization requests and returned with 200, retaining its original sourceRef. A new execution returns 202.
 func (a *AgentTaskApi) CreateAgentTask(ctx _context.Context, orgName string, body CreateAgentTaskRequest) (AgentTask, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost
@@ -185,6 +185,7 @@ func (a *AgentTaskApi) GetAgentTask(ctx _context.Context, orgName string, kind A
 type ListAgentTaskHistoryOptionalParameters struct {
 	PageNumber *int32
 	PageSize   *int32
+	SourceRef  *string
 }
 
 // NewListAgentTaskHistoryOptionalParameters creates an empty struct for parameters.
@@ -202,6 +203,12 @@ func (r *ListAgentTaskHistoryOptionalParameters) WithPageNumber(pageNumber int32
 // WithPageSize sets the corresponding parameter name and returns the struct.
 func (r *ListAgentTaskHistoryOptionalParameters) WithPageSize(pageSize int32) *ListAgentTaskHistoryOptionalParameters {
 	r.PageSize = &pageSize
+	return r
+}
+
+// WithSourceRef sets the corresponding parameter name and returns the struct.
+func (r *ListAgentTaskHistoryOptionalParameters) WithSourceRef(sourceRef string) *ListAgentTaskHistoryOptionalParameters {
+	r.SourceRef = &sourceRef
 	return r
 }
 
@@ -250,6 +257,9 @@ func (a *AgentTaskApi) ListAgentTaskHistory(ctx _context.Context, orgName string
 	}
 	if optionalParams.PageSize != nil {
 		localVarQueryParams.Add("pageSize", common.ParameterToString(*optionalParams.PageSize, ""))
+	}
+	if optionalParams.SourceRef != nil {
+		localVarQueryParams.Add("sourceRef", common.ParameterToString(*optionalParams.SourceRef, ""))
 	}
 	localVarHeaderParams["Accept"] = "application/json"
 

@@ -14,11 +14,11 @@ type AgentTaskSubjectKind string
 
 // List of AgentTaskSubjectKind.
 const (
-	AgentTaskSubjectKindAlert AgentTaskSubjectKind = "alert"
+	AgentTaskSubjectKindCluster AgentTaskSubjectKind = "cluster"
 )
 
 var allowedAgentTaskSubjectKindEnumValues = []AgentTaskSubjectKind{
-	AgentTaskSubjectKindAlert,
+	AgentTaskSubjectKindCluster,
 }
 
 // GetAllowedValues returns the list of possible values.
