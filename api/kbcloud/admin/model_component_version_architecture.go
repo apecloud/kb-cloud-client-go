@@ -11,14 +11,10 @@ import (
 // ComponentVersionArchitecture Architecture support configuration for this component versions.
 // If not set, the component versions support all architectures.
 type ComponentVersionArchitecture struct {
-	// List of versions that support amd64 architecture.
-	// Supports version patterns: exact version "8.0.33", major version "8.0", version range ">=8.0.30", etc.
-	// If not set, all versions support amd64.
+	// List of versions that ONLY support amd64 architecture. Versions not listed here are considered to support all architectures.
 	//
 	Amd64 common.NullableList[string] `json:"amd64,omitempty"`
-	// List of versions that support arm64 architecture.
-	// Supports version patterns: exact version "8.0.33", major version "8.0", version range ">=8.0.30", etc.
-	// If not set, all versions support arm64.
+	// List of versions that ONLY support arm64 architecture. Versions not listed here are considered to support all architectures.
 	//
 	Arm64 common.NullableList[string] `json:"arm64,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
