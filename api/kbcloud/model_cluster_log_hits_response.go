@@ -10,6 +10,8 @@ import "github.com/apecloud/kb-cloud-client-go/api/common"
 type ClusterLogHitsResponse struct {
 	Items []ClusterLogHitsItem `json:"items,omitempty"`
 	Total *int64               `json:"total,omitempty"`
+	// Total log counts grouped by level across the queried window when groupBy=level
+	LevelSummary map[string]int64 `json:"levelSummary,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -88,6 +90,34 @@ func (o *ClusterLogHitsResponse) SetTotal(v int64) {
 	o.Total = &v
 }
 
+// GetLevelSummary returns the LevelSummary field value if set, zero value otherwise.
+func (o *ClusterLogHitsResponse) GetLevelSummary() map[string]int64 {
+	if o == nil || o.LevelSummary == nil {
+		var ret map[string]int64
+		return ret
+	}
+	return o.LevelSummary
+}
+
+// GetLevelSummaryOk returns a tuple with the LevelSummary field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterLogHitsResponse) GetLevelSummaryOk() (*map[string]int64, bool) {
+	if o == nil || o.LevelSummary == nil {
+		return nil, false
+	}
+	return &o.LevelSummary, true
+}
+
+// HasLevelSummary returns a boolean if a field has been set.
+func (o *ClusterLogHitsResponse) HasLevelSummary() bool {
+	return o != nil && o.LevelSummary != nil
+}
+
+// SetLevelSummary gets a reference to the given map[string]int64 and assigns it to the LevelSummary field.
+func (o *ClusterLogHitsResponse) SetLevelSummary(v map[string]int64) {
+	o.LevelSummary = v
+}
+
 // MarshalJSON serializes the struct using spec logic.
 func (o ClusterLogHitsResponse) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
@@ -100,6 +130,9 @@ func (o ClusterLogHitsResponse) MarshalJSON() ([]byte, error) {
 	if o.Total != nil {
 		toSerialize["total"] = o.Total
 	}
+	if o.LevelSummary != nil {
+		toSerialize["levelSummary"] = o.LevelSummary
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -110,20 +143,22 @@ func (o ClusterLogHitsResponse) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ClusterLogHitsResponse) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Items []ClusterLogHitsItem `json:"items,omitempty"`
-		Total *int64               `json:"total,omitempty"`
+		Items        []ClusterLogHitsItem `json:"items,omitempty"`
+		Total        *int64               `json:"total,omitempty"`
+		LevelSummary map[string]int64     `json:"levelSummary,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"items", "total"})
+		common.DeleteKeys(additionalProperties, &[]string{"items", "total", "levelSummary"})
 	} else {
 		return err
 	}
 	o.Items = all.Items
 	o.Total = all.Total
+	o.LevelSummary = all.LevelSummary
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties
