@@ -17618,7 +17618,7 @@ paths:
             $ref: '#/components/schemas/agentTaskSubjectKind'
         - name: subjectRef
           in: query
-          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+          description: Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
           required: true
           schema:
             type: string
@@ -17637,6 +17637,50 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+  /admin/v1/agent-tasks/executions:
+    get:
+      tags:
+        - agentTask
+      operationId: listAdminAgentTasks
+      summary: List agent task executions across organizations
+      description: Requires the AI feature. Returns executions for current organizations only for scenarios the administrator can read, newest first by creation time and then internal ID. Running executions past their deadline count as TimedOut. Trace progress is omitted.
+      parameters:
+        - name: pageNumber
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+        - name: orgName
+          in: query
+          description: Exact name of the current organization
+          schema:
+            type: string
+        - name: phase
+          in: query
+          description: Filter by the displayed execution phase
+          schema:
+            $ref: '#/components/schemas/agentTaskPhase'
+      responses:
+        '200':
+          description: Each task includes taskId, orgName and createdAt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTaskList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
   /admin/v1/agent-tasks/history:
     get:
       tags:
@@ -17659,7 +17703,7 @@ paths:
             $ref: '#/components/schemas/agentTaskSubjectKind'
         - name: subjectRef
           in: query
-          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+          description: Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
           required: true
           schema:
             type: string
@@ -17718,7 +17762,7 @@ paths:
             $ref: '#/components/schemas/agentTaskSubjectKind'
         - name: subjectRef
           in: query
-          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+          description: Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
           required: true
           schema:
             type: string
@@ -17741,8 +17785,8 @@ paths:
       tags:
         - agentTask
       operationId: createAdminOrgAgentTask
-      summary: Diagnose a database cluster alert as a platform administrator
-      description: Requires admin alert write permission and the AI feature. Diagnoses a management alert belonging to the named organization. Shares the in-flight task and latest report with organization users. Returns 404 if the alert is absent from the management inventory for this organization. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. These checks precede admission and preserve the previous report.
+      summary: Start a cluster diagnosis as a platform administrator
+      description: Requires the AI feature and write permission for the selected kind (alert or inspection). Use subjectKind cluster and the canonical positive decimal platform cluster ID as subjectRef. For diagnose_inspection, sourceRef is the canonical positive decimal inspection task ID. The task must belong to this organization and cluster and be terminal, regardless of result color. In v1, a single custom rule causes the entire inspection to be rejected with 400, even if it passed. Every item must reference an existing system script with an empty scope ID. An inspection absent from this organization returns 404. For diagnose_alert, sourceRef is a database alert fingerprint from the management inventory for this organization. Returns 404 if the alert is absent from the management inventory for this organization. Returns 400 with errorCode ALERT_DIAGNOSIS_UNSUPPORTED_ALERT, ALERT_DIAGNOSIS_CLUSTER_NOT_FOUND, ALERT_DIAGNOSIS_CLUSTER_DELETING or ALERT_DIAGNOSIS_CLUSTER_MISMATCH for an unsupported alert, missing cluster, cluster being deleted or mismatched identity. Failure to verify the platform record or live KubeBlocks Cluster returns 503 with ALERT_DIAGNOSIS_CLUSTER_LOOKUP_FAILED. Admission checks precede reuse. A running task of the same kind for the same organization and cluster is shared across administrator and organization requests and returned with 200, retaining its original sourceRef. A new execution returns 202.
       parameters:
         - name: orgName
           in: path
@@ -17808,7 +17852,7 @@ paths:
             $ref: '#/components/schemas/agentTaskSubjectKind'
         - name: subjectRef
           in: query
-          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+          description: Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
           required: true
           schema:
             type: string
@@ -17824,6 +17868,12 @@ paths:
             type: integer
             minimum: 1
             default: 10
+        - name: sourceRef
+          in: query
+          description: Exact source reference to match. Omit this parameter to include all sources. Pass sourceRef= to match only an empty source reference.
+          allowEmptyValue: true
+          schema:
+            type: string
       responses:
         '200':
           description: A successful response.
@@ -20050,6 +20100,7 @@ paths:
         - inspection
       operationId: createInspectionScript
       summary: Create inspection script
+      description: IDs are assigned by the server. Supplying a nonempty id or requesting scopeType system returns 400. System scripts are read-only through this API. Upgrading does not verify the origin of existing system scripts, which earlier versions allowed API clients to create or promote.
       requestBody:
         content:
           application/json:
@@ -20063,6 +20114,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inspectionScript'
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -20075,6 +20128,7 @@ paths:
         - inspection
       operationId: updateInspectionScript
       summary: Update inspection script
+      description: System scripts are read-only through this API. Changing another script to scopeType system also returns 400. These restrictions do not establish the origin of system scripts stored before an upgrade.
       parameters:
         - description: id of the inspection script
           in: path
@@ -20095,6 +20149,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inspectionScript'
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -46932,10 +46988,11 @@ components:
       type: string
       enum:
         - diagnose_alert
+        - diagnose_inspection
     agentTaskSubjectKind:
       type: string
       enum:
-        - alert
+        - cluster
     agentTaskPhase:
       type: string
       description: lifecycle phase of one agent task
@@ -46998,6 +47055,7 @@ components:
       description: kind of source an evidence item was observed in
       enum:
         - tool_call
+        - inspection_item
     agentTaskEvidenceSource:
       type: object
       description: verifiable reference behind one evidence item
@@ -47006,7 +47064,7 @@ components:
           $ref: '#/components/schemas/agentTaskEvidenceSourceType'
         ref:
           type: string
-          description: exact tool_call_id of the successful call that returned the observation
+          description: Exact tool_call_id for tool_call or the decimal inspection task item ID from this execution for inspection_item.
     agentTaskEvidenceItem:
       type: object
       description: one verifiable fact backing the conclusion
@@ -47053,16 +47111,29 @@ components:
       type: object
       description: one execution of an agent task
       properties:
+        taskId:
+          type: string
+          description: Unique execution identifier, returned only by listAdminAgentTasks.
+        orgName:
+          type: string
+          description: Organization name, returned only by listAdminAgentTasks.
+        createdAt:
+          type: string
+          format: date-time
+          description: Execution creation time, returned only by listAdminAgentTasks.
         kind:
           $ref: '#/components/schemas/agentTaskKind'
         subjectKind:
           $ref: '#/components/schemas/agentTaskSubjectKind'
         subjectRef:
           type: string
-          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+          description: Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
+        sourceRef:
+          type: string
+          description: Source selected at admission, interpreted by kind. The original alert fingerprint for diagnose_alert or inspection task ID for diagnose_inspection is retained on reuse and in terminal phases.
         subjectName:
           type: string
-          description: display name of the subject, e.g. the alert name
+          description: Display name of the subject cluster.
         phase:
           $ref: '#/components/schemas/agentTaskPhase'
         verdict:
@@ -47078,7 +47149,7 @@ components:
           description: identity of the requesting organization user. Empty for administrator triggers.
         progress:
           type: array
-          description: Full snapshot of observed checks in start order. Only returned by GET for a running alert diagnosis when available.
+          description: Full snapshot of observed checks in start order. Only returned by GET for a running task with tools when available.
           items:
             $ref: '#/components/schemas/agentTaskProgressItem'
         conclusion:
@@ -47109,6 +47180,7 @@ components:
         - kind
         - subjectKind
         - subjectRef
+        - sourceRef
       properties:
         kind:
           $ref: '#/components/schemas/agentTaskKind'
@@ -47116,7 +47188,10 @@ components:
           $ref: '#/components/schemas/agentTaskSubjectKind'
         subjectRef:
           type: string
-          description: stable identity of the subject within its kind, e.g. the alert fingerprint
+          description: Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
+        sourceRef:
+          type: string
+          description: Source record interpreted by kind. Required for both kinds. Use a database alert fingerprint for diagnose_alert or the canonical positive decimal ID of a terminal system-only cluster inspection task for diagnose_inspection. The source must belong to the requested cluster and organization.
     alertReceiverCategory:
       type: string
       enum:
@@ -48260,6 +48335,21 @@ components:
           $ref: '#/components/schemas/localizedDescription'
         restoreTargetRole:
           type: string
+        restoreToTargetContainer:
+          type: object
+          description: Configuration for restoring selective objects into target containers, for example mapping source databases to target databases.
+          properties:
+            enable:
+              type: boolean
+              description: Whether restoring to a target container is enabled for this selective method.
+            type:
+              type: string
+              description: The container type to map, e.g. "schema" or "database".
+            parameter:
+              type: string
+              description: The restore parameter that receives source:target mappings, e.g. "databasePairs".
+            title:
+              $ref: '#/components/schemas/localizedDescription'
         selectedObjectOption:
           $ref: '#/components/schemas/selectedObjectOption'
     backupOption:

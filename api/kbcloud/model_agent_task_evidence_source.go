@@ -10,7 +10,7 @@ import "github.com/apecloud/kb-cloud-client-go/api/common"
 type AgentTaskEvidenceSource struct {
 	// kind of source an evidence item was observed in
 	Type *AgentTaskEvidenceSourceType `json:"type,omitempty"`
-	// exact tool_call_id of the successful call that returned the observation
+	// Exact tool_call_id for tool_call or the decimal inspection task item ID from this execution for inspection_item.
 	Ref *string `json:"ref,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`

@@ -106,6 +106,7 @@
 //   - [agentTaskApi.getAdminAgentTask]
 //   - [agentTaskApi.getAdminOrgAgentTask]
 //   - [agentTaskApi.listAdminAgentTaskHistory]
+//   - [agentTaskApi.listAdminAgentTasks]
 //   - [agentTaskApi.listAdminOrgAgentTaskHistory]
 //   - [alertApi.alertStatistic]
 //   - [alertApi.batchCheckURLConnectivity]
