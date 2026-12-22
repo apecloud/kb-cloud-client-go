@@ -420,7 +420,7 @@ func (r *ListAdminAgentTasksOptionalParameters) WithPhase(phase AgentTaskPhase) 
 }
 
 // ListAdminAgentTasks List agent task executions across organizations.
-// Requires admin alert read permission and the AI feature. Returns only diagnose_alert reports for current organizations, newest first by creation time and then internal ID. Running executions past their deadline count as TimedOut. Trace progress is omitted.
+// Requires the AI feature. Returns executions for current organizations only for scenarios the administrator can read, newest first by creation time and then internal ID. Running executions past their deadline count as TimedOut. Trace progress is omitted.
 func (a *AgentTaskApi) ListAdminAgentTasks(ctx _context.Context, o ...ListAdminAgentTasksOptionalParameters) (AgentTaskList, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
