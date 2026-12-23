@@ -38315,6 +38315,15 @@ components:
         issuer:
           description: Issuer of the TLS certificates
           $ref: '#/components/schemas/certificateIssuer'
+        components:
+          description: |
+            Logical component names selected for TLS, as reported by the endpoints.
+            When present, each name must satisfy the engine's TLS component filter
+            for this service version. Service names for certificate SANs are supplied separately.
+          type: array
+          items:
+            type: string
+          x-omitempty: true
         serviceName:
           description: the service name that will be set in certificate SAN
           type: array

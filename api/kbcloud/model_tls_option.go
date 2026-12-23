@@ -14,6 +14,11 @@ import (
 type TlsOption struct {
 	// certificate issuer
 	Issuer CertificateIssuer `json:"issuer"`
+	// Logical component names selected for TLS, as reported by the endpoints.
+	// When present, each name must satisfy the engine's TLS component filter
+	// for this service version. Service names for certificate SANs are supplied separately.
+	//
+	Components []string `json:"components,omitempty"`
 	// the service name that will be set in certificate SAN
 	ServiceName []string `json:"serviceName,omitempty"`
 	// CA certificate content
@@ -68,6 +73,34 @@ func (o *TlsOption) GetIssuerOk() (*CertificateIssuer, bool) {
 // SetIssuer sets field value.
 func (o *TlsOption) SetIssuer(v CertificateIssuer) {
 	o.Issuer = v
+}
+
+// GetComponents returns the Components field value if set, zero value otherwise.
+func (o *TlsOption) GetComponents() []string {
+	if o == nil || o.Components == nil {
+		var ret []string
+		return ret
+	}
+	return o.Components
+}
+
+// GetComponentsOk returns a tuple with the Components field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TlsOption) GetComponentsOk() (*[]string, bool) {
+	if o == nil || o.Components == nil {
+		return nil, false
+	}
+	return &o.Components, true
+}
+
+// HasComponents returns a boolean if a field has been set.
+func (o *TlsOption) HasComponents() bool {
+	return o != nil && o.Components != nil
+}
+
+// SetComponents gets a reference to the given []string and assigns it to the Components field.
+func (o *TlsOption) SetComponents(v []string) {
+	o.Components = v
 }
 
 // GetServiceName returns the ServiceName field value if set, zero value otherwise.
@@ -189,6 +222,9 @@ func (o TlsOption) MarshalJSON() ([]byte, error) {
 		return common.Marshal(o.UnparsedObject)
 	}
 	toSerialize["issuer"] = o.Issuer
+	if o.Components != nil {
+		toSerialize["components"] = o.Components
+	}
 	if o.ServiceName != nil {
 		toSerialize["serviceName"] = o.ServiceName
 	}
@@ -212,6 +248,7 @@ func (o TlsOption) MarshalJSON() ([]byte, error) {
 func (o *TlsOption) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Issuer             *CertificateIssuer `json:"issuer"`
+		Components         []string           `json:"components,omitempty"`
 		ServiceName        []string           `json:"serviceName,omitempty"`
 		CaContent          *string            `json:"caContent,omitempty"`
 		CertificateContent *string            `json:"certificateContent,omitempty"`
@@ -225,7 +262,7 @@ func (o *TlsOption) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"issuer", "serviceName", "caContent", "certificateContent", "privateKeyContent"})
+		common.DeleteKeys(additionalProperties, &[]string{"issuer", "components", "serviceName", "caContent", "certificateContent", "privateKeyContent"})
 	} else {
 		return err
 	}
@@ -236,6 +273,7 @@ func (o *TlsOption) UnmarshalJSON(bytes []byte) (err error) {
 	} else {
 		o.Issuer = *all.Issuer
 	}
+	o.Components = all.Components
 	o.ServiceName = all.ServiceName
 	o.CaContent = all.CaContent
 	o.CertificateContent = all.CertificateContent
