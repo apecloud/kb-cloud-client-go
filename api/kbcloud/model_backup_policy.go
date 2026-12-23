@@ -16,6 +16,8 @@ type BackupPolicy struct {
 	AutoBackup *bool `json:"autoBackup,omitempty"`
 	// the auto full backup method
 	AutoBackupMethod *string `json:"autoBackupMethod,omitempty"`
+	// the role selected for the auto full backup method when it supports specifying role
+	AutoBackupMethodRole *string `json:"autoBackupMethodRole,omitempty"`
 	// specify whether to enable point-in-time recovery
 	PitrEnabled *bool `json:"pitrEnabled,omitempty"`
 	// continuous backup method for pitr
@@ -125,6 +127,34 @@ func (o *BackupPolicy) HasAutoBackupMethod() bool {
 // SetAutoBackupMethod gets a reference to the given string and assigns it to the AutoBackupMethod field.
 func (o *BackupPolicy) SetAutoBackupMethod(v string) {
 	o.AutoBackupMethod = &v
+}
+
+// GetAutoBackupMethodRole returns the AutoBackupMethodRole field value if set, zero value otherwise.
+func (o *BackupPolicy) GetAutoBackupMethodRole() string {
+	if o == nil || o.AutoBackupMethodRole == nil {
+		var ret string
+		return ret
+	}
+	return *o.AutoBackupMethodRole
+}
+
+// GetAutoBackupMethodRoleOk returns a tuple with the AutoBackupMethodRole field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BackupPolicy) GetAutoBackupMethodRoleOk() (*string, bool) {
+	if o == nil || o.AutoBackupMethodRole == nil {
+		return nil, false
+	}
+	return o.AutoBackupMethodRole, true
+}
+
+// HasAutoBackupMethodRole returns a boolean if a field has been set.
+func (o *BackupPolicy) HasAutoBackupMethodRole() bool {
+	return o != nil && o.AutoBackupMethodRole != nil
+}
+
+// SetAutoBackupMethodRole gets a reference to the given string and assigns it to the AutoBackupMethodRole field.
+func (o *BackupPolicy) SetAutoBackupMethodRole(v string) {
+	o.AutoBackupMethodRole = &v
 }
 
 // GetPitrEnabled returns the PitrEnabled field value if set, zero value otherwise.
@@ -458,6 +488,9 @@ func (o BackupPolicy) MarshalJSON() ([]byte, error) {
 	if o.AutoBackupMethod != nil {
 		toSerialize["autoBackupMethod"] = o.AutoBackupMethod
 	}
+	if o.AutoBackupMethodRole != nil {
+		toSerialize["autoBackupMethodRole"] = o.AutoBackupMethodRole
+	}
 	if o.PitrEnabled != nil {
 		toSerialize["pitrEnabled"] = o.PitrEnabled
 	}
@@ -503,6 +536,7 @@ func (o *BackupPolicy) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		AutoBackup                *bool                        `json:"autoBackup,omitempty"`
 		AutoBackupMethod          *string                      `json:"autoBackupMethod,omitempty"`
+		AutoBackupMethodRole      *string                      `json:"autoBackupMethodRole,omitempty"`
 		PitrEnabled               *bool                        `json:"pitrEnabled,omitempty"`
 		ContinuousBackupMethod    *string                      `json:"continuousBackupMethod,omitempty"`
 		CronExpression            *string                      `json:"cronExpression,omitempty"`
@@ -520,7 +554,7 @@ func (o *BackupPolicy) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"autoBackup", "autoBackupMethod", "pitrEnabled", "continuousBackupMethod", "cronExpression", "incrementalBackupEnabled", "incrementalCronExpression", "retentionPeriod", "backupRepo", "retentionPolicy", "nextBackupTime", "encryptionConfig", "backupParameters"})
+		common.DeleteKeys(additionalProperties, &[]string{"autoBackup", "autoBackupMethod", "autoBackupMethodRole", "pitrEnabled", "continuousBackupMethod", "cronExpression", "incrementalBackupEnabled", "incrementalCronExpression", "retentionPeriod", "backupRepo", "retentionPolicy", "nextBackupTime", "encryptionConfig", "backupParameters"})
 	} else {
 		return err
 	}
@@ -528,6 +562,7 @@ func (o *BackupPolicy) UnmarshalJSON(bytes []byte) (err error) {
 	hasInvalidField := false
 	o.AutoBackup = all.AutoBackup
 	o.AutoBackupMethod = all.AutoBackupMethod
+	o.AutoBackupMethodRole = all.AutoBackupMethodRole
 	o.PitrEnabled = all.PitrEnabled
 	o.ContinuousBackupMethod = all.ContinuousBackupMethod
 	o.CronExpression = all.CronExpression
