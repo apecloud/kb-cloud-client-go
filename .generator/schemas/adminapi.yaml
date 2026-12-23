@@ -30742,6 +30742,7 @@ components:
       required:
         - id
         - status
+        - enabled
         - expiredAt
         - allowedActions
         - name
@@ -30755,6 +30756,9 @@ components:
         status:
           x-nullable: false
           $ref: '#/components/schemas/orgStatus'
+        enabled:
+          description: Whether the organization is enabled for user access.
+          type: boolean
         expiredAt:
           type: string
           format: date-time
