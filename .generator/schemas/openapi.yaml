@@ -37126,11 +37126,39 @@ components:
         accounts:
           $ref: '#/components/schemas/blueGreenDeploymentAccountOption'
       type: object
+    engineTlsComponentFilter:
+      type: object
+      description: |
+        Filter client TLS services by exact component name before grouping endpoints by service name.
+        Omitting the filter or leaving both lists empty keeps all services eligible.
+      properties:
+        include:
+          type: array
+          nullable: true
+          description: Only allow these components. An omitted or empty list allows all components.
+          items:
+            type: string
+        exclude:
+          type: array
+          nullable: true
+          description: Exclude these components even if they are also included.
+          items:
+            type: string
     engineTlsOption:
       type: object
       required:
         - supported
       properties:
+        componentFilter:
+          $ref: '#/components/schemas/engineTlsComponentFilter'
+        componentFilterByVersion:
+          type: object
+          description: |
+            Component filters keyed by exact cluster service version, including any suffix.
+            A matching entry replaces componentFilter. Missing or unknown versions use componentFilter.
+            Use a restrictive default filter to limit new components to explicitly supported versions.
+          additionalProperties:
+            $ref: '#/components/schemas/engineTlsComponentFilter'
         clusterScope:
           type: boolean
           description: |
