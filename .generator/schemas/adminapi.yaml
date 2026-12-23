@@ -46228,6 +46228,11 @@ components:
         autoBackupMethodRole:
           description: the role selected for the auto full backup method when it supports specifying role
           type: string
+        backupMethodRoles:
+          description: the selected role for each full backup method that supports specifying role, keyed by backup method name
+          type: object
+          additionalProperties:
+            type: string
         pitrEnabled:
           description: specify whether to enable point-in-time recovery
           default: false
