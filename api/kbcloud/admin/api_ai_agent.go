@@ -279,13 +279,48 @@ func (a *AIAgentApi) CreateAIAgentConversation(ctx _context.Context, body AiAgen
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+// DeleteAIAgentConversationOptionalParameters holds optional parameters for DeleteAIAgentConversation.
+type DeleteAIAgentConversationOptionalParameters struct {
+	Force          *bool
+	ExpectedTurnId *string
+}
+
+// NewDeleteAIAgentConversationOptionalParameters creates an empty struct for parameters.
+func NewDeleteAIAgentConversationOptionalParameters() *DeleteAIAgentConversationOptionalParameters {
+	this := DeleteAIAgentConversationOptionalParameters{}
+	return &this
+}
+
+// WithForce sets the corresponding parameter name and returns the struct.
+func (r *DeleteAIAgentConversationOptionalParameters) WithForce(force bool) *DeleteAIAgentConversationOptionalParameters {
+	r.Force = &force
+	return r
+}
+
+// WithExpectedTurnId sets the corresponding parameter name and returns the struct.
+func (r *DeleteAIAgentConversationOptionalParameters) WithExpectedTurnId(expectedTurnId string) *DeleteAIAgentConversationOptionalParameters {
+	r.ExpectedTurnId = &expectedTurnId
+	return r
+}
+
 // DeleteAIAgentConversation Delete an AI diagnosis conversation.
-func (a *AIAgentApi) DeleteAIAgentConversation(ctx _context.Context, conversationId string) (AiAgentDeleteConversationResponse, *_nethttp.Response, error) {
+// Active conversations require explicit force and the observed activeTurnId.
+// A stale turn returns 409. Force deletion removes the conversation from Cloud
+// even if the runtime cannot be stopped or its session cannot be deleted.
+func (a *AIAgentApi) DeleteAIAgentConversation(ctx _context.Context, conversationId string, o ...DeleteAIAgentConversationOptionalParameters) (AiAgentDeleteConversationResponse, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodDelete
 		localVarPostBody    interface{}
 		localVarReturnValue AiAgentDeleteConversationResponse
+		optionalParams      DeleteAIAgentConversationOptionalParameters
 	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type DeleteAIAgentConversationOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
 
 	// Add api info to context
 	apiInfo := common.APIInfo{
@@ -307,6 +342,12 @@ func (a *AIAgentApi) DeleteAIAgentConversation(ctx _context.Context, conversatio
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
+	if optionalParams.Force != nil {
+		localVarQueryParams.Add("force", common.ParameterToString(*optionalParams.Force, ""))
+	}
+	if optionalParams.ExpectedTurnId != nil {
+		localVarQueryParams.Add("expectedTurnId", common.ParameterToString(*optionalParams.ExpectedTurnId, ""))
+	}
 	localVarHeaderParams["Accept"] = "application/json"
 
 	common.SetAuthKeys(
