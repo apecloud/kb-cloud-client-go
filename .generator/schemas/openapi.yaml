@@ -34532,18 +34532,18 @@ components:
           items:
             type: string
           description: |
-            List of versions that support amd64 architecture.
+            List of versions that support amd64 architecture. A version listed under both architectures supports both.
+            Versions absent from both lists are considered to support all architectures.
             Supports version patterns: exact version "8.0.33", major version "8.0", version range ">=8.0.30", etc.
-            If not set, all versions support amd64.
           nullable: true
         arm64:
           type: array
           items:
             type: string
           description: |
-            List of versions that support arm64 architecture.
+            List of versions that support arm64 architecture. A version listed under both architectures supports both.
+            Versions absent from both lists are considered to support all architectures.
             Supports version patterns: exact version "8.0.33", major version "8.0", version range ">=8.0.30", etc.
-            If not set, all versions support arm64.
           nullable: true
     engineServiceVersionsItem:
       type: object
