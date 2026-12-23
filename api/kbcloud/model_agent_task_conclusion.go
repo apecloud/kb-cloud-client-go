@@ -1,0 +1,243 @@
+// Unless explicitly stated otherwise all files in this repository are licensed under the Apache-2.0 License.
+// This product includes software developed at ApeCloud (https://www.apecloud.com/).
+// Copyright 2022-Present ApeCloud Co., Ltd
+
+package kbcloud
+
+import (
+	"fmt"
+
+	"github.com/apecloud/kb-cloud-client-go/api/common"
+)
+
+// AgentTaskConclusion validated conclusion of a successful investigation
+type AgentTaskConclusion struct {
+	RootCause string `json:"rootCause"`
+	// investigation verdict, present only when the task succeeded
+	Verdict     AgentTaskVerdict        `json:"verdict"`
+	Evidence    []AgentTaskEvidenceItem `json:"evidence,omitempty"`
+	Suggestions []string                `json:"suggestions"`
+	// confidence the engine declares in its conclusion
+	Confidence AgentTaskConfidence `json:"confidence"`
+	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
+	UnparsedObject       map[string]interface{} `json:"-"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// NewAgentTaskConclusion instantiates a new AgentTaskConclusion object.
+// This constructor will assign default values to properties that have it defined,
+// and makes sure properties required by API are set, but the set of arguments
+// will change when the set of required properties is changed.
+func NewAgentTaskConclusion(rootCause string, verdict AgentTaskVerdict, suggestions []string, confidence AgentTaskConfidence) *AgentTaskConclusion {
+	this := AgentTaskConclusion{}
+	this.RootCause = rootCause
+	this.Verdict = verdict
+	this.Suggestions = suggestions
+	this.Confidence = confidence
+	return &this
+}
+
+// NewAgentTaskConclusionWithDefaults instantiates a new AgentTaskConclusion object.
+// This constructor will only assign default values to properties that have it defined,
+// but it doesn't guarantee that properties required by API are set.
+func NewAgentTaskConclusionWithDefaults() *AgentTaskConclusion {
+	this := AgentTaskConclusion{}
+	return &this
+}
+
+// GetRootCause returns the RootCause field value.
+func (o *AgentTaskConclusion) GetRootCause() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+	return o.RootCause
+}
+
+// GetRootCauseOk returns a tuple with the RootCause field value
+// and a boolean to check if the value has been set.
+func (o *AgentTaskConclusion) GetRootCauseOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.RootCause, true
+}
+
+// SetRootCause sets field value.
+func (o *AgentTaskConclusion) SetRootCause(v string) {
+	o.RootCause = v
+}
+
+// GetVerdict returns the Verdict field value.
+func (o *AgentTaskConclusion) GetVerdict() AgentTaskVerdict {
+	if o == nil {
+		var ret AgentTaskVerdict
+		return ret
+	}
+	return o.Verdict
+}
+
+// GetVerdictOk returns a tuple with the Verdict field value
+// and a boolean to check if the value has been set.
+func (o *AgentTaskConclusion) GetVerdictOk() (*AgentTaskVerdict, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Verdict, true
+}
+
+// SetVerdict sets field value.
+func (o *AgentTaskConclusion) SetVerdict(v AgentTaskVerdict) {
+	o.Verdict = v
+}
+
+// GetEvidence returns the Evidence field value if set, zero value otherwise.
+func (o *AgentTaskConclusion) GetEvidence() []AgentTaskEvidenceItem {
+	if o == nil || o.Evidence == nil {
+		var ret []AgentTaskEvidenceItem
+		return ret
+	}
+	return o.Evidence
+}
+
+// GetEvidenceOk returns a tuple with the Evidence field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AgentTaskConclusion) GetEvidenceOk() (*[]AgentTaskEvidenceItem, bool) {
+	if o == nil || o.Evidence == nil {
+		return nil, false
+	}
+	return &o.Evidence, true
+}
+
+// HasEvidence returns a boolean if a field has been set.
+func (o *AgentTaskConclusion) HasEvidence() bool {
+	return o != nil && o.Evidence != nil
+}
+
+// SetEvidence gets a reference to the given []AgentTaskEvidenceItem and assigns it to the Evidence field.
+func (o *AgentTaskConclusion) SetEvidence(v []AgentTaskEvidenceItem) {
+	o.Evidence = v
+}
+
+// GetSuggestions returns the Suggestions field value.
+func (o *AgentTaskConclusion) GetSuggestions() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+	return o.Suggestions
+}
+
+// GetSuggestionsOk returns a tuple with the Suggestions field value
+// and a boolean to check if the value has been set.
+func (o *AgentTaskConclusion) GetSuggestionsOk() (*[]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Suggestions, true
+}
+
+// SetSuggestions sets field value.
+func (o *AgentTaskConclusion) SetSuggestions(v []string) {
+	o.Suggestions = v
+}
+
+// GetConfidence returns the Confidence field value.
+func (o *AgentTaskConclusion) GetConfidence() AgentTaskConfidence {
+	if o == nil {
+		var ret AgentTaskConfidence
+		return ret
+	}
+	return o.Confidence
+}
+
+// GetConfidenceOk returns a tuple with the Confidence field value
+// and a boolean to check if the value has been set.
+func (o *AgentTaskConclusion) GetConfidenceOk() (*AgentTaskConfidence, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Confidence, true
+}
+
+// SetConfidence sets field value.
+func (o *AgentTaskConclusion) SetConfidence(v AgentTaskConfidence) {
+	o.Confidence = v
+}
+
+// MarshalJSON serializes the struct using spec logic.
+func (o AgentTaskConclusion) MarshalJSON() ([]byte, error) {
+	toSerialize := map[string]interface{}{}
+	if o.UnparsedObject != nil {
+		return common.Marshal(o.UnparsedObject)
+	}
+	toSerialize["rootCause"] = o.RootCause
+	toSerialize["verdict"] = o.Verdict
+	if o.Evidence != nil {
+		toSerialize["evidence"] = o.Evidence
+	}
+	toSerialize["suggestions"] = o.Suggestions
+	toSerialize["confidence"] = o.Confidence
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+	return common.Marshal(toSerialize)
+}
+
+// UnmarshalJSON deserializes the given payload.
+func (o *AgentTaskConclusion) UnmarshalJSON(bytes []byte) (err error) {
+	all := struct {
+		RootCause   *string                 `json:"rootCause"`
+		Verdict     *AgentTaskVerdict       `json:"verdict"`
+		Evidence    []AgentTaskEvidenceItem `json:"evidence,omitempty"`
+		Suggestions *[]string               `json:"suggestions"`
+		Confidence  *AgentTaskConfidence    `json:"confidence"`
+	}{}
+	if err = common.Unmarshal(bytes, &all); err != nil {
+		return err
+	}
+	if all.RootCause == nil {
+		return fmt.Errorf("required field rootCause missing")
+	}
+	if all.Verdict == nil {
+		return fmt.Errorf("required field verdict missing")
+	}
+	if all.Suggestions == nil {
+		return fmt.Errorf("required field suggestions missing")
+	}
+	if all.Confidence == nil {
+		return fmt.Errorf("required field confidence missing")
+	}
+	additionalProperties := make(map[string]interface{})
+	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
+		common.DeleteKeys(additionalProperties, &[]string{"rootCause", "verdict", "evidence", "suggestions", "confidence"})
+	} else {
+		return err
+	}
+
+	hasInvalidField := false
+	o.RootCause = *all.RootCause
+	if !all.Verdict.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.Verdict = *all.Verdict
+	}
+	o.Evidence = all.Evidence
+	o.Suggestions = *all.Suggestions
+	if !all.Confidence.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.Confidence = *all.Confidence
+	}
+
+	if len(additionalProperties) > 0 {
+		o.AdditionalProperties = additionalProperties
+	}
+
+	if hasInvalidField {
+		return common.Unmarshal(bytes, &o.UnparsedObject)
+	}
+
+	return nil
+}
