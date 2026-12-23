@@ -12,7 +12,11 @@ import (
 )
 
 type AiAgentConversation struct {
-	ConversationId   string               `json:"conversationId"`
+	// A fixed diagnosis execution. Access is checked on creation, read and each turn.
+	ReportRef      *AiAgentReportRef `json:"reportRef,omitempty"`
+	ConversationId string            `json:"conversationId"`
+	// Identifies the active turn for conditional force deletion.
+	ActiveTurnId     *string              `json:"activeTurnId,omitempty"`
 	EntryClusterName *string              `json:"entryClusterName,omitempty"`
 	AgentMode        *AiAgentMode         `json:"agentMode,omitempty"`
 	AgentProfile     *AiAgentProfile      `json:"agent_profile,omitempty"`
@@ -52,6 +56,34 @@ func NewAiAgentConversationWithDefaults() *AiAgentConversation {
 	return &this
 }
 
+// GetReportRef returns the ReportRef field value if set, zero value otherwise.
+func (o *AiAgentConversation) GetReportRef() AiAgentReportRef {
+	if o == nil || o.ReportRef == nil {
+		var ret AiAgentReportRef
+		return ret
+	}
+	return *o.ReportRef
+}
+
+// GetReportRefOk returns a tuple with the ReportRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AiAgentConversation) GetReportRefOk() (*AiAgentReportRef, bool) {
+	if o == nil || o.ReportRef == nil {
+		return nil, false
+	}
+	return o.ReportRef, true
+}
+
+// HasReportRef returns a boolean if a field has been set.
+func (o *AiAgentConversation) HasReportRef() bool {
+	return o != nil && o.ReportRef != nil
+}
+
+// SetReportRef gets a reference to the given AiAgentReportRef and assigns it to the ReportRef field.
+func (o *AiAgentConversation) SetReportRef(v AiAgentReportRef) {
+	o.ReportRef = &v
+}
+
 // GetConversationId returns the ConversationId field value.
 func (o *AiAgentConversation) GetConversationId() string {
 	if o == nil {
@@ -73,6 +105,34 @@ func (o *AiAgentConversation) GetConversationIdOk() (*string, bool) {
 // SetConversationId sets field value.
 func (o *AiAgentConversation) SetConversationId(v string) {
 	o.ConversationId = v
+}
+
+// GetActiveTurnId returns the ActiveTurnId field value if set, zero value otherwise.
+func (o *AiAgentConversation) GetActiveTurnId() string {
+	if o == nil || o.ActiveTurnId == nil {
+		var ret string
+		return ret
+	}
+	return *o.ActiveTurnId
+}
+
+// GetActiveTurnIdOk returns a tuple with the ActiveTurnId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AiAgentConversation) GetActiveTurnIdOk() (*string, bool) {
+	if o == nil || o.ActiveTurnId == nil {
+		return nil, false
+	}
+	return o.ActiveTurnId, true
+}
+
+// HasActiveTurnId returns a boolean if a field has been set.
+func (o *AiAgentConversation) HasActiveTurnId() bool {
+	return o != nil && o.ActiveTurnId != nil
+}
+
+// SetActiveTurnId gets a reference to the given string and assigns it to the ActiveTurnId field.
+func (o *AiAgentConversation) SetActiveTurnId(v string) {
+	o.ActiveTurnId = &v
 }
 
 // GetEntryClusterName returns the EntryClusterName field value if set, zero value otherwise.
@@ -402,7 +462,13 @@ func (o AiAgentConversation) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.ReportRef != nil {
+		toSerialize["reportRef"] = o.ReportRef
+	}
 	toSerialize["conversationId"] = o.ConversationId
+	if o.ActiveTurnId != nil {
+		toSerialize["activeTurnId"] = o.ActiveTurnId
+	}
 	if o.EntryClusterName != nil {
 		toSerialize["entryClusterName"] = o.EntryClusterName
 	}
@@ -451,7 +517,9 @@ func (o AiAgentConversation) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *AiAgentConversation) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
+		ReportRef        *AiAgentReportRef          `json:"reportRef,omitempty"`
 		ConversationId   *string                    `json:"conversationId"`
+		ActiveTurnId     *string                    `json:"activeTurnId,omitempty"`
 		EntryClusterName *string                    `json:"entryClusterName,omitempty"`
 		AgentMode        *AiAgentMode               `json:"agentMode,omitempty"`
 		AgentProfile     *AiAgentProfile            `json:"agent_profile,omitempty"`
@@ -482,13 +550,18 @@ func (o *AiAgentConversation) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"conversationId", "entryClusterName", "agentMode", "agent_profile", "contextState", "scopeLabel", "title", "status", "runtimeStatus", "model", "createdAt", "updatedAt", "lastMessage"})
+		common.DeleteKeys(additionalProperties, &[]string{"reportRef", "conversationId", "activeTurnId", "entryClusterName", "agentMode", "agent_profile", "contextState", "scopeLabel", "title", "status", "runtimeStatus", "model", "createdAt", "updatedAt", "lastMessage"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
+	if all.ReportRef != nil && all.ReportRef.UnparsedObject != nil && o.UnparsedObject == nil {
+		hasInvalidField = true
+	}
+	o.ReportRef = all.ReportRef
 	o.ConversationId = *all.ConversationId
+	o.ActiveTurnId = all.ActiveTurnId
 	o.EntryClusterName = all.EntryClusterName
 	if all.AgentMode != nil && !all.AgentMode.IsValid() {
 		hasInvalidField = true

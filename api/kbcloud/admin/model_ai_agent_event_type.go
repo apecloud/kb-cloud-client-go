@@ -17,6 +17,7 @@ const (
 	AiAgentEventTypeCloudConversationReady         AiAgentEventType = "cloud.conversation.ready"
 	AiAgentEventTypeCloudStreamConnected           AiAgentEventType = "cloud.stream.connected"
 	AiAgentEventTypeCloudTurnStarted               AiAgentEventType = "cloud.turn.started"
+	AiAgentEventTypeCloudReportUnavailable         AiAgentEventType = "cloud.report.unavailable"
 	AiAgentEventTypeMessageDelta                   AiAgentEventType = "message.delta"
 	AiAgentEventTypeCloudAssistantMessageCompleted AiAgentEventType = "cloud.assistant.message.completed"
 	AiAgentEventTypeReasoningAvailable             AiAgentEventType = "reasoning.available"
@@ -35,6 +36,7 @@ var allowedAiAgentEventTypeEnumValues = []AiAgentEventType{
 	AiAgentEventTypeCloudConversationReady,
 	AiAgentEventTypeCloudStreamConnected,
 	AiAgentEventTypeCloudTurnStarted,
+	AiAgentEventTypeCloudReportUnavailable,
 	AiAgentEventTypeMessageDelta,
 	AiAgentEventTypeCloudAssistantMessageCompleted,
 	AiAgentEventTypeReasoningAvailable,

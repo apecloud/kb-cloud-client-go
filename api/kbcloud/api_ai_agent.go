@@ -202,6 +202,7 @@ func (a *AIAgentApi) BrowseAIAgentTurnActionArtifact(ctx _context.Context, orgNa
 }
 
 // CreateAIAgentConversation Create an AI diagnosis conversation.
+// For report follow-up, supply reportRef and omit entryClusterName and contexts. The reference identifies a fixed execution and does not bind the conversation lifetime to the cluster.
 func (a *AIAgentApi) CreateAIAgentConversation(ctx _context.Context, orgName string, body AiAgentCreateConversationRequest) (AiAgentConversation, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost
@@ -259,7 +260,7 @@ func (a *AIAgentApi) CreateAIAgentConversation(ctx _context.Context, orgName str
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 500 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 422 || localVarHTTPResponse.StatusCode == 500 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -282,13 +283,48 @@ func (a *AIAgentApi) CreateAIAgentConversation(ctx _context.Context, orgName str
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+// DeleteAIAgentConversationOptionalParameters holds optional parameters for DeleteAIAgentConversation.
+type DeleteAIAgentConversationOptionalParameters struct {
+	Force          *bool
+	ExpectedTurnId *string
+}
+
+// NewDeleteAIAgentConversationOptionalParameters creates an empty struct for parameters.
+func NewDeleteAIAgentConversationOptionalParameters() *DeleteAIAgentConversationOptionalParameters {
+	this := DeleteAIAgentConversationOptionalParameters{}
+	return &this
+}
+
+// WithForce sets the corresponding parameter name and returns the struct.
+func (r *DeleteAIAgentConversationOptionalParameters) WithForce(force bool) *DeleteAIAgentConversationOptionalParameters {
+	r.Force = &force
+	return r
+}
+
+// WithExpectedTurnId sets the corresponding parameter name and returns the struct.
+func (r *DeleteAIAgentConversationOptionalParameters) WithExpectedTurnId(expectedTurnId string) *DeleteAIAgentConversationOptionalParameters {
+	r.ExpectedTurnId = &expectedTurnId
+	return r
+}
+
 // DeleteAIAgentConversation Delete an AI diagnosis conversation.
-func (a *AIAgentApi) DeleteAIAgentConversation(ctx _context.Context, orgName string, conversationId string) (AiAgentDeleteConversationResponse, *_nethttp.Response, error) {
+// Active conversations require explicit force and the observed activeTurnId.
+// A stale turn returns 409. Force deletion removes the conversation from Cloud
+// even if the runtime cannot be stopped or its session cannot be deleted.
+func (a *AIAgentApi) DeleteAIAgentConversation(ctx _context.Context, orgName string, conversationId string, o ...DeleteAIAgentConversationOptionalParameters) (AiAgentDeleteConversationResponse, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodDelete
 		localVarPostBody    interface{}
 		localVarReturnValue AiAgentDeleteConversationResponse
+		optionalParams      DeleteAIAgentConversationOptionalParameters
 	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type DeleteAIAgentConversationOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
 
 	// Add api info to context
 	apiInfo := common.APIInfo{
@@ -311,6 +347,12 @@ func (a *AIAgentApi) DeleteAIAgentConversation(ctx _context.Context, orgName str
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
+	if optionalParams.Force != nil {
+		localVarQueryParams.Add("force", common.ParameterToString(*optionalParams.Force, ""))
+	}
+	if optionalParams.ExpectedTurnId != nil {
+		localVarQueryParams.Add("expectedTurnId", common.ParameterToString(*optionalParams.ExpectedTurnId, ""))
+	}
 	localVarHeaderParams["Accept"] = "application/json"
 
 	common.SetAuthKeys(
@@ -457,6 +499,85 @@ func (a *AIAgentApi) GetAIAgentConversation(ctx _context.Context, orgName string
 	}
 
 	localVarPath := localBasePath + "/api/v1/organizations/{orgName}/ai-agent/conversations/{conversationId}"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"conversationId"+"}", _neturl.PathEscape(common.ParameterToString(conversationId, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 500 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+// GetAIAgentConversationReport Read the bound diagnosis after checking current report permissions.
+func (a *AIAgentApi) GetAIAgentConversationReport(ctx _context.Context, orgName string, conversationId string) (AiAgentConversationReport, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue AiAgentConversationReport
+	)
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "AI Agent",
+		OperationID: "getAIAgentConversationReport",
+		Path:        "/api/v1/organizations/{orgName}/ai-agent/conversations/{conversationId}/report",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".AIAgentApi.GetAIAgentConversationReport")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/api/v1/organizations/{orgName}/ai-agent/conversations/{conversationId}/report"
 	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"conversationId"+"}", _neturl.PathEscape(common.ParameterToString(conversationId, "")), -1)
 
@@ -1152,6 +1273,7 @@ func (a *AIAgentApi) RejectAIAgentToolConfirmation(ctx _context.Context, orgName
 }
 
 // SendAIAgentMessage Send a user message and start or continue AI diagnosis.
+// For report follow-up, omit contexts or send an empty array on every turn. Explicit cluster contexts are inherited separately from the report. If the report is no longer accessible, the turn continues without the report and the live event stream emits cloud.report.unavailable.
 func (a *AIAgentApi) SendAIAgentMessage(ctx _context.Context, orgName string, conversationId string, body AiAgentSendMessageRequest) (AiAgentSendMessageResponse, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost

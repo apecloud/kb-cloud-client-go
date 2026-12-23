@@ -7,9 +7,11 @@ package admin
 import "github.com/apecloud/kb-cloud-client-go/api/common"
 
 type AiAgentCreateConversationRequest struct {
-	Title            *string `json:"title,omitempty"`
-	Model            *string `json:"model,omitempty"`
-	EntryClusterName *string `json:"entryClusterName,omitempty"`
+	// A fixed diagnosis execution. Access is checked on creation, read and each turn.
+	ReportRef        *AiAgentReportRef `json:"reportRef,omitempty"`
+	Title            *string           `json:"title,omitempty"`
+	Model            *string           `json:"model,omitempty"`
+	EntryClusterName *string           `json:"entryClusterName,omitempty"`
 	// Optional creation-time context. When entryClusterName is omitted, the
 	// first clusterName here binds the conversation to cluster diagnosis.
 	//
@@ -34,6 +36,34 @@ func NewAiAgentCreateConversationRequest() *AiAgentCreateConversationRequest {
 func NewAiAgentCreateConversationRequestWithDefaults() *AiAgentCreateConversationRequest {
 	this := AiAgentCreateConversationRequest{}
 	return &this
+}
+
+// GetReportRef returns the ReportRef field value if set, zero value otherwise.
+func (o *AiAgentCreateConversationRequest) GetReportRef() AiAgentReportRef {
+	if o == nil || o.ReportRef == nil {
+		var ret AiAgentReportRef
+		return ret
+	}
+	return *o.ReportRef
+}
+
+// GetReportRefOk returns a tuple with the ReportRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AiAgentCreateConversationRequest) GetReportRefOk() (*AiAgentReportRef, bool) {
+	if o == nil || o.ReportRef == nil {
+		return nil, false
+	}
+	return o.ReportRef, true
+}
+
+// HasReportRef returns a boolean if a field has been set.
+func (o *AiAgentCreateConversationRequest) HasReportRef() bool {
+	return o != nil && o.ReportRef != nil
+}
+
+// SetReportRef gets a reference to the given AiAgentReportRef and assigns it to the ReportRef field.
+func (o *AiAgentCreateConversationRequest) SetReportRef(v AiAgentReportRef) {
+	o.ReportRef = &v
 }
 
 // GetTitle returns the Title field value if set, zero value otherwise.
@@ -154,6 +184,9 @@ func (o AiAgentCreateConversationRequest) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.ReportRef != nil {
+		toSerialize["reportRef"] = o.ReportRef
+	}
 	if o.Title != nil {
 		toSerialize["title"] = o.Title
 	}
@@ -176,20 +209,27 @@ func (o AiAgentCreateConversationRequest) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *AiAgentCreateConversationRequest) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Title            *string        `json:"title,omitempty"`
-		Model            *string        `json:"model,omitempty"`
-		EntryClusterName *string        `json:"entryClusterName,omitempty"`
-		Contexts         []AiAgentScope `json:"contexts,omitempty"`
+		ReportRef        *AiAgentReportRef `json:"reportRef,omitempty"`
+		Title            *string           `json:"title,omitempty"`
+		Model            *string           `json:"model,omitempty"`
+		EntryClusterName *string           `json:"entryClusterName,omitempty"`
+		Contexts         []AiAgentScope    `json:"contexts,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"title", "model", "entryClusterName", "contexts"})
+		common.DeleteKeys(additionalProperties, &[]string{"reportRef", "title", "model", "entryClusterName", "contexts"})
 	} else {
 		return err
 	}
+
+	hasInvalidField := false
+	if all.ReportRef != nil && all.ReportRef.UnparsedObject != nil && o.UnparsedObject == nil {
+		hasInvalidField = true
+	}
+	o.ReportRef = all.ReportRef
 	o.Title = all.Title
 	o.Model = all.Model
 	o.EntryClusterName = all.EntryClusterName
@@ -197,6 +237,10 @@ func (o *AiAgentCreateConversationRequest) UnmarshalJSON(bytes []byte) (err erro
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties
+	}
+
+	if hasInvalidField {
+		return common.Unmarshal(bytes, &o.UnparsedObject)
 	}
 
 	return nil
