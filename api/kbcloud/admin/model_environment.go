@@ -44,8 +44,8 @@ type Environment struct {
 	State EnvironmentState `json:"state"`
 	// Type of this environment
 	Type EnvironmentType `json:"type"`
-	// Configuration to provision infrastructure for this environment
-	ProvisionConfig ProvisionConfig `json:"provisionConfig"`
+	// Registration and applicable infrastructure settings.
+	ProvisionConfig ProvisionInfo `json:"provisionConfig"`
 	// cluster instance autohealing process config
 	AutohealingConfig *AutohealingConfig `json:"autohealingConfig,omitempty"`
 	// CreatedAt is a timestamp representing the server time when this object was created. It is not guaranteed to be set in happens-before order across separate operations. Clients may not set this value. It is represented in RFC3339 form and is in UTC. Populated by the system. Read-only. Null for lists
@@ -76,7 +76,7 @@ type Environment struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewEnvironment(provider string, region string, availabilityZones []string, displayName string, id uuid.UUID, name string, organizations []string, state EnvironmentState, typeVar EnvironmentType, provisionConfig ProvisionConfig, createdAt time.Time, updatedAt time.Time, ipPoolProviders []IpPoolProvider) *Environment {
+func NewEnvironment(provider string, region string, availabilityZones []string, displayName string, id uuid.UUID, name string, organizations []string, state EnvironmentState, typeVar EnvironmentType, provisionConfig ProvisionInfo, createdAt time.Time, updatedAt time.Time, ipPoolProviders []IpPoolProvider) *Environment {
 	this := Environment{}
 	this.Provider = provider
 	this.Region = region
@@ -496,9 +496,9 @@ func (o *Environment) SetType(v EnvironmentType) {
 }
 
 // GetProvisionConfig returns the ProvisionConfig field value.
-func (o *Environment) GetProvisionConfig() ProvisionConfig {
+func (o *Environment) GetProvisionConfig() ProvisionInfo {
 	if o == nil {
-		var ret ProvisionConfig
+		var ret ProvisionInfo
 		return ret
 	}
 	return o.ProvisionConfig
@@ -506,7 +506,7 @@ func (o *Environment) GetProvisionConfig() ProvisionConfig {
 
 // GetProvisionConfigOk returns a tuple with the ProvisionConfig field value
 // and a boolean to check if the value has been set.
-func (o *Environment) GetProvisionConfigOk() (*ProvisionConfig, bool) {
+func (o *Environment) GetProvisionConfigOk() (*ProvisionInfo, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -514,7 +514,7 @@ func (o *Environment) GetProvisionConfigOk() (*ProvisionConfig, bool) {
 }
 
 // SetProvisionConfig sets field value.
-func (o *Environment) SetProvisionConfig(v ProvisionConfig) {
+func (o *Environment) SetProvisionConfig(v ProvisionInfo) {
 	o.ProvisionConfig = v
 }
 
@@ -905,7 +905,7 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 		MetricsMonitorEnabled   *bool                    `json:"metricsMonitorEnabled,omitempty"`
 		State                   *EnvironmentState        `json:"state"`
 		Type                    *EnvironmentType         `json:"type"`
-		ProvisionConfig         *ProvisionConfig         `json:"provisionConfig"`
+		ProvisionConfig         *ProvisionInfo           `json:"provisionConfig"`
 		AutohealingConfig       *AutohealingConfig       `json:"autohealingConfig,omitempty"`
 		CreatedAt               *time.Time               `json:"createdAt"`
 		UpdatedAt               *time.Time               `json:"updatedAt"`

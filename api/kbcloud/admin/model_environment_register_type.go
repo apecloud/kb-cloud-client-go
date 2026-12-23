@@ -10,16 +10,18 @@ import (
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
-// EnvironmentRegisterType Configuration for privisoining environment resources
+// EnvironmentRegisterType Registration method for this environment
 type EnvironmentRegisterType string
 
 // List of EnvironmentRegisterType.
 const (
 	EnvironmentRegisterTypeKubeconfig EnvironmentRegisterType = "kubeconfig"
+	EnvironmentRegisterTypeAdl        EnvironmentRegisterType = "adl"
 )
 
 var allowedEnvironmentRegisterTypeEnumValues = []EnvironmentRegisterType{
 	EnvironmentRegisterTypeKubeconfig,
+	EnvironmentRegisterTypeAdl,
 }
 
 // GetAllowedValues returns the list of possible values.

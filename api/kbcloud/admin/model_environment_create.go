@@ -20,7 +20,7 @@ type EnvironmentCreate struct {
 	Type EnvironmentType `json:"type"`
 	// Configuration of resource scheduling for this environment
 	SchedulingConfig *SchedulingConfig `json:"schedulingConfig,omitempty"`
-	// Configuration to provision infrastructure for this environment
+	// Component and nodePool are required only for kubeconfig registration.
 	ProvisionConfig ProvisionConfig `json:"provisionConfig"`
 	// Organizations that have access for this environment
 	Organizations []string `json:"organizations"`

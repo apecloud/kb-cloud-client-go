@@ -33,6 +33,8 @@ type ClusterListItem struct {
 	EnvironmentDisplayName *string `json:"environmentDisplayName,omitempty"`
 	// ID of cluster
 	Id string `json:"id"`
+	// External instance identifier for a managed cluster.
+	ProviderRef *string `json:"providerRef,omitempty"`
 	// Name of cluster. Name must be unique within an Org
 	Name string `json:"name"`
 	// When two clusters have a relationship, parentId records the parent cluster id.Can be empty when there is no relationship
@@ -367,6 +369,34 @@ func (o *ClusterListItem) GetIdOk() (*string, bool) {
 // SetId sets field value.
 func (o *ClusterListItem) SetId(v string) {
 	o.Id = v
+}
+
+// GetProviderRef returns the ProviderRef field value if set, zero value otherwise.
+func (o *ClusterListItem) GetProviderRef() string {
+	if o == nil || o.ProviderRef == nil {
+		var ret string
+		return ret
+	}
+	return *o.ProviderRef
+}
+
+// GetProviderRefOk returns a tuple with the ProviderRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ClusterListItem) GetProviderRefOk() (*string, bool) {
+	if o == nil || o.ProviderRef == nil {
+		return nil, false
+	}
+	return o.ProviderRef, true
+}
+
+// HasProviderRef returns a boolean if a field has been set.
+func (o *ClusterListItem) HasProviderRef() bool {
+	return o != nil && o.ProviderRef != nil
+}
+
+// SetProviderRef gets a reference to the given string and assigns it to the ProviderRef field.
+func (o *ClusterListItem) SetProviderRef(v string) {
+	o.ProviderRef = &v
 }
 
 // GetName returns the Name field value.
@@ -972,6 +1002,9 @@ func (o ClusterListItem) MarshalJSON() ([]byte, error) {
 		toSerialize["environmentDisplayName"] = o.EnvironmentDisplayName
 	}
 	toSerialize["id"] = o.Id
+	if o.ProviderRef != nil {
+		toSerialize["providerRef"] = o.ProviderRef
+	}
 	toSerialize["name"] = o.Name
 	if o.ParentId.IsSet() {
 		toSerialize["parentId"] = o.ParentId.Get()
@@ -1043,6 +1076,7 @@ func (o *ClusterListItem) UnmarshalJSON(bytes []byte) (err error) {
 		EnvironmentName        *string                `json:"environmentName"`
 		EnvironmentDisplayName *string                `json:"environmentDisplayName,omitempty"`
 		Id                     *string                `json:"id"`
+		ProviderRef            *string                `json:"providerRef,omitempty"`
 		Name                   *string                `json:"name"`
 		ParentId               common.NullableString  `json:"parentId,omitempty"`
 		ParentName             common.NullableString  `json:"parentName,omitempty"`
@@ -1098,7 +1132,7 @@ func (o *ClusterListItem) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"cloudProvider", "cloudRegion", "availabilityZones", "createdAt", "displayName", "engine", "mode", "environmentName", "environmentDisplayName", "id", "name", "parentId", "parentName", "parentDisplayName", "dependencyType", "dependencyLabel", "clusterType", "delay", "status", "terminationPolicy", "updatedAt", "version", "classCode", "storage", "codeShort", "orgName", "project", "tags", "endpoints"})
+		common.DeleteKeys(additionalProperties, &[]string{"cloudProvider", "cloudRegion", "availabilityZones", "createdAt", "displayName", "engine", "mode", "environmentName", "environmentDisplayName", "id", "providerRef", "name", "parentId", "parentName", "parentDisplayName", "dependencyType", "dependencyLabel", "clusterType", "delay", "status", "terminationPolicy", "updatedAt", "version", "classCode", "storage", "codeShort", "orgName", "project", "tags", "endpoints"})
 	} else {
 		return err
 	}
@@ -1114,6 +1148,7 @@ func (o *ClusterListItem) UnmarshalJSON(bytes []byte) (err error) {
 	o.EnvironmentName = *all.EnvironmentName
 	o.EnvironmentDisplayName = all.EnvironmentDisplayName
 	o.Id = *all.Id
+	o.ProviderRef = all.ProviderRef
 	o.Name = *all.Name
 	o.ParentId = all.ParentId
 	o.ParentName = all.ParentName

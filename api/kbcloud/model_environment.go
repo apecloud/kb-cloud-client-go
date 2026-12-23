@@ -20,6 +20,8 @@ type Environment struct {
 	Region string `json:"region"`
 	// Availability Zones
 	AvailabilityZones []string `json:"availabilityZones"`
+	// Registration method for this environment
+	RegisterType *EnvironmentRegisterType `json:"registerType,omitempty"`
 	// Configuration of networking for this environment
 	NetworkConfig *NetworkConfig `json:"networkConfig,omitempty"`
 	// Log query backend configured for this environment.
@@ -52,8 +54,8 @@ type Environment struct {
 	IpPoolProviders []IpPoolProvider `json:"ipPoolProviders"`
 	// namespace info for environment
 	Namespaces []string `json:"namespaces,omitempty"`
-	// the default storageClass for the environment
-	DefaultStorageClass string `json:"defaultStorageClass"`
+	// The default storage class. Only guaranteed for kubeconfig environments.
+	DefaultStorageClass *string `json:"defaultStorageClass,omitempty"`
 	// Cluster operation validation policy, such as create, hscale, vscale, etc.
 	ClusterValidationPolicy *ClusterValidationPolicy `json:"clusterValidationPolicy,omitempty"`
 	// Architecture of the environment data plane nodes (arm64, amd64, or multiarch for multiple architectures)
@@ -67,7 +69,7 @@ type Environment struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewEnvironment(provider string, region string, availabilityZones []string, createdAt time.Time, id uuid.UUID, name string, orgName string, state EnvironmentState, typeVar EnvironmentType, updatedAt time.Time, ipPoolProviders []IpPoolProvider, defaultStorageClass string) *Environment {
+func NewEnvironment(provider string, region string, availabilityZones []string, createdAt time.Time, id uuid.UUID, name string, orgName string, state EnvironmentState, typeVar EnvironmentType, updatedAt time.Time, ipPoolProviders []IpPoolProvider) *Environment {
 	this := Environment{}
 	this.Provider = provider
 	this.Region = region
@@ -80,7 +82,6 @@ func NewEnvironment(provider string, region string, availabilityZones []string, 
 	this.Type = typeVar
 	this.UpdatedAt = updatedAt
 	this.IpPoolProviders = ipPoolProviders
-	this.DefaultStorageClass = defaultStorageClass
 	var clusterValidationPolicy ClusterValidationPolicy = ClusterValidationPolicyValidateOnly
 	this.ClusterValidationPolicy = &clusterValidationPolicy
 	return &this
@@ -165,6 +166,34 @@ func (o *Environment) GetAvailabilityZonesOk() (*[]string, bool) {
 // SetAvailabilityZones sets field value.
 func (o *Environment) SetAvailabilityZones(v []string) {
 	o.AvailabilityZones = v
+}
+
+// GetRegisterType returns the RegisterType field value if set, zero value otherwise.
+func (o *Environment) GetRegisterType() EnvironmentRegisterType {
+	if o == nil || o.RegisterType == nil {
+		var ret EnvironmentRegisterType
+		return ret
+	}
+	return *o.RegisterType
+}
+
+// GetRegisterTypeOk returns a tuple with the RegisterType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Environment) GetRegisterTypeOk() (*EnvironmentRegisterType, bool) {
+	if o == nil || o.RegisterType == nil {
+		return nil, false
+	}
+	return o.RegisterType, true
+}
+
+// HasRegisterType returns a boolean if a field has been set.
+func (o *Environment) HasRegisterType() bool {
+	return o != nil && o.RegisterType != nil
+}
+
+// SetRegisterType gets a reference to the given EnvironmentRegisterType and assigns it to the RegisterType field.
+func (o *Environment) SetRegisterType(v EnvironmentRegisterType) {
+	o.RegisterType = &v
 }
 
 // GetNetworkConfig returns the NetworkConfig field value if set, zero value otherwise.
@@ -575,27 +604,32 @@ func (o *Environment) SetNamespaces(v []string) {
 	o.Namespaces = v
 }
 
-// GetDefaultStorageClass returns the DefaultStorageClass field value.
+// GetDefaultStorageClass returns the DefaultStorageClass field value if set, zero value otherwise.
 func (o *Environment) GetDefaultStorageClass() string {
-	if o == nil {
+	if o == nil || o.DefaultStorageClass == nil {
 		var ret string
 		return ret
 	}
-	return o.DefaultStorageClass
+	return *o.DefaultStorageClass
 }
 
-// GetDefaultStorageClassOk returns a tuple with the DefaultStorageClass field value
+// GetDefaultStorageClassOk returns a tuple with the DefaultStorageClass field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *Environment) GetDefaultStorageClassOk() (*string, bool) {
-	if o == nil {
+	if o == nil || o.DefaultStorageClass == nil {
 		return nil, false
 	}
-	return &o.DefaultStorageClass, true
+	return o.DefaultStorageClass, true
 }
 
-// SetDefaultStorageClass sets field value.
+// HasDefaultStorageClass returns a boolean if a field has been set.
+func (o *Environment) HasDefaultStorageClass() bool {
+	return o != nil && o.DefaultStorageClass != nil
+}
+
+// SetDefaultStorageClass gets a reference to the given string and assigns it to the DefaultStorageClass field.
 func (o *Environment) SetDefaultStorageClass(v string) {
-	o.DefaultStorageClass = v
+	o.DefaultStorageClass = &v
 }
 
 // GetClusterValidationPolicy returns the ClusterValidationPolicy field value if set, zero value otherwise.
@@ -663,6 +697,9 @@ func (o Environment) MarshalJSON() ([]byte, error) {
 	toSerialize["provider"] = o.Provider
 	toSerialize["region"] = o.Region
 	toSerialize["availabilityZones"] = o.AvailabilityZones
+	if o.RegisterType != nil {
+		toSerialize["registerType"] = o.RegisterType
+	}
 	if o.NetworkConfig != nil {
 		toSerialize["networkConfig"] = o.NetworkConfig
 	}
@@ -703,7 +740,9 @@ func (o Environment) MarshalJSON() ([]byte, error) {
 	if o.Namespaces != nil {
 		toSerialize["namespaces"] = o.Namespaces
 	}
-	toSerialize["defaultStorageClass"] = o.DefaultStorageClass
+	if o.DefaultStorageClass != nil {
+		toSerialize["defaultStorageClass"] = o.DefaultStorageClass
+	}
 	if o.ClusterValidationPolicy != nil {
 		toSerialize["clusterValidationPolicy"] = o.ClusterValidationPolicy
 	}
@@ -723,6 +762,7 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 		Provider                *string                  `json:"provider"`
 		Region                  *string                  `json:"region"`
 		AvailabilityZones       *[]string                `json:"availabilityZones"`
+		RegisterType            *EnvironmentRegisterType `json:"registerType,omitempty"`
 		NetworkConfig           *NetworkConfig           `json:"networkConfig,omitempty"`
 		LogBackend              *LogBackendType          `json:"logBackend,omitempty"`
 		CreatedAt               *time.Time               `json:"createdAt"`
@@ -739,7 +779,7 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 		KbVersion               *string                  `json:"kbVersion,omitempty"`
 		IpPoolProviders         *[]IpPoolProvider        `json:"ipPoolProviders"`
 		Namespaces              []string                 `json:"namespaces,omitempty"`
-		DefaultStorageClass     *string                  `json:"defaultStorageClass"`
+		DefaultStorageClass     *string                  `json:"defaultStorageClass,omitempty"`
 		ClusterValidationPolicy *ClusterValidationPolicy `json:"clusterValidationPolicy,omitempty"`
 		Architecture            *EnvironmentArchitecture `json:"architecture,omitempty"`
 	}{}
@@ -779,12 +819,9 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 	if all.IpPoolProviders == nil {
 		return fmt.Errorf("required field ipPoolProviders missing")
 	}
-	if all.DefaultStorageClass == nil {
-		return fmt.Errorf("required field defaultStorageClass missing")
-	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"provider", "region", "availabilityZones", "networkConfig", "logBackend", "createdAt", "description", "displayName", "id", "name", "orgName", "state", "type", "updatedAt", "imageRegistry", "extraInfo", "kbVersion", "ipPoolProviders", "namespaces", "defaultStorageClass", "clusterValidationPolicy", "architecture"})
+		common.DeleteKeys(additionalProperties, &[]string{"provider", "region", "availabilityZones", "registerType", "networkConfig", "logBackend", "createdAt", "description", "displayName", "id", "name", "orgName", "state", "type", "updatedAt", "imageRegistry", "extraInfo", "kbVersion", "ipPoolProviders", "namespaces", "defaultStorageClass", "clusterValidationPolicy", "architecture"})
 	} else {
 		return err
 	}
@@ -793,6 +830,11 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 	o.Provider = *all.Provider
 	o.Region = *all.Region
 	o.AvailabilityZones = *all.AvailabilityZones
+	if all.RegisterType != nil && !all.RegisterType.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.RegisterType = all.RegisterType
+	}
 	if all.NetworkConfig != nil && all.NetworkConfig.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
 	}
@@ -824,7 +866,7 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 	o.KbVersion = all.KbVersion
 	o.IpPoolProviders = *all.IpPoolProviders
 	o.Namespaces = all.Namespaces
-	o.DefaultStorageClass = *all.DefaultStorageClass
+	o.DefaultStorageClass = all.DefaultStorageClass
 	if all.ClusterValidationPolicy != nil && !all.ClusterValidationPolicy.IsValid() {
 		hasInvalidField = true
 	} else {

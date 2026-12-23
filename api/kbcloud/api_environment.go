@@ -257,14 +257,21 @@ func (a *EnvironmentApi) ListEnvNodeZone(ctx _context.Context, orgName string, e
 
 // ListEnvironmentOptionalParameters holds optional parameters for ListEnvironment.
 type ListEnvironmentOptionalParameters struct {
-	Engine  *string
-	Version *string
+	RegisterType *EnvironmentRegisterType
+	Engine       *string
+	Version      *string
 }
 
 // NewListEnvironmentOptionalParameters creates an empty struct for parameters.
 func NewListEnvironmentOptionalParameters() *ListEnvironmentOptionalParameters {
 	this := ListEnvironmentOptionalParameters{}
 	return &this
+}
+
+// WithRegisterType sets the corresponding parameter name and returns the struct.
+func (r *ListEnvironmentOptionalParameters) WithRegisterType(registerType EnvironmentRegisterType) *ListEnvironmentOptionalParameters {
+	r.RegisterType = &registerType
+	return r
 }
 
 // WithEngine sets the corresponding parameter name and returns the struct.
@@ -280,7 +287,7 @@ func (r *ListEnvironmentOptionalParameters) WithVersion(version string) *ListEnv
 }
 
 // ListEnvironment List environments.
-// List environments
+// List environments visible to the current organization. The engine and version filters match installed, enabled engines only.
 func (a *EnvironmentApi) ListEnvironment(ctx _context.Context, orgName string, o ...ListEnvironmentOptionalParameters) (EnvironmentList, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
@@ -316,6 +323,9 @@ func (a *EnvironmentApi) ListEnvironment(ctx _context.Context, orgName string, o
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
+	if optionalParams.RegisterType != nil {
+		localVarQueryParams.Add("registerType", common.ParameterToString(*optionalParams.RegisterType, ""))
+	}
 	if optionalParams.Engine != nil {
 		localVarQueryParams.Add("engine", common.ParameterToString(*optionalParams.Engine, ""))
 	}
@@ -349,7 +359,7 @@ func (a *EnvironmentApi) ListEnvironment(ctx _context.Context, orgName string, o
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -624,6 +634,248 @@ func (a *EnvironmentApi) ListNodeGroup(ctx _context.Context, environmentName str
 		}
 		if localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
 			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+// ProxyADLEnvironmentAction Forward an environment action.
+// Submit Action and its RPC form parameters. Unrecognized actions require write permission. Use the dedicated cluster APIs for creation and deletion.
+func (a *EnvironmentApi) ProxyADLEnvironmentAction(ctx _context.Context, orgName string, environmentName string, body map[string]string) (map[string]interface{}, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodPost
+		localVarPostBody    interface{}
+		localVarReturnValue map[string]interface{}
+	)
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "environment",
+		OperationID: "proxyADLEnvironmentAction",
+		Path:        "/api/v1/organizations/{orgName}/environments/{environmentName}/adlProxy",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EnvironmentApi.ProxyADLEnvironmentAction")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/api/v1/organizations/{orgName}/environments/{environmentName}/adlProxy"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"environmentName"+"}", _neturl.PathEscape(common.ParameterToString(environmentName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	localVarHeaderParams["Content-Type"] = "application/x-www-form-urlencoded"
+	localVarHeaderParams["Accept"] = "application/json"
+
+	// body params
+	localVarPostBody = &body
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 409 || localVarHTTPResponse.StatusCode == 500 || localVarHTTPResponse.StatusCode == 503 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+// ProxyADLEnvironmentGetOptionalParameters holds optional parameters for ProxyADLEnvironmentGet.
+type ProxyADLEnvironmentGetOptionalParameters struct {
+	Query   *string
+	Time    *string
+	Start   *string
+	End     *string
+	Step    *string
+	Timeout *string
+}
+
+// NewProxyADLEnvironmentGetOptionalParameters creates an empty struct for parameters.
+func NewProxyADLEnvironmentGetOptionalParameters() *ProxyADLEnvironmentGetOptionalParameters {
+	this := ProxyADLEnvironmentGetOptionalParameters{}
+	return &this
+}
+
+// WithQuery sets the corresponding parameter name and returns the struct.
+func (r *ProxyADLEnvironmentGetOptionalParameters) WithQuery(query string) *ProxyADLEnvironmentGetOptionalParameters {
+	r.Query = &query
+	return r
+}
+
+// WithTime sets the corresponding parameter name and returns the struct.
+func (r *ProxyADLEnvironmentGetOptionalParameters) WithTime(time string) *ProxyADLEnvironmentGetOptionalParameters {
+	r.Time = &time
+	return r
+}
+
+// WithStart sets the corresponding parameter name and returns the struct.
+func (r *ProxyADLEnvironmentGetOptionalParameters) WithStart(start string) *ProxyADLEnvironmentGetOptionalParameters {
+	r.Start = &start
+	return r
+}
+
+// WithEnd sets the corresponding parameter name and returns the struct.
+func (r *ProxyADLEnvironmentGetOptionalParameters) WithEnd(end string) *ProxyADLEnvironmentGetOptionalParameters {
+	r.End = &end
+	return r
+}
+
+// WithStep sets the corresponding parameter name and returns the struct.
+func (r *ProxyADLEnvironmentGetOptionalParameters) WithStep(step string) *ProxyADLEnvironmentGetOptionalParameters {
+	r.Step = &step
+	return r
+}
+
+// WithTimeout sets the corresponding parameter name and returns the struct.
+func (r *ProxyADLEnvironmentGetOptionalParameters) WithTimeout(timeout string) *ProxyADLEnvironmentGetOptionalParameters {
+	r.Timeout = &timeout
+	return r
+}
+
+// ProxyADLEnvironmentGet Forward a GET request to the ADL gateway.
+// Requires environment read permission. The gateway receives the remaining query parameters using the registered environment account. Queries are not scoped to individual clusters.
+func (a *EnvironmentApi) ProxyADLEnvironmentGet(ctx _context.Context, orgName string, environmentName string, path string, o ...ProxyADLEnvironmentGetOptionalParameters) (map[string]interface{}, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue map[string]interface{}
+		optionalParams      ProxyADLEnvironmentGetOptionalParameters
+	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type ProxyADLEnvironmentGetOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "environment",
+		OperationID: "proxyADLEnvironmentGet",
+		Path:        "/api/v1/organizations/{orgName}/environments/{environmentName}/adlProxy",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EnvironmentApi.ProxyADLEnvironmentGet")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/api/v1/organizations/{orgName}/environments/{environmentName}/adlProxy"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"environmentName"+"}", _neturl.PathEscape(common.ParameterToString(environmentName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	localVarQueryParams.Add("path", common.ParameterToString(path, ""))
+	if optionalParams.Query != nil {
+		localVarQueryParams.Add("query", common.ParameterToString(*optionalParams.Query, ""))
+	}
+	if optionalParams.Time != nil {
+		localVarQueryParams.Add("time", common.ParameterToString(*optionalParams.Time, ""))
+	}
+	if optionalParams.Start != nil {
+		localVarQueryParams.Add("start", common.ParameterToString(*optionalParams.Start, ""))
+	}
+	if optionalParams.End != nil {
+		localVarQueryParams.Add("end", common.ParameterToString(*optionalParams.End, ""))
+	}
+	if optionalParams.Step != nil {
+		localVarQueryParams.Add("step", common.ParameterToString(*optionalParams.Step, ""))
+	}
+	if optionalParams.Timeout != nil {
+		localVarQueryParams.Add("timeout", common.ParameterToString(*optionalParams.Timeout, ""))
+	}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 409 || localVarHTTPResponse.StatusCode == 422 || localVarHTTPResponse.StatusCode == 429 || localVarHTTPResponse.StatusCode == 500 || localVarHTTPResponse.StatusCode == 502 || localVarHTTPResponse.StatusCode == 503 || localVarHTTPResponse.StatusCode == 504 {
+			var v map[string]interface{}
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				return localVarReturnValue, localVarHTTPResponse, newErr

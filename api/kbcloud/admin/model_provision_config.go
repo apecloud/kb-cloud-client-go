@@ -10,12 +10,12 @@ import (
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
-// ProvisionConfig Configuration to provision infrastructure for this environment
+// ProvisionConfig Component and nodePool are required only for kubeconfig registration.
 type ProvisionConfig struct {
-	// Register manifest for environment
+	// Register a Kubernetes environment using kubeconfig.
 	Register Register `json:"register"`
 	// Component info in environment
-	Component Component `json:"component"`
+	Component *Component `json:"component,omitempty"`
 	// Create your node plan, and the selected nodes will be used for pod scheduling
 	NodePool []NodePoolNode `json:"nodePool,omitempty"`
 	// Storage config for environment
@@ -33,10 +33,9 @@ type ProvisionConfig struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewProvisionConfig(register Register, component Component) *ProvisionConfig {
+func NewProvisionConfig(register Register) *ProvisionConfig {
 	this := ProvisionConfig{}
 	this.Register = register
-	this.Component = component
 	return &this
 }
 
@@ -71,27 +70,32 @@ func (o *ProvisionConfig) SetRegister(v Register) {
 	o.Register = v
 }
 
-// GetComponent returns the Component field value.
+// GetComponent returns the Component field value if set, zero value otherwise.
 func (o *ProvisionConfig) GetComponent() Component {
-	if o == nil {
+	if o == nil || o.Component == nil {
 		var ret Component
 		return ret
 	}
-	return o.Component
+	return *o.Component
 }
 
-// GetComponentOk returns a tuple with the Component field value
+// GetComponentOk returns a tuple with the Component field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ProvisionConfig) GetComponentOk() (*Component, bool) {
-	if o == nil {
+	if o == nil || o.Component == nil {
 		return nil, false
 	}
-	return &o.Component, true
+	return o.Component, true
 }
 
-// SetComponent sets field value.
+// HasComponent returns a boolean if a field has been set.
+func (o *ProvisionConfig) HasComponent() bool {
+	return o != nil && o.Component != nil
+}
+
+// SetComponent gets a reference to the given Component and assigns it to the Component field.
 func (o *ProvisionConfig) SetComponent(v Component) {
-	o.Component = v
+	o.Component = &v
 }
 
 // GetNodePool returns the NodePool field value if set, zero value otherwise.
@@ -241,7 +245,9 @@ func (o ProvisionConfig) MarshalJSON() ([]byte, error) {
 		return common.Marshal(o.UnparsedObject)
 	}
 	toSerialize["register"] = o.Register
-	toSerialize["component"] = o.Component
+	if o.Component != nil {
+		toSerialize["component"] = o.Component
+	}
 	if o.NodePool != nil {
 		toSerialize["nodePool"] = o.NodePool
 	}
@@ -268,7 +274,7 @@ func (o ProvisionConfig) MarshalJSON() ([]byte, error) {
 func (o *ProvisionConfig) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Register        *Register           `json:"register"`
-		Component       *Component          `json:"component"`
+		Component       *Component          `json:"component,omitempty"`
 		NodePool        []NodePoolNode      `json:"nodePool,omitempty"`
 		Storage         *StorageConfig      `json:"storage,omitempty"`
 		VictoriaMetrics *StaticCluster      `json:"victoriaMetrics,omitempty"`
@@ -280,9 +286,6 @@ func (o *ProvisionConfig) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	if all.Register == nil {
 		return fmt.Errorf("required field register missing")
-	}
-	if all.Component == nil {
-		return fmt.Errorf("required field component missing")
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
@@ -296,10 +299,10 @@ func (o *ProvisionConfig) UnmarshalJSON(bytes []byte) (err error) {
 		hasInvalidField = true
 	}
 	o.Register = *all.Register
-	if all.Component.UnparsedObject != nil && o.UnparsedObject == nil {
+	if all.Component != nil && all.Component.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
 	}
-	o.Component = *all.Component
+	o.Component = all.Component
 	o.NodePool = all.NodePool
 	if all.Storage != nil && all.Storage.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true

@@ -41,13 +41,15 @@ type RecycleBinClusterListItem struct {
 	Storage *string `json:"storage,omitempty"`
 	// Name of the Org
 	OrgName *string `json:"orgName,omitempty"`
-	// state represents whether the cluster has been deleted by a stop opsRequest, and therefore, whether it is in the recycle bin. It is differnt from the Status.Phase of the cluster in k8s.
+	// Current recycle bin state, such as Deleted, Available, or Failed.
 	State string `json:"state"`
+	// Error message reported during recycling or release, if any.
+	ErrorMessage *string `json:"errorMessage,omitempty"`
 	// StoppedAt is a timestamp representing the server time when this object was stopped and moved to the recycle bin.
 	StoppedAt time.Time `json:"stoppedAt"`
 	// CreatedAt is a timestamp representing the server time when this object was created.
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
-	// ExpiredAt is a timestamp representing the server time when this object will be expired, and deleted automatically.
+	// Scheduled automatic deletion time. Omitted when no deletion time is available.
 	ExpiredAt *time.Time `json:"expiredAt,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
@@ -464,6 +466,34 @@ func (o *RecycleBinClusterListItem) SetState(v string) {
 	o.State = v
 }
 
+// GetErrorMessage returns the ErrorMessage field value if set, zero value otherwise.
+func (o *RecycleBinClusterListItem) GetErrorMessage() string {
+	if o == nil || o.ErrorMessage == nil {
+		var ret string
+		return ret
+	}
+	return *o.ErrorMessage
+}
+
+// GetErrorMessageOk returns a tuple with the ErrorMessage field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RecycleBinClusterListItem) GetErrorMessageOk() (*string, bool) {
+	if o == nil || o.ErrorMessage == nil {
+		return nil, false
+	}
+	return o.ErrorMessage, true
+}
+
+// HasErrorMessage returns a boolean if a field has been set.
+func (o *RecycleBinClusterListItem) HasErrorMessage() bool {
+	return o != nil && o.ErrorMessage != nil
+}
+
+// SetErrorMessage gets a reference to the given string and assigns it to the ErrorMessage field.
+func (o *RecycleBinClusterListItem) SetErrorMessage(v string) {
+	o.ErrorMessage = &v
+}
+
 // GetStoppedAt returns the StoppedAt field value.
 func (o *RecycleBinClusterListItem) GetStoppedAt() time.Time {
 	if o == nil {
@@ -580,6 +610,9 @@ func (o RecycleBinClusterListItem) MarshalJSON() ([]byte, error) {
 		toSerialize["orgName"] = o.OrgName
 	}
 	toSerialize["state"] = o.State
+	if o.ErrorMessage != nil {
+		toSerialize["errorMessage"] = o.ErrorMessage
+	}
 	if o.StoppedAt.Nanosecond() == 0 {
 		toSerialize["stoppedAt"] = o.StoppedAt.Format("2006-01-02T15:04:05Z07:00")
 	} else {
@@ -624,6 +657,7 @@ func (o *RecycleBinClusterListItem) UnmarshalJSON(bytes []byte) (err error) {
 		Storage           *string    `json:"storage,omitempty"`
 		OrgName           *string    `json:"orgName,omitempty"`
 		State             *string    `json:"state"`
+		ErrorMessage      *string    `json:"errorMessage,omitempty"`
 		StoppedAt         *time.Time `json:"stoppedAt"`
 		CreatedAt         *time.Time `json:"createdAt,omitempty"`
 		ExpiredAt         *time.Time `json:"expiredAt,omitempty"`
@@ -657,7 +691,7 @@ func (o *RecycleBinClusterListItem) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"cloudProvider", "cloudRegion", "availabilityZones", "displayName", "engine", "mode", "environmentName", "id", "clusterId", "name", "version", "classCode", "storage", "orgName", "state", "stoppedAt", "createdAt", "expiredAt"})
+		common.DeleteKeys(additionalProperties, &[]string{"cloudProvider", "cloudRegion", "availabilityZones", "displayName", "engine", "mode", "environmentName", "id", "clusterId", "name", "version", "classCode", "storage", "orgName", "state", "errorMessage", "stoppedAt", "createdAt", "expiredAt"})
 	} else {
 		return err
 	}
@@ -676,6 +710,7 @@ func (o *RecycleBinClusterListItem) UnmarshalJSON(bytes []byte) (err error) {
 	o.Storage = all.Storage
 	o.OrgName = all.OrgName
 	o.State = *all.State
+	o.ErrorMessage = all.ErrorMessage
 	o.StoppedAt = *all.StoppedAt
 	o.CreatedAt = all.CreatedAt
 	o.ExpiredAt = all.ExpiredAt

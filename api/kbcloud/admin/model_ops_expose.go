@@ -19,8 +19,10 @@ type OpsExpose struct {
 	// Specifies the type of exposure for the KubeBlocks cluster. Internal exposure creates an internal-ro ClusterIP service and requires readonly=true; it is independent of vpc and internet exposure.
 	Type OpsExposeType `json:"type"`
 	// Specifies the type of service for the KubeBlocks cluster.
-	VpcServiceType *OpsExposeVPCServiceType    `json:"vpcServiceType,omitempty"`
-	PortsMapping   []OpsExposePortsMappingItem `json:"portsMapping,omitempty"`
+	VpcServiceType *OpsExposeVPCServiceType `json:"vpcServiceType,omitempty"`
+	// External traffic policy of a Service.
+	ExternalTrafficPolicy *ServiceExternalTrafficPolicy `json:"externalTrafficPolicy,omitempty"`
+	PortsMapping          []OpsExposePortsMappingItem   `json:"portsMapping,omitempty"`
 	// The requested IPv4 or IPv6 address of the LoadBalancer service. If not set, IP addresses will be assigned by the system. For dual-stack MetalLB services, the system allocates the missing address family from the same VIP pool. Only available when vpcServiceType is LoadBalancer.
 	LoadBalancerIp common.NullableString `json:"loadBalancerIP,omitempty"`
 	// The IP pool ID of the LoadBalancer service. If not set, the IP pool will be assigned by the system. All VIPs of a dual-stack MetalLB service are allocated from the same pool. Only available when vpcServiceType is LoadBalancer.
@@ -179,6 +181,34 @@ func (o *OpsExpose) HasVpcServiceType() bool {
 // SetVpcServiceType gets a reference to the given OpsExposeVPCServiceType and assigns it to the VpcServiceType field.
 func (o *OpsExpose) SetVpcServiceType(v OpsExposeVPCServiceType) {
 	o.VpcServiceType = &v
+}
+
+// GetExternalTrafficPolicy returns the ExternalTrafficPolicy field value if set, zero value otherwise.
+func (o *OpsExpose) GetExternalTrafficPolicy() ServiceExternalTrafficPolicy {
+	if o == nil || o.ExternalTrafficPolicy == nil {
+		var ret ServiceExternalTrafficPolicy
+		return ret
+	}
+	return *o.ExternalTrafficPolicy
+}
+
+// GetExternalTrafficPolicyOk returns a tuple with the ExternalTrafficPolicy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OpsExpose) GetExternalTrafficPolicyOk() (*ServiceExternalTrafficPolicy, bool) {
+	if o == nil || o.ExternalTrafficPolicy == nil {
+		return nil, false
+	}
+	return o.ExternalTrafficPolicy, true
+}
+
+// HasExternalTrafficPolicy returns a boolean if a field has been set.
+func (o *OpsExpose) HasExternalTrafficPolicy() bool {
+	return o != nil && o.ExternalTrafficPolicy != nil
+}
+
+// SetExternalTrafficPolicy gets a reference to the given ServiceExternalTrafficPolicy and assigns it to the ExternalTrafficPolicy field.
+func (o *OpsExpose) SetExternalTrafficPolicy(v ServiceExternalTrafficPolicy) {
+	o.ExternalTrafficPolicy = &v
 }
 
 // GetPortsMapping returns the PortsMapping field value if set, zero value otherwise.
@@ -341,6 +371,9 @@ func (o OpsExpose) MarshalJSON() ([]byte, error) {
 	if o.VpcServiceType != nil {
 		toSerialize["vpcServiceType"] = o.VpcServiceType
 	}
+	if o.ExternalTrafficPolicy != nil {
+		toSerialize["externalTrafficPolicy"] = o.ExternalTrafficPolicy
+	}
 	if o.PortsMapping != nil {
 		toSerialize["portsMapping"] = o.PortsMapping
 	}
@@ -363,15 +396,16 @@ func (o OpsExpose) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *OpsExpose) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Component            *string                     `json:"component"`
-		Enable               *bool                       `json:"enable"`
-		Readonly             *bool                       `json:"readonly,omitempty"`
-		Type                 *OpsExposeType              `json:"type"`
-		VpcServiceType       *OpsExposeVPCServiceType    `json:"vpcServiceType,omitempty"`
-		PortsMapping         []OpsExposePortsMappingItem `json:"portsMapping,omitempty"`
-		LoadBalancerIp       common.NullableString       `json:"loadBalancerIP,omitempty"`
-		LoadBalancerIpPoolId common.NullableString       `json:"loadBalancerIPPoolID,omitempty"`
-		Domain               common.NullableString       `json:"domain,omitempty"`
+		Component             *string                       `json:"component"`
+		Enable                *bool                         `json:"enable"`
+		Readonly              *bool                         `json:"readonly,omitempty"`
+		Type                  *OpsExposeType                `json:"type"`
+		VpcServiceType        *OpsExposeVPCServiceType      `json:"vpcServiceType,omitempty"`
+		ExternalTrafficPolicy *ServiceExternalTrafficPolicy `json:"externalTrafficPolicy,omitempty"`
+		PortsMapping          []OpsExposePortsMappingItem   `json:"portsMapping,omitempty"`
+		LoadBalancerIp        common.NullableString         `json:"loadBalancerIP,omitempty"`
+		LoadBalancerIpPoolId  common.NullableString         `json:"loadBalancerIPPoolID,omitempty"`
+		Domain                common.NullableString         `json:"domain,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -387,7 +421,7 @@ func (o *OpsExpose) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"component", "enable", "readonly", "type", "vpcServiceType", "portsMapping", "loadBalancerIP", "loadBalancerIPPoolID", "domain"})
+		common.DeleteKeys(additionalProperties, &[]string{"component", "enable", "readonly", "type", "vpcServiceType", "externalTrafficPolicy", "portsMapping", "loadBalancerIP", "loadBalancerIPPoolID", "domain"})
 	} else {
 		return err
 	}
@@ -405,6 +439,11 @@ func (o *OpsExpose) UnmarshalJSON(bytes []byte) (err error) {
 		hasInvalidField = true
 	} else {
 		o.VpcServiceType = all.VpcServiceType
+	}
+	if all.ExternalTrafficPolicy != nil && !all.ExternalTrafficPolicy.IsValid() {
+		hasInvalidField = true
+	} else {
+		o.ExternalTrafficPolicy = all.ExternalTrafficPolicy
 	}
 	o.PortsMapping = all.PortsMapping
 	o.LoadBalancerIp = all.LoadBalancerIp
