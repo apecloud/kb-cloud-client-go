@@ -16,7 +16,7 @@ type ComponentVersionArchitecture struct {
 	// Supports version patterns: exact version "8.0.33", major version "8.0", version range ">=8.0.30", etc.
 	//
 	Amd64 common.NullableList[string] `json:"amd64,omitempty"`
-	// List of versions that support amd64 architecture. A version listed under both architectures supports both.
+	// List of versions that support arm64 architecture. A version listed under both architectures supports both.
 	// Versions absent from both lists are considered to support all architectures.
 	// Supports version patterns: exact version "8.0.33", major version "8.0", version range ">=8.0.30", etc.
 	//
