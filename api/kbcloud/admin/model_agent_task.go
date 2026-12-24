@@ -12,11 +12,11 @@ import (
 
 // AgentTask one execution of an agent task
 type AgentTask struct {
-	// Unique execution identifier, returned only by listAgentTasks and listAdminAgentTasks.
+	// Unique execution identifier.
 	TaskId *string `json:"taskId,omitempty"`
-	// Organization name, returned only by listAgentTasks and listAdminAgentTasks.
+	// Organization name.
 	OrgName *string `json:"orgName,omitempty"`
-	// Execution creation time, returned only by listAgentTasks and listAdminAgentTasks.
+	// Execution creation time.
 	CreatedAt   *time.Time            `json:"createdAt,omitempty"`
 	Kind        *AgentTaskKind        `json:"kind,omitempty"`
 	SubjectKind *AgentTaskSubjectKind `json:"subjectKind,omitempty"`
