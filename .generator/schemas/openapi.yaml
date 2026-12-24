@@ -12727,6 +12727,53 @@ paths:
         '503':
           $ref: '#/components/responses/503'
       x-codegen-request-body-name: body
+  /api/v1/organizations/{orgName}/agent-tasks/executions:
+    get:
+      tags:
+        - agentTask
+      operationId: listAgentTasks
+      summary: List agent task executions in the organization
+      description: Requires the AI feature. Returns executions shared across the organization for scenarios the caller can read, newest first by creation time and then internal ID. Returns an empty page if no scenarios are readable. Running executions past their deadline count as TimedOut. Trace progress is omitted.
+      parameters:
+        - name: orgName
+          in: path
+          description: name of the Org
+          required: true
+          schema:
+            type: string
+        - name: pageNumber
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+        - name: phase
+          in: query
+          description: Filter by the displayed execution phase
+          schema:
+            $ref: '#/components/schemas/agentTaskPhase'
+      responses:
+        '200':
+          description: Each task includes taskId, orgName and createdAt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentTaskList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
   /api/v1/organizations/{orgName}/agent-tasks/history:
     get:
       tags:
@@ -40284,14 +40331,14 @@ components:
       properties:
         taskId:
           type: string
-          description: Unique execution identifier, returned only by listAdminAgentTasks.
+          description: Unique execution identifier.
         orgName:
           type: string
-          description: Organization name, returned only by listAdminAgentTasks.
+          description: Organization name.
         createdAt:
           type: string
           format: date-time
-          description: Execution creation time, returned only by listAdminAgentTasks.
+          description: Execution creation time.
         kind:
           $ref: '#/components/schemas/agentTaskKind'
         subjectKind:

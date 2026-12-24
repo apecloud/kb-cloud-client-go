@@ -47088,14 +47088,14 @@ components:
       properties:
         taskId:
           type: string
-          description: Unique execution identifier, returned only by listAdminAgentTasks.
+          description: Unique execution identifier.
         orgName:
           type: string
-          description: Organization name, returned only by listAdminAgentTasks.
+          description: Organization name.
         createdAt:
           type: string
           format: date-time
-          description: Execution creation time, returned only by listAdminAgentTasks.
+          description: Execution creation time.
         kind:
           $ref: '#/components/schemas/agentTaskKind'
         subjectKind:

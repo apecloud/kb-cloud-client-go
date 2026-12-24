@@ -80,6 +80,7 @@
 //   - [agentTaskApi.createAgentTask]
 //   - [agentTaskApi.getAgentTask]
 //   - [agentTaskApi.listAgentTaskHistory]
+//   - [agentTaskApi.listAgentTasks]
 //   - [alertApi.alertStatistic]
 //   - [alertApi.batchCheckURLConnectivity]
 //   - [alertConfigApi.getAlertConfig]

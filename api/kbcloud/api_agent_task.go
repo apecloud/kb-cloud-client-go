@@ -311,6 +311,133 @@ func (a *AgentTaskApi) ListAgentTaskHistory(ctx _context.Context, orgName string
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+// ListAgentTasksOptionalParameters holds optional parameters for ListAgentTasks.
+type ListAgentTasksOptionalParameters struct {
+	PageNumber *int32
+	PageSize   *int32
+	Phase      *AgentTaskPhase
+}
+
+// NewListAgentTasksOptionalParameters creates an empty struct for parameters.
+func NewListAgentTasksOptionalParameters() *ListAgentTasksOptionalParameters {
+	this := ListAgentTasksOptionalParameters{}
+	return &this
+}
+
+// WithPageNumber sets the corresponding parameter name and returns the struct.
+func (r *ListAgentTasksOptionalParameters) WithPageNumber(pageNumber int32) *ListAgentTasksOptionalParameters {
+	r.PageNumber = &pageNumber
+	return r
+}
+
+// WithPageSize sets the corresponding parameter name and returns the struct.
+func (r *ListAgentTasksOptionalParameters) WithPageSize(pageSize int32) *ListAgentTasksOptionalParameters {
+	r.PageSize = &pageSize
+	return r
+}
+
+// WithPhase sets the corresponding parameter name and returns the struct.
+func (r *ListAgentTasksOptionalParameters) WithPhase(phase AgentTaskPhase) *ListAgentTasksOptionalParameters {
+	r.Phase = &phase
+	return r
+}
+
+// ListAgentTasks List agent task executions in the organization.
+// Requires the AI feature. Returns executions shared across the organization for scenarios the caller can read, newest first by creation time and then internal ID. Returns an empty page if no scenarios are readable. Running executions past their deadline count as TimedOut. Trace progress is omitted.
+func (a *AgentTaskApi) ListAgentTasks(ctx _context.Context, orgName string, o ...ListAgentTasksOptionalParameters) (AgentTaskList, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue AgentTaskList
+		optionalParams      ListAgentTasksOptionalParameters
+	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type ListAgentTasksOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "agentTask",
+		OperationID: "listAgentTasks",
+		Path:        "/api/v1/organizations/{orgName}/agent-tasks/executions",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".AgentTaskApi.ListAgentTasks")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/api/v1/organizations/{orgName}/agent-tasks/executions"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	if optionalParams.PageNumber != nil {
+		localVarQueryParams.Add("pageNumber", common.ParameterToString(*optionalParams.PageNumber, ""))
+	}
+	if optionalParams.PageSize != nil {
+		localVarQueryParams.Add("pageSize", common.ParameterToString(*optionalParams.PageSize, ""))
+	}
+	if optionalParams.Phase != nil {
+		localVarQueryParams.Add("phase", common.ParameterToString(*optionalParams.Phase, ""))
+	}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 // NewAgentTaskApi Returns NewAgentTaskApi.
 func NewAgentTaskApi(client *common.APIClient) *AgentTaskApi {
 	return &AgentTaskApi{
