@@ -262,9 +262,9 @@ func (a *AgentTaskApi) GetAdminOrgAgentTask(ctx _context.Context, orgName string
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// GetAdminOrgAgentTaskExecution Get a historical diagnosis report by organization and execution ID.
+// GetAgentTaskExecution Get a historical diagnosis report by organization and execution ID.
 // Reads a successful diagnosis using the stored scenario's read policy. Returns 403 for another organization or a denied scenario, and 404 for a missing execution or unavailable conclusion.
-func (a *AgentTaskApi) GetAdminOrgAgentTaskExecution(ctx _context.Context, orgName string, taskId string) (AgentTaskReport, *_nethttp.Response, error) {
+func (a *AgentTaskApi) GetAgentTaskExecution(ctx _context.Context, orgName string, taskId string) (AgentTaskReport, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
 		localVarPostBody    interface{}
@@ -274,13 +274,13 @@ func (a *AgentTaskApi) GetAdminOrgAgentTaskExecution(ctx _context.Context, orgNa
 	// Add api info to context
 	apiInfo := common.APIInfo{
 		Tag:         "agentTask",
-		OperationID: "getAdminOrgAgentTaskExecution",
+		OperationID: "getAgentTaskExecution",
 		Path:        "/admin/v1/organizations/{orgName}/agent-tasks/executions/{taskId}",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
 
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".AgentTaskApi.GetAdminOrgAgentTaskExecution")
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".AgentTaskApi.GetAgentTaskExecution")
 	if err != nil {
 		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}

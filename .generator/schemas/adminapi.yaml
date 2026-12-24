@@ -17804,12 +17804,13 @@ paths:
     get:
       tags:
         - agentTask
-      operationId: getAdminOrgAgentTaskExecution
+      operationId: getAgentTaskExecution
       summary: Get a historical diagnosis report by organization and execution ID
       description: Reads a successful diagnosis using the stored scenario's read policy. Returns 403 for another organization or a denied scenario, and 404 for a missing execution or unavailable conclusion.
       parameters:
         - name: orgName
           in: path
+          description: name of the Org
           required: true
           schema:
             type: string

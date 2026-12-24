@@ -12849,6 +12849,7 @@ paths:
       parameters:
         - name: orgName
           in: path
+          description: name of the Org
           required: true
           schema:
             type: string

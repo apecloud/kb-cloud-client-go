@@ -105,7 +105,7 @@
 //   - [agentTaskApi.createAdminOrgAgentTask]
 //   - [agentTaskApi.getAdminAgentTask]
 //   - [agentTaskApi.getAdminOrgAgentTask]
-//   - [agentTaskApi.getAdminOrgAgentTaskExecution]
+//   - [agentTaskApi.getAgentTaskExecution]
 //   - [agentTaskApi.listAdminAgentTaskHistory]
 //   - [agentTaskApi.listAdminAgentTasks]
 //   - [agentTaskApi.listAdminOrgAgentTaskHistory]
