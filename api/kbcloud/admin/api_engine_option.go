@@ -249,7 +249,7 @@ func (a *EngineOptionApi) DeleteEngineOption(ctx _context.Context, engineName st
 	return localVarHTTPResponse, nil
 }
 
-// DeleteEngineScript Permanently delete a withdrawn version without changing existing clusters.
+// DeleteEngineScript Permanently delete a new or withdrawn version without changing existing clusters.
 func (a *EngineOptionApi) DeleteEngineScript(ctx _context.Context, engineName string, scriptId uuid.UUID) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodDelete

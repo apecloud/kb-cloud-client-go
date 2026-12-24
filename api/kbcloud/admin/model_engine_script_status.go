@@ -10,7 +10,7 @@ import (
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
-// EngineScriptStatus New versions must be published before selection. Only withdrawn versions can be deleted.
+// EngineScriptStatus New versions must be published before selection. Only new or withdrawn versions can be deleted.
 type EngineScriptStatus string
 
 // List of EngineScriptStatus.

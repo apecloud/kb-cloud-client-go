@@ -21,7 +21,7 @@ type EngineScript struct {
 	// Version label scoped to the category and filename. Defaults to v1.
 	Version     *string `json:"version,omitempty"`
 	Description *string `json:"description,omitempty"`
-	// New versions must be published before selection. Only withdrawn versions can be deleted.
+	// New versions must be published before selection. Only new or withdrawn versions can be deleted.
 	Status EngineScriptStatus `json:"status"`
 	// UTF-8 byte count
 	Size int64 `json:"size"`

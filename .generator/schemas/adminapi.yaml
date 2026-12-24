@@ -18360,7 +18360,7 @@ paths:
           $ref: '#/components/responses/409'
     delete:
       operationId: deleteEngineScript
-      summary: Permanently delete a withdrawn version without changing existing clusters
+      summary: Permanently delete a new or withdrawn version without changing existing clusters
       tags:
         - engineOption
       parameters:
@@ -49975,7 +49975,7 @@ components:
         - New
         - Published
         - Withdrawn
-      description: New versions must be published before selection. Only withdrawn versions can be deleted.
+      description: New versions must be published before selection. Only new or withdrawn versions can be deleted.
     engineScript:
       type: object
       required:
