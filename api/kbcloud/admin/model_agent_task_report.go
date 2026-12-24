@@ -26,7 +26,7 @@ type AgentTaskReport struct {
 	Narrative string           `json:"narrative"`
 	// validated conclusion of a successful investigation
 	Conclusion AgentTaskConclusion `json:"conclusion"`
-	// True only when the original source cluster can still be verified as live. Historical findings remain readable otherwise.
+	// True when the current logical cluster identified by subjectRef is live and its platform UID matches the Kubernetes object UID. This does not establish that the physical instance is unchanged since diagnosis. Historical findings remain readable when verification fails.
 	SourceAvailable bool `json:"sourceAvailable"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`

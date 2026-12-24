@@ -47135,7 +47135,7 @@ components:
           $ref: '#/components/schemas/agentTaskConclusion'
         sourceAvailable:
           type: boolean
-          description: True only when the original source cluster can still be verified as live. Historical findings remain readable otherwise.
+          description: True when the current logical cluster identified by subjectRef is live and its platform UID matches the Kubernetes object UID. This does not establish that the physical instance is unchanged since diagnosis. Historical findings remain readable when verification fails.
     alertReceiverCategory:
       type: string
       enum:
