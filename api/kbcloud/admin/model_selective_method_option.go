@@ -11,10 +11,12 @@ import (
 )
 
 type SelectiveMethodOption struct {
-	Name                 string                `json:"name"`
-	Description          *LocalizedDescription `json:"description,omitempty"`
-	RestoreTargetRole    *string               `json:"restoreTargetRole,omitempty"`
-	SelectedObjectOption *SelectedObjectOption `json:"selectedObjectOption,omitempty"`
+	Name              string                `json:"name"`
+	Description       *LocalizedDescription `json:"description,omitempty"`
+	RestoreTargetRole *string               `json:"restoreTargetRole,omitempty"`
+	// Configuration for restoring selective objects into target containers, for example mapping source databases to target databases.
+	RestoreToTargetContainer *SelectiveMethodOptionRestoreToTargetContainer `json:"restoreToTargetContainer,omitempty"`
+	SelectedObjectOption     *SelectedObjectOption                          `json:"selectedObjectOption,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -117,6 +119,34 @@ func (o *SelectiveMethodOption) SetRestoreTargetRole(v string) {
 	o.RestoreTargetRole = &v
 }
 
+// GetRestoreToTargetContainer returns the RestoreToTargetContainer field value if set, zero value otherwise.
+func (o *SelectiveMethodOption) GetRestoreToTargetContainer() SelectiveMethodOptionRestoreToTargetContainer {
+	if o == nil || o.RestoreToTargetContainer == nil {
+		var ret SelectiveMethodOptionRestoreToTargetContainer
+		return ret
+	}
+	return *o.RestoreToTargetContainer
+}
+
+// GetRestoreToTargetContainerOk returns a tuple with the RestoreToTargetContainer field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SelectiveMethodOption) GetRestoreToTargetContainerOk() (*SelectiveMethodOptionRestoreToTargetContainer, bool) {
+	if o == nil || o.RestoreToTargetContainer == nil {
+		return nil, false
+	}
+	return o.RestoreToTargetContainer, true
+}
+
+// HasRestoreToTargetContainer returns a boolean if a field has been set.
+func (o *SelectiveMethodOption) HasRestoreToTargetContainer() bool {
+	return o != nil && o.RestoreToTargetContainer != nil
+}
+
+// SetRestoreToTargetContainer gets a reference to the given SelectiveMethodOptionRestoreToTargetContainer and assigns it to the RestoreToTargetContainer field.
+func (o *SelectiveMethodOption) SetRestoreToTargetContainer(v SelectiveMethodOptionRestoreToTargetContainer) {
+	o.RestoreToTargetContainer = &v
+}
+
 // GetSelectedObjectOption returns the SelectedObjectOption field value if set, zero value otherwise.
 func (o *SelectiveMethodOption) GetSelectedObjectOption() SelectedObjectOption {
 	if o == nil || o.SelectedObjectOption == nil {
@@ -158,6 +188,9 @@ func (o SelectiveMethodOption) MarshalJSON() ([]byte, error) {
 	if o.RestoreTargetRole != nil {
 		toSerialize["restoreTargetRole"] = o.RestoreTargetRole
 	}
+	if o.RestoreToTargetContainer != nil {
+		toSerialize["restoreToTargetContainer"] = o.RestoreToTargetContainer
+	}
 	if o.SelectedObjectOption != nil {
 		toSerialize["selectedObjectOption"] = o.SelectedObjectOption
 	}
@@ -171,10 +204,11 @@ func (o SelectiveMethodOption) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *SelectiveMethodOption) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Name                 *string               `json:"name"`
-		Description          *LocalizedDescription `json:"description,omitempty"`
-		RestoreTargetRole    *string               `json:"restoreTargetRole,omitempty"`
-		SelectedObjectOption *SelectedObjectOption `json:"selectedObjectOption,omitempty"`
+		Name                     *string                                        `json:"name"`
+		Description              *LocalizedDescription                          `json:"description,omitempty"`
+		RestoreTargetRole        *string                                        `json:"restoreTargetRole,omitempty"`
+		RestoreToTargetContainer *SelectiveMethodOptionRestoreToTargetContainer `json:"restoreToTargetContainer,omitempty"`
+		SelectedObjectOption     *SelectedObjectOption                          `json:"selectedObjectOption,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -184,7 +218,7 @@ func (o *SelectiveMethodOption) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"name", "description", "restoreTargetRole", "selectedObjectOption"})
+		common.DeleteKeys(additionalProperties, &[]string{"name", "description", "restoreTargetRole", "restoreToTargetContainer", "selectedObjectOption"})
 	} else {
 		return err
 	}
@@ -196,6 +230,10 @@ func (o *SelectiveMethodOption) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	o.Description = all.Description
 	o.RestoreTargetRole = all.RestoreTargetRole
+	if all.RestoreToTargetContainer != nil && all.RestoreToTargetContainer.UnparsedObject != nil && o.UnparsedObject == nil {
+		hasInvalidField = true
+	}
+	o.RestoreToTargetContainer = all.RestoreToTargetContainer
 	if all.SelectedObjectOption != nil && all.SelectedObjectOption.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
 	}

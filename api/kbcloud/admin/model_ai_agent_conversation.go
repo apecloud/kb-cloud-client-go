@@ -12,7 +12,9 @@ import (
 )
 
 type AiAgentConversation struct {
-	ConversationId   string               `json:"conversationId"`
+	ConversationId string `json:"conversationId"`
+	// Identifies the active turn for conditional force deletion.
+	ActiveTurnId     *string              `json:"activeTurnId,omitempty"`
 	EntryClusterName *string              `json:"entryClusterName,omitempty"`
 	AgentMode        *AiAgentMode         `json:"agentMode,omitempty"`
 	AgentProfile     *AiAgentProfile      `json:"agent_profile,omitempty"`
@@ -73,6 +75,34 @@ func (o *AiAgentConversation) GetConversationIdOk() (*string, bool) {
 // SetConversationId sets field value.
 func (o *AiAgentConversation) SetConversationId(v string) {
 	o.ConversationId = v
+}
+
+// GetActiveTurnId returns the ActiveTurnId field value if set, zero value otherwise.
+func (o *AiAgentConversation) GetActiveTurnId() string {
+	if o == nil || o.ActiveTurnId == nil {
+		var ret string
+		return ret
+	}
+	return *o.ActiveTurnId
+}
+
+// GetActiveTurnIdOk returns a tuple with the ActiveTurnId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AiAgentConversation) GetActiveTurnIdOk() (*string, bool) {
+	if o == nil || o.ActiveTurnId == nil {
+		return nil, false
+	}
+	return o.ActiveTurnId, true
+}
+
+// HasActiveTurnId returns a boolean if a field has been set.
+func (o *AiAgentConversation) HasActiveTurnId() bool {
+	return o != nil && o.ActiveTurnId != nil
+}
+
+// SetActiveTurnId gets a reference to the given string and assigns it to the ActiveTurnId field.
+func (o *AiAgentConversation) SetActiveTurnId(v string) {
+	o.ActiveTurnId = &v
 }
 
 // GetEntryClusterName returns the EntryClusterName field value if set, zero value otherwise.
@@ -403,6 +433,9 @@ func (o AiAgentConversation) MarshalJSON() ([]byte, error) {
 		return common.Marshal(o.UnparsedObject)
 	}
 	toSerialize["conversationId"] = o.ConversationId
+	if o.ActiveTurnId != nil {
+		toSerialize["activeTurnId"] = o.ActiveTurnId
+	}
 	if o.EntryClusterName != nil {
 		toSerialize["entryClusterName"] = o.EntryClusterName
 	}
@@ -452,6 +485,7 @@ func (o AiAgentConversation) MarshalJSON() ([]byte, error) {
 func (o *AiAgentConversation) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		ConversationId   *string                    `json:"conversationId"`
+		ActiveTurnId     *string                    `json:"activeTurnId,omitempty"`
 		EntryClusterName *string                    `json:"entryClusterName,omitempty"`
 		AgentMode        *AiAgentMode               `json:"agentMode,omitempty"`
 		AgentProfile     *AiAgentProfile            `json:"agent_profile,omitempty"`
@@ -482,13 +516,14 @@ func (o *AiAgentConversation) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"conversationId", "entryClusterName", "agentMode", "agent_profile", "contextState", "scopeLabel", "title", "status", "runtimeStatus", "model", "createdAt", "updatedAt", "lastMessage"})
+		common.DeleteKeys(additionalProperties, &[]string{"conversationId", "activeTurnId", "entryClusterName", "agentMode", "agent_profile", "contextState", "scopeLabel", "title", "status", "runtimeStatus", "model", "createdAt", "updatedAt", "lastMessage"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
 	o.ConversationId = *all.ConversationId
+	o.ActiveTurnId = all.ActiveTurnId
 	o.EntryClusterName = all.EntryClusterName
 	if all.AgentMode != nil && !all.AgentMode.IsValid() {
 		hasInvalidField = true
