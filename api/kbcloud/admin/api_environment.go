@@ -4435,7 +4435,7 @@ func (a *EnvironmentApi) ProxyADLEnvironmentGet(ctx _context.Context, orgName st
 }
 
 // ProxyAdminADLEnvironmentAction Forward a platform environment action.
-// Submit Action and its RPC form parameters without an organization. Known environment reads require platform environment read permission. All other actions require platform environment write permission. Direct creation and deletion bypass KBE binding and recycle policy.
+// Submit Action and its RPC form parameters without an organization. Known environment reads require platform environment read permission. All other actions require platform environment write permission. Direct creation and deletion bypass the platform's cluster binding and recycle bin policy.
 func (a *EnvironmentApi) ProxyAdminADLEnvironmentAction(ctx _context.Context, environmentName string, body map[string]string) (map[string]interface{}, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost

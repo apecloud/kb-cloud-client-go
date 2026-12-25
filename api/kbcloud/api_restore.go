@@ -489,7 +489,7 @@ func (a *RestoreApi) ListRestores(ctx _context.Context, orgName string) (Restore
 // Restores into the same organization and environment. Track progress with taskId.
 // Full and Logical require BackupSetRef. Use a successful backup from the source cluster.
 // PITR requires TargetTime or TargetLSN.
-// Stopping the KBE task does not cancel the restore.
+// Stopping the tracking task does not cancel the restore in ADL.
 // Permission denials may be nested under error.
 func (a *RestoreApi) RestoreADLCluster(ctx _context.Context, orgName string, clusterName string, body AdlRestoreCreate) (interface{}, *_nethttp.Response, error) {
 	var (

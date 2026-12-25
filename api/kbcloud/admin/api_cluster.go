@@ -90,7 +90,7 @@ func (a *ClusterApi) BatchUpdateClustersGlobal(ctx _context.Context, body Cluste
 }
 
 // CreateADLCluster Create and bind an ADL cluster.
-// Requires cluster:write. KBE checks organization-wide name availability and
+// Requires cluster:write. The platform checks that the cluster name is unique within the organization and
 // sets DBClusterDescription to {orgName}-{clusterName} (2–256 characters).
 // Submit the remaining CreateDBCluster parameters without Action, Version,
 // Format or DBClusterDescription. Only PostgreSQL and MySQL are supported.
@@ -286,6 +286,9 @@ func (r *DeleteADLClusterOptionalParameters) WithForce(force bool) *DeleteADLClu
 // Requires cluster:write. Disable deletion protection separately before submitting.
 // The organization recycle bin policy selects recycling or permanent release.
 // If recycling fails, the request does not fall back to permanent release.
+// On HTTP 204, the cluster status on the platform changes to Deleting if the cluster is still linked to the same ADL instance.
+// For HTTP 503, check the error message. Do not retry if the deletion outcome is unknown
+// or if ADL accepted the deletion but the cluster status update on the platform could not be confirmed.
 // Polling moves the binding into the recycle bin when ADL reports a recycle record, including a failed release. Otherwise it retires the binding only after confirmed absence.
 func (a *ClusterApi) DeleteADLCluster(ctx _context.Context, orgName string, clusterName string, o ...DeleteADLClusterOptionalParameters) (*_nethttp.Response, error) {
 	var (

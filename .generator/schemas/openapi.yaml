@@ -3433,7 +3433,7 @@ paths:
       operationId: createADLCluster
       summary: Create and bind an ADL cluster
       description: |
-        Requires cluster:write. KBE checks organization-wide name availability and
+        Requires cluster:write. The platform checks that the cluster name is unique within the organization and
         sets DBClusterDescription to {orgName}-{clusterName} (2–256 characters).
         Submit the remaining CreateDBCluster parameters without Action, Version,
         Format or DBClusterDescription. Only PostgreSQL and MySQL are supported.
@@ -3470,7 +3470,7 @@ paths:
                   description: Registered ADL environment visible to the organization.
                 clusterName:
                   type: string
-                  description: Organization-unique KBE name safe for a URL path segment.
+                  description: Cluster name, unique within the organization and safe to use as a URL path segment.
                 Engine:
                   type: string
                   description: PostgreSQL or MySQL (case-insensitive).
@@ -3547,7 +3547,7 @@ paths:
           $ref: '#/components/responses/500'
         '503':
           description: |
-            KBE returns APIErrorResponse or, if ADL accepted the backup but local
+            The platform returns APIErrorResponse or, if ADL accepted the backup but local
             tracking failed, BackupId and message. If the outcome is unclear,
             check DescribeBackups. Do not retry automatically.
           content:
@@ -3577,7 +3577,7 @@ paths:
         Restores into the same organization and environment. Track progress with taskId.
         Full and Logical require BackupSetRef. Use a successful backup from the source cluster.
         PITR requires TargetTime or TargetLSN.
-        Stopping the KBE task does not cancel the restore.
+        Stopping the tracking task does not cancel the restore in ADL.
         Permission denials may be nested under error.
       parameters:
         - name: orgName
@@ -3588,7 +3588,7 @@ paths:
         - name: clusterName
           in: path
           required: true
-          description: Source KBE cluster.
+          description: Name of the source cluster within the organization.
           schema:
             type: string
       requestBody:
@@ -3599,7 +3599,7 @@ paths:
               $ref: '#/components/schemas/adlRestoreCreate'
       responses:
         '202':
-          description: Restore accepted. KBE binds the new cluster asynchronously.
+          description: Restore accepted. The platform binds the new cluster asynchronously.
           content:
             application/json:
               schema:
@@ -3667,6 +3667,9 @@ paths:
         Requires cluster:write. Disable deletion protection separately before submitting.
         The organization recycle bin policy selects recycling or permanent release.
         If recycling fails, the request does not fall back to permanent release.
+        On HTTP 204, the cluster status on the platform changes to Deleting if the cluster is still linked to the same ADL instance.
+        For HTTP 503, check the error message. Do not retry if the deletion outcome is unknown
+        or if ADL accepted the deletion but the cluster status update on the platform could not be confirmed.
         Polling moves the binding into the recycle bin when ADL reports a recycle record, including a failed release. Otherwise it retires the binding only after confirmed absence.
       parameters:
         - name: orgName
@@ -3677,7 +3680,7 @@ paths:
         - name: clusterName
           in: path
           required: true
-          description: KBE cluster name within the organization.
+          description: Cluster name within the organization.
           schema:
             type: string
         - name: force
@@ -3688,7 +3691,9 @@ paths:
             default: false
       responses:
         '204':
-          description: Deletion request accepted.
+          description: |
+            ADL accepted the deletion request. If the cluster is no longer linked to the same ADL instance,
+            the platform still returns HTTP 204 without changing the cluster status.
         '400':
           $ref: '#/components/responses/400'
         '401':
@@ -52462,11 +52467,11 @@ components:
     adlGatewayOrKBEError:
       description: |
         The gateway may return this status with its original JSON or binary body.
-        KBE returns APIErrorResponse for invalid requests (400), authentication
+        The platform returns APIErrorResponse for invalid requests (400), authentication
         failures (401), permission denials (403, possibly nested under error),
         missing or invisible environments (404), ambiguous names (409) and
         internal errors (500). Connection failures, redirects and gateway bodies
-        over 32 MiB produce a KBE 503.
+        over 32 MiB cause the platform to return HTTP 503.
       content:
         application/json:
           schema:
