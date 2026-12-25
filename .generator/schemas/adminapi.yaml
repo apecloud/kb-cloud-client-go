@@ -52409,6 +52409,7 @@ components:
       enum:
         - taskflow
         - cr4w
+        - inspection
       description: Scheduler provider
     scheduledTaskLastExecutionStatus:
       type: string
@@ -52454,6 +52455,10 @@ components:
         scope:
           type: string
           description: Scope affected by the task, such as platform, organization, environment, or cluster
+        scopeId:
+          type: string
+          description: ID of the resource within the task scope. Omitted for platform tasks or when unknown.
+          x-nullable: true
         status:
           $ref: '#/components/schemas/scheduledTaskStatus'
         lastRunAt:
