@@ -79,6 +79,7 @@
 //   - [accountApi.updateServiceAccount]
 //   - [agentTaskApi.createAgentTask]
 //   - [agentTaskApi.getAgentTask]
+//   - [agentTaskApi.getAgentTaskExecution]
 //   - [agentTaskApi.listAgentTaskHistory]
 //   - [agentTaskApi.listAgentTasks]
 //   - [alertApi.alertStatistic]
