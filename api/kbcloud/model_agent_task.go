@@ -5,6 +5,7 @@
 package kbcloud
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/apecloud/kb-cloud-client-go/api/common"
@@ -12,12 +13,12 @@ import (
 
 // AgentTask one execution of an agent task
 type AgentTask struct {
-	// Unique execution identifier, returned only by listAdminAgentTasks.
-	TaskId *string `json:"taskId,omitempty"`
-	// Organization name, returned only by listAdminAgentTasks.
-	OrgName *string `json:"orgName,omitempty"`
-	// Execution creation time, returned only by listAdminAgentTasks.
-	CreatedAt   *time.Time            `json:"createdAt,omitempty"`
+	// Unique execution identifier.
+	TaskId string `json:"taskId"`
+	// Organization name.
+	OrgName string `json:"orgName"`
+	// Execution creation time.
+	CreatedAt   time.Time             `json:"createdAt"`
 	Kind        *AgentTaskKind        `json:"kind,omitempty"`
 	SubjectKind *AgentTaskSubjectKind `json:"subjectKind,omitempty"`
 	// Canonical positive decimal platform cluster ID for diagnose_alert and diagnose_inspection.
@@ -52,8 +53,11 @@ type AgentTask struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewAgentTask() *AgentTask {
+func NewAgentTask(taskId string, orgName string, createdAt time.Time) *AgentTask {
 	this := AgentTask{}
+	this.TaskId = taskId
+	this.OrgName = orgName
+	this.CreatedAt = createdAt
 	return &this
 }
 
@@ -65,88 +69,73 @@ func NewAgentTaskWithDefaults() *AgentTask {
 	return &this
 }
 
-// GetTaskId returns the TaskId field value if set, zero value otherwise.
+// GetTaskId returns the TaskId field value.
 func (o *AgentTask) GetTaskId() string {
-	if o == nil || o.TaskId == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.TaskId
+	return o.TaskId
 }
 
-// GetTaskIdOk returns a tuple with the TaskId field value if set, nil otherwise
+// GetTaskIdOk returns a tuple with the TaskId field value
 // and a boolean to check if the value has been set.
 func (o *AgentTask) GetTaskIdOk() (*string, bool) {
-	if o == nil || o.TaskId == nil {
+	if o == nil {
 		return nil, false
 	}
-	return o.TaskId, true
+	return &o.TaskId, true
 }
 
-// HasTaskId returns a boolean if a field has been set.
-func (o *AgentTask) HasTaskId() bool {
-	return o != nil && o.TaskId != nil
-}
-
-// SetTaskId gets a reference to the given string and assigns it to the TaskId field.
+// SetTaskId sets field value.
 func (o *AgentTask) SetTaskId(v string) {
-	o.TaskId = &v
+	o.TaskId = v
 }
 
-// GetOrgName returns the OrgName field value if set, zero value otherwise.
+// GetOrgName returns the OrgName field value.
 func (o *AgentTask) GetOrgName() string {
-	if o == nil || o.OrgName == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.OrgName
+	return o.OrgName
 }
 
-// GetOrgNameOk returns a tuple with the OrgName field value if set, nil otherwise
+// GetOrgNameOk returns a tuple with the OrgName field value
 // and a boolean to check if the value has been set.
 func (o *AgentTask) GetOrgNameOk() (*string, bool) {
-	if o == nil || o.OrgName == nil {
+	if o == nil {
 		return nil, false
 	}
-	return o.OrgName, true
+	return &o.OrgName, true
 }
 
-// HasOrgName returns a boolean if a field has been set.
-func (o *AgentTask) HasOrgName() bool {
-	return o != nil && o.OrgName != nil
-}
-
-// SetOrgName gets a reference to the given string and assigns it to the OrgName field.
+// SetOrgName sets field value.
 func (o *AgentTask) SetOrgName(v string) {
-	o.OrgName = &v
+	o.OrgName = v
 }
 
-// GetCreatedAt returns the CreatedAt field value if set, zero value otherwise.
+// GetCreatedAt returns the CreatedAt field value.
 func (o *AgentTask) GetCreatedAt() time.Time {
-	if o == nil || o.CreatedAt == nil {
+	if o == nil {
 		var ret time.Time
 		return ret
 	}
-	return *o.CreatedAt
+	return o.CreatedAt
 }
 
-// GetCreatedAtOk returns a tuple with the CreatedAt field value if set, nil otherwise
+// GetCreatedAtOk returns a tuple with the CreatedAt field value
 // and a boolean to check if the value has been set.
 func (o *AgentTask) GetCreatedAtOk() (*time.Time, bool) {
-	if o == nil || o.CreatedAt == nil {
+	if o == nil {
 		return nil, false
 	}
-	return o.CreatedAt, true
+	return &o.CreatedAt, true
 }
 
-// HasCreatedAt returns a boolean if a field has been set.
-func (o *AgentTask) HasCreatedAt() bool {
-	return o != nil && o.CreatedAt != nil
-}
-
-// SetCreatedAt gets a reference to the given time.Time and assigns it to the CreatedAt field.
+// SetCreatedAt sets field value.
 func (o *AgentTask) SetCreatedAt(v time.Time) {
-	o.CreatedAt = &v
+	o.CreatedAt = v
 }
 
 // GetKind returns the Kind field value if set, zero value otherwise.
@@ -575,18 +564,12 @@ func (o AgentTask) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
-	if o.TaskId != nil {
-		toSerialize["taskId"] = o.TaskId
-	}
-	if o.OrgName != nil {
-		toSerialize["orgName"] = o.OrgName
-	}
-	if o.CreatedAt != nil {
-		if o.CreatedAt.Nanosecond() == 0 {
-			toSerialize["createdAt"] = o.CreatedAt.Format("2006-01-02T15:04:05Z07:00")
-		} else {
-			toSerialize["createdAt"] = o.CreatedAt.Format("2006-01-02T15:04:05.000Z07:00")
-		}
+	toSerialize["taskId"] = o.TaskId
+	toSerialize["orgName"] = o.OrgName
+	if o.CreatedAt.Nanosecond() == 0 {
+		toSerialize["createdAt"] = o.CreatedAt.Format("2006-01-02T15:04:05Z07:00")
+	} else {
+		toSerialize["createdAt"] = o.CreatedAt.Format("2006-01-02T15:04:05.000Z07:00")
 	}
 	if o.Kind != nil {
 		toSerialize["kind"] = o.Kind
@@ -647,9 +630,9 @@ func (o AgentTask) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *AgentTask) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		TaskId          *string                 `json:"taskId,omitempty"`
-		OrgName         *string                 `json:"orgName,omitempty"`
-		CreatedAt       *time.Time              `json:"createdAt,omitempty"`
+		TaskId          *string                 `json:"taskId"`
+		OrgName         *string                 `json:"orgName"`
+		CreatedAt       *time.Time              `json:"createdAt"`
 		Kind            *AgentTaskKind          `json:"kind,omitempty"`
 		SubjectKind     *AgentTaskSubjectKind   `json:"subjectKind,omitempty"`
 		SubjectRef      *string                 `json:"subjectRef,omitempty"`
@@ -669,6 +652,15 @@ func (o *AgentTask) UnmarshalJSON(bytes []byte) (err error) {
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
+	if all.TaskId == nil {
+		return fmt.Errorf("required field taskId missing")
+	}
+	if all.OrgName == nil {
+		return fmt.Errorf("required field orgName missing")
+	}
+	if all.CreatedAt == nil {
+		return fmt.Errorf("required field createdAt missing")
+	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
 		common.DeleteKeys(additionalProperties, &[]string{"taskId", "orgName", "createdAt", "kind", "subjectKind", "subjectRef", "sourceRef", "subjectName", "phase", "verdict", "scenarioVersion", "triggerKind", "triggerRef", "progress", "conclusion", "narrative", "error", "investigatedAt"})
@@ -677,9 +669,9 @@ func (o *AgentTask) UnmarshalJSON(bytes []byte) (err error) {
 	}
 
 	hasInvalidField := false
-	o.TaskId = all.TaskId
-	o.OrgName = all.OrgName
-	o.CreatedAt = all.CreatedAt
+	o.TaskId = *all.TaskId
+	o.OrgName = *all.OrgName
+	o.CreatedAt = *all.CreatedAt
 	if all.Kind != nil && !all.Kind.IsValid() {
 		hasInvalidField = true
 	} else {

@@ -15,13 +15,15 @@ type ScheduledTaskProvider string
 
 // List of ScheduledTaskProvider.
 const (
-	ScheduledTaskProviderTaskflow ScheduledTaskProvider = "taskflow"
-	ScheduledTaskProviderCr4w     ScheduledTaskProvider = "cr4w"
+	ScheduledTaskProviderTaskflow   ScheduledTaskProvider = "taskflow"
+	ScheduledTaskProviderCr4w       ScheduledTaskProvider = "cr4w"
+	ScheduledTaskProviderInspection ScheduledTaskProvider = "inspection"
 )
 
 var allowedScheduledTaskProviderEnumValues = []ScheduledTaskProvider{
 	ScheduledTaskProviderTaskflow,
 	ScheduledTaskProviderCr4w,
+	ScheduledTaskProviderInspection,
 }
 
 // GetAllowedValues returns the list of possible values.
