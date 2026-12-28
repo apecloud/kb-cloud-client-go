@@ -38612,8 +38612,9 @@ components:
         issuer:
           description: Issuer of the TLS certificates
           $ref: '#/components/schemas/certificateIssuer'
-        serviceName:
-          description: the service name that will be set in certificate SAN
+        addresses:
+          description: Optional DNS names and IPv4 or IPv6 addresses to add to the system certificate. Cluster Service addresses are included automatically. Do not include schemes or ports.
+          maxItems: 128
           type: array
           items:
             type: string
@@ -43078,8 +43079,8 @@ components:
     engineTlsComponentFilter:
       type: object
       description: |
-        Filter client TLS services by exact component name before grouping endpoints by service name.
-        Omitting the filter or leaving both lists empty keeps all services eligible.
+        Select the components and shardings to configure for TLS by logical engine component name.
+        An omitted or empty filter allows all components declared in this engine option. Service selection only affects certificate addresses.
       properties:
         include:
           type: array
@@ -43111,7 +43112,7 @@ components:
         clusterScope:
           type: boolean
           description: |
-            When true, all components in the cluster share the same TLS certificate.
+            When true, all eligible components in the cluster share the same TLS certificate.
             The secret name is cluster-scoped instead of per-component.
             Example: set to true for Redis sentinel where sentinel and redis must use the same TLS.
         supported:
