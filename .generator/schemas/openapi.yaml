@@ -38612,14 +38612,8 @@ components:
         issuer:
           description: Issuer of the TLS certificates
           $ref: '#/components/schemas/certificateIssuer'
-        serviceName:
-          description: Services whose addresses are included in every system certificate. Omit to discover cluster Services automatically.
-          type: array
-          items:
-            type: string
-          x-omitempty: true
-        additionalSANs:
-          description: Additional DNS names and IPv4 or IPv6 addresses for every system certificate, without schemes or ports.
+        addresses:
+          description: Service names, DNS names and IPv4 or IPv6 addresses for every system certificate, without schemes or ports. Matching cluster Services are expanded. If none match, cluster Services are discovered automatically.
           maxItems: 128
           type: array
           items:
