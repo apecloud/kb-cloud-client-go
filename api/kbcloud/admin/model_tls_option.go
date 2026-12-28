@@ -14,8 +14,8 @@ import (
 type TlsOption struct {
 	// certificate issuer
 	Issuer CertificateIssuer `json:"issuer"`
-	// the service name that will be set in certificate SAN
-	ServiceName []string `json:"serviceName,omitempty"`
+	// Optional DNS names and IPv4 or IPv6 addresses to add to the system certificate. Cluster Service addresses are included automatically. Do not include schemes or ports.
+	Addresses []string `json:"addresses,omitempty"`
 	// CA certificate content
 	CaContent *string `json:"caContent,omitempty"`
 	// Certificate content
@@ -70,32 +70,32 @@ func (o *TlsOption) SetIssuer(v CertificateIssuer) {
 	o.Issuer = v
 }
 
-// GetServiceName returns the ServiceName field value if set, zero value otherwise.
-func (o *TlsOption) GetServiceName() []string {
-	if o == nil || o.ServiceName == nil {
+// GetAddresses returns the Addresses field value if set, zero value otherwise.
+func (o *TlsOption) GetAddresses() []string {
+	if o == nil || o.Addresses == nil {
 		var ret []string
 		return ret
 	}
-	return o.ServiceName
+	return o.Addresses
 }
 
-// GetServiceNameOk returns a tuple with the ServiceName field value if set, nil otherwise
+// GetAddressesOk returns a tuple with the Addresses field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *TlsOption) GetServiceNameOk() (*[]string, bool) {
-	if o == nil || o.ServiceName == nil {
+func (o *TlsOption) GetAddressesOk() (*[]string, bool) {
+	if o == nil || o.Addresses == nil {
 		return nil, false
 	}
-	return &o.ServiceName, true
+	return &o.Addresses, true
 }
 
-// HasServiceName returns a boolean if a field has been set.
-func (o *TlsOption) HasServiceName() bool {
-	return o != nil && o.ServiceName != nil
+// HasAddresses returns a boolean if a field has been set.
+func (o *TlsOption) HasAddresses() bool {
+	return o != nil && o.Addresses != nil
 }
 
-// SetServiceName gets a reference to the given []string and assigns it to the ServiceName field.
-func (o *TlsOption) SetServiceName(v []string) {
-	o.ServiceName = v
+// SetAddresses gets a reference to the given []string and assigns it to the Addresses field.
+func (o *TlsOption) SetAddresses(v []string) {
+	o.Addresses = v
 }
 
 // GetCaContent returns the CaContent field value if set, zero value otherwise.
@@ -189,8 +189,8 @@ func (o TlsOption) MarshalJSON() ([]byte, error) {
 		return common.Marshal(o.UnparsedObject)
 	}
 	toSerialize["issuer"] = o.Issuer
-	if o.ServiceName != nil {
-		toSerialize["serviceName"] = o.ServiceName
+	if o.Addresses != nil {
+		toSerialize["addresses"] = o.Addresses
 	}
 	if o.CaContent != nil {
 		toSerialize["caContent"] = o.CaContent
@@ -212,7 +212,7 @@ func (o TlsOption) MarshalJSON() ([]byte, error) {
 func (o *TlsOption) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Issuer             *CertificateIssuer `json:"issuer"`
-		ServiceName        []string           `json:"serviceName,omitempty"`
+		Addresses          []string           `json:"addresses,omitempty"`
 		CaContent          *string            `json:"caContent,omitempty"`
 		CertificateContent *string            `json:"certificateContent,omitempty"`
 		PrivateKeyContent  *string            `json:"privateKeyContent,omitempty"`
@@ -225,7 +225,7 @@ func (o *TlsOption) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"issuer", "serviceName", "caContent", "certificateContent", "privateKeyContent"})
+		common.DeleteKeys(additionalProperties, &[]string{"issuer", "addresses", "caContent", "certificateContent", "privateKeyContent"})
 	} else {
 		return err
 	}
@@ -236,7 +236,7 @@ func (o *TlsOption) UnmarshalJSON(bytes []byte) (err error) {
 	} else {
 		o.Issuer = *all.Issuer
 	}
-	o.ServiceName = all.ServiceName
+	o.Addresses = all.Addresses
 	o.CaContent = all.CaContent
 	o.CertificateContent = all.CertificateContent
 	o.PrivateKeyContent = all.PrivateKeyContent

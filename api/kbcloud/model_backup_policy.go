@@ -16,9 +16,9 @@ type BackupPolicy struct {
 	AutoBackup *bool `json:"autoBackup,omitempty"`
 	// the auto full backup method
 	AutoBackupMethod *string `json:"autoBackupMethod,omitempty"`
-	// the role selected for the auto full backup method when it supports specifying role
+	// Set only when explicitly changing the role of the selected full backup method.
 	AutoBackupMethodRole *string `json:"autoBackupMethodRole,omitempty"`
-	// the selected role for each full backup method that supports specifying role, keyed by backup method name
+	// Effective roles of full backup methods that support role selection, keyed by method name.
 	BackupMethodRoles map[string]string `json:"backupMethodRoles,omitempty"`
 	// specify whether to enable point-in-time recovery
 	PitrEnabled *bool `json:"pitrEnabled,omitempty"`

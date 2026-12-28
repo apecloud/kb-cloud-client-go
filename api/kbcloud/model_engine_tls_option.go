@@ -11,8 +11,8 @@ import (
 )
 
 type EngineTlsOption struct {
-	// Filter client TLS services by exact component name before grouping endpoints by service name.
-	// Omitting the filter or leaving both lists empty keeps all services eligible.
+	// Select the components and shardings to configure for TLS by logical engine component name.
+	// An omitted or empty filter allows all components declared in this engine option. Service selection only affects certificate addresses.
 	//
 	ComponentFilter *EngineTlsComponentFilter `json:"componentFilter,omitempty"`
 	// Component filters keyed by exact cluster service version, including any suffix.
@@ -20,7 +20,7 @@ type EngineTlsOption struct {
 	// Use a restrictive default filter to limit new components to explicitly supported versions.
 	//
 	ComponentFilterByVersion map[string]EngineTlsComponentFilter `json:"componentFilterByVersion,omitempty"`
-	// When true, all components in the cluster share the same TLS certificate.
+	// When true, all eligible components in the cluster share the same TLS certificate.
 	// The secret name is cluster-scoped instead of per-component.
 	// Example: set to true for Redis sentinel where sentinel and redis must use the same TLS.
 	//
