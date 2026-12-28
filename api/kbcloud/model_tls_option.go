@@ -14,7 +14,7 @@ import (
 type TlsOption struct {
 	// certificate issuer
 	Issuer CertificateIssuer `json:"issuer"`
-	// Service names, DNS names and IPv4 or IPv6 addresses for every system certificate, without schemes or ports. Matching cluster Services are expanded. If none match, cluster Services are discovered automatically.
+	// Optional DNS names and IPv4 or IPv6 addresses to add to the system certificate. Cluster Service addresses are included automatically. Do not include schemes or ports.
 	Addresses []string `json:"addresses,omitempty"`
 	// CA certificate content
 	CaContent *string `json:"caContent,omitempty"`

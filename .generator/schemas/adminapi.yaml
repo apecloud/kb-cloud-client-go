@@ -38349,7 +38349,7 @@ components:
           description: Issuer of the TLS certificates
           $ref: '#/components/schemas/certificateIssuer'
         addresses:
-          description: Service names, DNS names and IPv4 or IPv6 addresses for every system certificate, without schemes or ports. Matching cluster Services are expanded. If none match, cluster Services are discovered automatically.
+          description: Optional DNS names and IPv4 or IPv6 addresses to add to the system certificate. Cluster Service addresses are included automatically. Do not include schemes or ports.
           maxItems: 128
           type: array
           items:
