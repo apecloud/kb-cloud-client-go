@@ -11,6 +11,15 @@ import (
 )
 
 type EngineTlsOption struct {
+	// Filter client TLS services by exact component name before grouping endpoints by service name.
+	// Omitting the filter or leaving both lists empty keeps all services eligible.
+	//
+	ComponentFilter *EngineTlsComponentFilter `json:"componentFilter,omitempty"`
+	// Component filters keyed by exact cluster service version, including any suffix.
+	// A matching entry replaces componentFilter. Missing or unknown versions use componentFilter.
+	// Use a restrictive default filter to limit new components to explicitly supported versions.
+	//
+	ComponentFilterByVersion map[string]EngineTlsComponentFilter `json:"componentFilterByVersion,omitempty"`
 	// When true, all components in the cluster share the same TLS certificate.
 	// The secret name is cluster-scoped instead of per-component.
 	// Example: set to true for Redis sentinel where sentinel and redis must use the same TLS.
@@ -46,6 +55,62 @@ func NewEngineTlsOption(supported bool) *EngineTlsOption {
 func NewEngineTlsOptionWithDefaults() *EngineTlsOption {
 	this := EngineTlsOption{}
 	return &this
+}
+
+// GetComponentFilter returns the ComponentFilter field value if set, zero value otherwise.
+func (o *EngineTlsOption) GetComponentFilter() EngineTlsComponentFilter {
+	if o == nil || o.ComponentFilter == nil {
+		var ret EngineTlsComponentFilter
+		return ret
+	}
+	return *o.ComponentFilter
+}
+
+// GetComponentFilterOk returns a tuple with the ComponentFilter field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EngineTlsOption) GetComponentFilterOk() (*EngineTlsComponentFilter, bool) {
+	if o == nil || o.ComponentFilter == nil {
+		return nil, false
+	}
+	return o.ComponentFilter, true
+}
+
+// HasComponentFilter returns a boolean if a field has been set.
+func (o *EngineTlsOption) HasComponentFilter() bool {
+	return o != nil && o.ComponentFilter != nil
+}
+
+// SetComponentFilter gets a reference to the given EngineTlsComponentFilter and assigns it to the ComponentFilter field.
+func (o *EngineTlsOption) SetComponentFilter(v EngineTlsComponentFilter) {
+	o.ComponentFilter = &v
+}
+
+// GetComponentFilterByVersion returns the ComponentFilterByVersion field value if set, zero value otherwise.
+func (o *EngineTlsOption) GetComponentFilterByVersion() map[string]EngineTlsComponentFilter {
+	if o == nil || o.ComponentFilterByVersion == nil {
+		var ret map[string]EngineTlsComponentFilter
+		return ret
+	}
+	return o.ComponentFilterByVersion
+}
+
+// GetComponentFilterByVersionOk returns a tuple with the ComponentFilterByVersion field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EngineTlsOption) GetComponentFilterByVersionOk() (*map[string]EngineTlsComponentFilter, bool) {
+	if o == nil || o.ComponentFilterByVersion == nil {
+		return nil, false
+	}
+	return &o.ComponentFilterByVersion, true
+}
+
+// HasComponentFilterByVersion returns a boolean if a field has been set.
+func (o *EngineTlsOption) HasComponentFilterByVersion() bool {
+	return o != nil && o.ComponentFilterByVersion != nil
+}
+
+// SetComponentFilterByVersion gets a reference to the given map[string]EngineTlsComponentFilter and assigns it to the ComponentFilterByVersion field.
+func (o *EngineTlsOption) SetComponentFilterByVersion(v map[string]EngineTlsComponentFilter) {
+	o.ComponentFilterByVersion = v
 }
 
 // GetClusterScope returns the ClusterScope field value if set, zero value otherwise.
@@ -144,6 +209,12 @@ func (o EngineTlsOption) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.ComponentFilter != nil {
+		toSerialize["componentFilter"] = o.ComponentFilter
+	}
+	if o.ComponentFilterByVersion != nil {
+		toSerialize["componentFilterByVersion"] = o.ComponentFilterByVersion
+	}
 	if o.ClusterScope != nil {
 		toSerialize["clusterScope"] = o.ClusterScope
 	}
@@ -161,9 +232,11 @@ func (o EngineTlsOption) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *EngineTlsOption) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		ClusterScope     *bool                       `json:"clusterScope,omitempty"`
-		Supported        *bool                       `json:"supported"`
-		ExcludedVersions common.NullableList[string] `json:"excludedVersions,omitempty"`
+		ComponentFilter          *EngineTlsComponentFilter           `json:"componentFilter,omitempty"`
+		ComponentFilterByVersion map[string]EngineTlsComponentFilter `json:"componentFilterByVersion,omitempty"`
+		ClusterScope             *bool                               `json:"clusterScope,omitempty"`
+		Supported                *bool                               `json:"supported"`
+		ExcludedVersions         common.NullableList[string]         `json:"excludedVersions,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -173,16 +246,27 @@ func (o *EngineTlsOption) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"clusterScope", "supported", "excludedVersions"})
+		common.DeleteKeys(additionalProperties, &[]string{"componentFilter", "componentFilterByVersion", "clusterScope", "supported", "excludedVersions"})
 	} else {
 		return err
 	}
+
+	hasInvalidField := false
+	if all.ComponentFilter != nil && all.ComponentFilter.UnparsedObject != nil && o.UnparsedObject == nil {
+		hasInvalidField = true
+	}
+	o.ComponentFilter = all.ComponentFilter
+	o.ComponentFilterByVersion = all.ComponentFilterByVersion
 	o.ClusterScope = all.ClusterScope
 	o.Supported = *all.Supported
 	o.ExcludedVersions = all.ExcludedVersions
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties
+	}
+
+	if hasInvalidField {
+		return common.Unmarshal(bytes, &o.UnparsedObject)
 	}
 
 	return nil
