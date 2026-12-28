@@ -14,8 +14,10 @@ import (
 type TlsOption struct {
 	// certificate issuer
 	Issuer CertificateIssuer `json:"issuer"`
-	// the service name that will be set in certificate SAN
+	// Services whose addresses are included in every system certificate. Omit to discover cluster Services automatically.
 	ServiceName []string `json:"serviceName,omitempty"`
+	// Additional DNS names and IPv4 or IPv6 addresses for every system certificate, without schemes or ports.
+	AdditionalSaNs []string `json:"additionalSANs,omitempty"`
 	// CA certificate content
 	CaContent *string `json:"caContent,omitempty"`
 	// Certificate content
@@ -96,6 +98,34 @@ func (o *TlsOption) HasServiceName() bool {
 // SetServiceName gets a reference to the given []string and assigns it to the ServiceName field.
 func (o *TlsOption) SetServiceName(v []string) {
 	o.ServiceName = v
+}
+
+// GetAdditionalSaNs returns the AdditionalSaNs field value if set, zero value otherwise.
+func (o *TlsOption) GetAdditionalSaNs() []string {
+	if o == nil || o.AdditionalSaNs == nil {
+		var ret []string
+		return ret
+	}
+	return o.AdditionalSaNs
+}
+
+// GetAdditionalSaNsOk returns a tuple with the AdditionalSaNs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TlsOption) GetAdditionalSaNsOk() (*[]string, bool) {
+	if o == nil || o.AdditionalSaNs == nil {
+		return nil, false
+	}
+	return &o.AdditionalSaNs, true
+}
+
+// HasAdditionalSaNs returns a boolean if a field has been set.
+func (o *TlsOption) HasAdditionalSaNs() bool {
+	return o != nil && o.AdditionalSaNs != nil
+}
+
+// SetAdditionalSaNs gets a reference to the given []string and assigns it to the AdditionalSaNs field.
+func (o *TlsOption) SetAdditionalSaNs(v []string) {
+	o.AdditionalSaNs = v
 }
 
 // GetCaContent returns the CaContent field value if set, zero value otherwise.
@@ -192,6 +222,9 @@ func (o TlsOption) MarshalJSON() ([]byte, error) {
 	if o.ServiceName != nil {
 		toSerialize["serviceName"] = o.ServiceName
 	}
+	if o.AdditionalSaNs != nil {
+		toSerialize["additionalSANs"] = o.AdditionalSaNs
+	}
 	if o.CaContent != nil {
 		toSerialize["caContent"] = o.CaContent
 	}
@@ -213,6 +246,7 @@ func (o *TlsOption) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Issuer             *CertificateIssuer `json:"issuer"`
 		ServiceName        []string           `json:"serviceName,omitempty"`
+		AdditionalSaNs     []string           `json:"additionalSANs,omitempty"`
 		CaContent          *string            `json:"caContent,omitempty"`
 		CertificateContent *string            `json:"certificateContent,omitempty"`
 		PrivateKeyContent  *string            `json:"privateKeyContent,omitempty"`
@@ -225,7 +259,7 @@ func (o *TlsOption) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"issuer", "serviceName", "caContent", "certificateContent", "privateKeyContent"})
+		common.DeleteKeys(additionalProperties, &[]string{"issuer", "serviceName", "additionalSANs", "caContent", "certificateContent", "privateKeyContent"})
 	} else {
 		return err
 	}
@@ -237,6 +271,7 @@ func (o *TlsOption) UnmarshalJSON(bytes []byte) (err error) {
 		o.Issuer = *all.Issuer
 	}
 	o.ServiceName = all.ServiceName
+	o.AdditionalSaNs = all.AdditionalSaNs
 	o.CaContent = all.CaContent
 	o.CertificateContent = all.CertificateContent
 	o.PrivateKeyContent = all.PrivateKeyContent
