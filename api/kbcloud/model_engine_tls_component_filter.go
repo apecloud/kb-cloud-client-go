@@ -8,8 +8,8 @@ import (
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
-// EngineTlsComponentFilter Filter client TLS services by exact component name before grouping endpoints by service name.
-// Omitting the filter or leaving both lists empty keeps all services eligible.
+// EngineTlsComponentFilter Select the components and shardings to configure for TLS by logical engine component name.
+// An omitted or empty filter allows all components declared in this engine option. Service selection only affects certificate addresses.
 type EngineTlsComponentFilter struct {
 	// Only allow these components. An omitted or empty list allows all components.
 	Include common.NullableList[string] `json:"include,omitempty"`
