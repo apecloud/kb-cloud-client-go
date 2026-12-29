@@ -42,7 +42,10 @@ type Environment struct {
 	MetricsMonitorEnabled *bool `json:"metricsMonitorEnabled,omitempty"`
 	// Output only. State of the Environment resource
 	State EnvironmentState `json:"state"`
-	// Reason from the latest recorded state event for an UNREACHABLE or WARNING environment. Omitted if the event is missing, invalid or inconsistent with the current state. Absence does not imply a healthy environment.
+	// Language-independent diagnostic code, when provided by the state event. Older events may have a stateReason without a code.
+	//
+	StateReasonCode *string `json:"stateReasonCode,omitempty"`
+	// Reason from the latest recorded state event for an UNREACHABLE or WARNING environment. Localized using the Locale header (zh-CN or en-US, default en-US) when possible, otherwise the original diagnostic is returned. Omitted if the event is missing, invalid or inconsistent with the current state. Absence does not imply a healthy environment.
 	//
 	StateReason *string `json:"stateReason,omitempty"`
 	// Event end time when stateReason was recorded, present only with stateReason. Neither this timestamp nor updatedAt indicates the last health check.
@@ -476,6 +479,34 @@ func (o *Environment) GetStateOk() (*EnvironmentState, bool) {
 // SetState sets field value.
 func (o *Environment) SetState(v EnvironmentState) {
 	o.State = v
+}
+
+// GetStateReasonCode returns the StateReasonCode field value if set, zero value otherwise.
+func (o *Environment) GetStateReasonCode() string {
+	if o == nil || o.StateReasonCode == nil {
+		var ret string
+		return ret
+	}
+	return *o.StateReasonCode
+}
+
+// GetStateReasonCodeOk returns a tuple with the StateReasonCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Environment) GetStateReasonCodeOk() (*string, bool) {
+	if o == nil || o.StateReasonCode == nil {
+		return nil, false
+	}
+	return o.StateReasonCode, true
+}
+
+// HasStateReasonCode returns a boolean if a field has been set.
+func (o *Environment) HasStateReasonCode() bool {
+	return o != nil && o.StateReasonCode != nil
+}
+
+// SetStateReasonCode gets a reference to the given string and assigns it to the StateReasonCode field.
+func (o *Environment) SetStateReasonCode(v string) {
+	o.StateReasonCode = &v
 }
 
 // GetStateReason returns the StateReason field value if set, zero value otherwise.
@@ -916,6 +947,9 @@ func (o Environment) MarshalJSON() ([]byte, error) {
 		toSerialize["metricsMonitorEnabled"] = o.MetricsMonitorEnabled
 	}
 	toSerialize["state"] = o.State
+	if o.StateReasonCode != nil {
+		toSerialize["stateReasonCode"] = o.StateReasonCode
+	}
 	if o.StateReason != nil {
 		toSerialize["stateReason"] = o.StateReason
 	}
@@ -983,6 +1017,7 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 		Organizations           *[]string                `json:"organizations"`
 		MetricsMonitorEnabled   *bool                    `json:"metricsMonitorEnabled,omitempty"`
 		State                   *EnvironmentState        `json:"state"`
+		StateReasonCode         *string                  `json:"stateReasonCode,omitempty"`
 		StateReason             *string                  `json:"stateReason,omitempty"`
 		StateReasonRecordedAt   common.NullableTime      `json:"stateReasonRecordedAt,omitempty"`
 		Type                    *EnvironmentType         `json:"type"`
@@ -1043,7 +1078,7 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"taskId", "logBackend", "provider", "region", "availabilityZones", "schedulingConfig", "networkConfig", "description", "displayName", "id", "name", "organizations", "metricsMonitorEnabled", "state", "stateReason", "stateReasonRecordedAt", "type", "provisionConfig", "autohealingConfig", "createdAt", "updatedAt", "extraInfo", "deletePolicy", "clusterValidationPolicy", "architecture", "dns", "slaEnabled", "koordinatorEnabled", "ipPoolProviders"})
+		common.DeleteKeys(additionalProperties, &[]string{"taskId", "logBackend", "provider", "region", "availabilityZones", "schedulingConfig", "networkConfig", "description", "displayName", "id", "name", "organizations", "metricsMonitorEnabled", "state", "stateReasonCode", "stateReason", "stateReasonRecordedAt", "type", "provisionConfig", "autohealingConfig", "createdAt", "updatedAt", "extraInfo", "deletePolicy", "clusterValidationPolicy", "architecture", "dns", "slaEnabled", "koordinatorEnabled", "ipPoolProviders"})
 	} else {
 		return err
 	}
@@ -1077,6 +1112,7 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 	} else {
 		o.State = *all.State
 	}
+	o.StateReasonCode = all.StateReasonCode
 	o.StateReason = all.StateReason
 	o.StateReasonRecordedAt = all.StateReasonRecordedAt
 	if !all.Type.IsValid() {

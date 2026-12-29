@@ -43934,10 +43934,14 @@ components:
           type: boolean
         state:
           $ref: '#/components/schemas/environmentState'
+        stateReasonCode:
+          type: string
+          description: |
+            Language-independent diagnostic code, when provided by the state event. Older events may have a stateReason without a code.
         stateReason:
           type: string
           description: |
-            Reason from the latest recorded state event for an UNREACHABLE or WARNING environment. Omitted if the event is missing, invalid or inconsistent with the current state. Absence does not imply a healthy environment.
+            Reason from the latest recorded state event for an UNREACHABLE or WARNING environment. Localized using the Locale header (zh-CN or en-US, default en-US) when possible, otherwise the original diagnostic is returned. Omitted if the event is missing, invalid or inconsistent with the current state. Absence does not imply a healthy environment.
         stateReasonRecordedAt:
           type: string
           format: date-time
