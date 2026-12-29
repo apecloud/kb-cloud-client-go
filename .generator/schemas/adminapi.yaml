@@ -37103,6 +37103,13 @@ components:
       required:
         - component
       properties:
+        scripts:
+          type: object
+          description: Published script version IDs by slot declared for this mode and component. Select again when restoring a cluster.
+          additionalProperties:
+            type: array
+            items:
+              type: string
         annotations:
           type: object
           additionalProperties:
@@ -47627,6 +47634,21 @@ components:
       enum:
         - '0.9'
         - '1.0'
+    componentScriptOption:
+      type: object
+      required:
+        - volumeName
+      properties:
+        volumeName:
+          type: string
+          description: Name of the ConfigMap volume mounted by the component's addon.
+        category:
+          type: string
+          description: Published script category. An omitted or empty category selects default.
+        title:
+          $ref: '#/components/schemas/localizedDescription'
+        description:
+          $ref: '#/components/schemas/localizedDescription'
     instanceTemplateOp:
       type: string
       description: Operation that can be declared on instanceTemplate.ops.
@@ -47682,6 +47704,11 @@ components:
           type: boolean
         hideOnCreate:
           type: boolean
+        scripts:
+          type: object
+          description: Optional script slots keyed by identifier for this mode and component.
+          additionalProperties:
+            $ref: '#/components/schemas/componentScriptOption'
         instanceTemplate:
           type: object
           description: |
@@ -61580,7 +61607,7 @@ components:
     category:
       name: category
       in: query
-      description: Filter by script category. A script field without a category uses default.
+      description: Filter by script category. A component script without a category uses default.
       schema:
         type: string
     scriptId:

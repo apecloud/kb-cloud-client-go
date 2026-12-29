@@ -13530,7 +13530,7 @@ paths:
     get:
       operationId: listEngineScripts
       summary: List published engine scripts without their contents
-      description: Submit version UUID arrays at the extra paths declared with type script by the selected mode. Each field accepts one version per filename and up to 1 MiB in total. The platform replaces the IDs with an immutable ConfigMap name for the chart.
+      description: Submit version UUID arrays under components[].scripts using the keys declared for the selected mode and component. Each key accepts one version per filename and up to 1 MiB in total. The platform mounts an immutable ConfigMap on that component.
       tags:
         - engineOption
         - shared
@@ -31887,6 +31887,13 @@ components:
       required:
         - component
       properties:
+        scripts:
+          type: object
+          description: Published script version IDs by slot declared for this mode and component. Select again when restoring a cluster.
+          additionalProperties:
+            type: array
+            items:
+              type: string
         annotations:
           type: object
           additionalProperties:
@@ -40974,6 +40981,21 @@ components:
       enum:
         - '0.9'
         - '1.0'
+    componentScriptOption:
+      type: object
+      required:
+        - volumeName
+      properties:
+        volumeName:
+          type: string
+          description: Name of the ConfigMap volume mounted by the component's addon.
+        category:
+          type: string
+          description: Published script category. An omitted or empty category selects default.
+        title:
+          $ref: '#/components/schemas/localizedDescription'
+        description:
+          $ref: '#/components/schemas/localizedDescription'
     instanceTemplateOp:
       type: string
       description: Operation that can be declared on instanceTemplate.ops.
@@ -41029,6 +41051,11 @@ components:
           type: boolean
         hideOnCreate:
           type: boolean
+        scripts:
+          type: object
+          description: Optional script slots keyed by identifier for this mode and component.
+          additionalProperties:
+            $ref: '#/components/schemas/componentScriptOption'
         instanceTemplate:
           type: object
           description: |
@@ -52038,7 +52065,7 @@ components:
     category:
       name: category
       in: query
-      description: Filter by script category. A script field without a category uses default.
+      description: Filter by script category. A component script without a category uses default.
       schema:
         type: string
     dashboardConfigKey:

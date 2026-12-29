@@ -230,7 +230,7 @@ func (r *ListEngineScriptsOptionalParameters) WithCategory(category string) *Lis
 }
 
 // ListEngineScripts List published engine scripts without their contents.
-// Submit version UUID arrays at the extra paths declared with type script by the selected mode. Each field accepts one version per filename and up to 1 MiB in total. The platform replaces the IDs with an immutable ConfigMap name for the chart.
+// Submit version UUID arrays under components[].scripts using the keys declared for the selected mode and component. Each key accepts one version per filename and up to 1 MiB in total. The platform mounts an immutable ConfigMap on that component.
 func (a *EngineOptionApi) ListEngineScripts(ctx _context.Context, engineName string, o ...ListEngineScriptsOptionalParameters) (interface{}, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
