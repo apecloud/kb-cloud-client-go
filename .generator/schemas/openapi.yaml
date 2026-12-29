@@ -4704,6 +4704,95 @@ paths:
         - cluster
         - shared
       x-codegen-request-body-name: body
+  /api/v1/organizations/{orgName}/logs/savedQueries:
+    get:
+      summary: List saved log queries
+      description: List the organization's shared log queries, newest first.
+      operationId: listLogSavedQueries
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+      tags:
+        - clusterLog
+        - shared
+      responses:
+        '200':
+          description: Saved log queries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/logSavedQueryList'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+    post:
+      summary: Create saved log query
+      description: Save a named expression shared across the organization. Only the search expression is saved. Separate filters and the time range are not included. Requires cluster write permission.
+      operationId: createLogSavedQuery
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+      tags:
+        - clusterLog
+        - shared
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/logSavedQueryCreate'
+      responses:
+        '200':
+          description: Created saved log query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/logSavedQuery'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
+  /api/v1/organizations/{orgName}/logs/savedQueries/{queryId}:
+    delete:
+      summary: Delete saved log query
+      description: Users with cluster write permission can delete any saved log query in the organization.
+      operationId: deleteLogSavedQuery
+      parameters:
+        - $ref: '#/components/parameters/orgName'
+        - in: path
+          name: queryId
+          required: true
+          description: Positive decimal query ID returned by the saved query list.
+          schema:
+            type: string
+      tags:
+        - clusterLog
+        - shared
+      responses:
+        '204':
+          description: Saved log query deleted successfully
+          content: {}
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
   /api/v1/organizations/{orgName}/clusters/{clusterName}/logs/retention:
     get:
       summary: Get cluster log retention
@@ -32967,6 +33056,56 @@ components:
         networkMode:
           description: Specify the network mode the cluster transitions to. Defaults to the network mode of the cluster when omitted.
           $ref: '#/components/schemas/networkMode'
+    logSavedQuery:
+      type: object
+      description: Organization-shared saved log query.
+      required:
+        - id
+        - name
+        - query
+        - createdAt
+      properties:
+        id:
+          type: string
+          description: Saved query identifier.
+        name:
+          type: string
+          description: Display name of the saved query.
+        query:
+          type: string
+          description: Pass this value as query with queryMode=expression when searching running or error logs.
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp.
+    logSavedQueryList:
+      type: object
+      description: List of organization-shared saved log queries.
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          x-omitempty: false
+          items:
+            $ref: '#/components/schemas/logSavedQuery'
+    logSavedQueryCreate:
+      type: object
+      description: Request payload for saving an organization-shared log query.
+      required:
+        - name
+        - query
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Display name of the saved query, unique within the organization.
+        query:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          description: Search expression for running or error logs. Use the same syntax as queryMode=expression.
     logRetention:
       type: object
       description: Log retention in days.
@@ -51860,6 +51999,12 @@ components:
         type: boolean
       required: false
       default: true
+    orgName:
+      in: path
+      name: orgName
+      required: true
+      schema:
+        type: string
     rawLogInstanceNames:
       in: query
       name: instanceNames
@@ -51892,12 +52037,6 @@ components:
       in: query
       name: queryMode
       description: 'Set to expression to combine search conditions for running or error logs. Supports message terms or quoted phrases, field filters (text, level, instance, component, filename, template_id with : or =), boolean operators (whitespace/AND, OR, NOT, leading -), and parentheses. Quote phrases or values containing spaces or punctuation (e.g. level:ERROR "connection refused" -instance:"pg-0").'
-      schema:
-        type: string
-    orgName:
-      in: path
-      name: orgName
-      required: true
       schema:
         type: string
     clusterName:
