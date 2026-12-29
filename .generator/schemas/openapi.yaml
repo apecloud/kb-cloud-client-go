@@ -13615,6 +13615,29 @@ paths:
           $ref: '#/components/responses/404'
       tags:
         - engineOption
+  /api/v1/engineOptions/{engineName}/scripts:
+    get:
+      operationId: listPublishedScripts
+      summary: List selectable script versions
+      tags:
+        - engineOption
+      parameters:
+        - $ref: '#/components/parameters/engineName'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/scriptVersionList'
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '422':
+          $ref: '#/components/responses/422'
   /api/v1/engineOptions/{engineName}:
     get:
       description: Get a engineOption detail
@@ -31949,6 +31972,15 @@ components:
       required:
         - component
       properties:
+        scripts:
+          type: object
+          description: Published script version IDs per component slot, supplied only at creation.
+          additionalProperties:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+              format: uuid
         annotations:
           type: object
           additionalProperties:
@@ -41096,6 +41128,24 @@ components:
       enum:
         - '0.9'
         - '1.0'
+    scriptSlot:
+      type: object
+      required:
+        - key
+        - volumeName
+        - title
+      properties:
+        key:
+          type: string
+          pattern: ^[a-zA-Z][a-zA-Z0-9_-]{0,62}$
+        volumeName:
+          type: string
+          description: Existing component volume mount that receives the script files.
+        category:
+          type: string
+          description: Defaults to default.
+        title:
+          $ref: '#/components/schemas/localizedDescription'
     instanceTemplateOp:
       type: string
       description: Operation that can be declared on instanceTemplate.ops.
@@ -41145,6 +41195,14 @@ components:
         - hideEnpoints
         - hideOnCreate
       properties:
+        scripts:
+          type: array
+          x-omitempty: true
+          description: Optional ordered script slots for this component on KubeBlocks 1.0.
+          items:
+            $ref: '#/components/schemas/scriptSlot'
+        scriptDescription:
+          $ref: '#/components/schemas/localizedDescription'
         component:
           type: string
         hideEnpoints:
@@ -43533,6 +43591,51 @@ components:
           description: Items is the list of engineOption objects in the list
           items:
             $ref: '#/components/schemas/engineOption'
+    scriptVersionStatus:
+      type: string
+      enum:
+        - New
+        - Published
+        - Withdrawn
+    scriptVersion:
+      type: object
+      required:
+        - id
+        - name
+        - version
+        - category
+        - status
+        - bytes
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        version:
+          type: string
+        category:
+          type: string
+        status:
+          $ref: '#/components/schemas/scriptVersionStatus'
+        description:
+          type: string
+        bytes:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+    scriptVersionList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/scriptVersion'
     engineLicense:
       type: object
       required:
@@ -51958,6 +52061,12 @@ components:
           schema:
             $ref: '#/components/schemas/APIErrorResponse'
       description: Payload Too Large
+    '422':
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/APIErrorResponse'
+      description: Unprocessable Entity
     '429':
       content:
         application/json:
@@ -52118,6 +52227,12 @@ components:
     query:
       in: query
       name: query
+      schema:
+        type: string
+    engineName:
+      name: engineName
+      in: path
+      required: true
       schema:
         type: string
     dashboardConfigKey:

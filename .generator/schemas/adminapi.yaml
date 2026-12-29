@@ -18387,6 +18387,198 @@ paths:
       tags:
         - engineOption
       x-codegen-request-body-name: body
+  /admin/v1/engineOptions/{engineName}/scripts:
+    get:
+      operationId: listPublishedScripts
+      summary: List selectable script versions
+      tags:
+        - engineOption
+      parameters:
+        - $ref: '#/components/parameters/engineName'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/scriptVersionList'
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '422':
+          $ref: '#/components/responses/422'
+  /admin/v1/engineOptions/{engineName}/scriptVersions:
+    get:
+      operationId: listScriptVersions
+      summary: List all versions including unpublished scripts
+      tags:
+        - engineOption
+      parameters:
+        - $ref: '#/components/parameters/engineName'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/scriptVersionList'
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '422':
+          $ref: '#/components/responses/422'
+    post:
+      operationId: uploadScriptVersion
+      summary: Upload an immutable version
+      tags:
+        - engineOption
+      parameters:
+        - $ref: '#/components/parameters/engineName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/scriptUpload'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/scriptVersion'
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '422':
+          $ref: '#/components/responses/422'
+  /admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}:
+    get:
+      operationId: readScriptSource
+      summary: Read script content
+      tags:
+        - engineOption
+      parameters:
+        - $ref: '#/components/parameters/engineName'
+        - $ref: '#/components/parameters/scriptId'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/scriptSource'
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '422':
+          $ref: '#/components/responses/422'
+    patch:
+      operationId: describeScriptVersion
+      summary: Replace the description
+      tags:
+        - engineOption
+      parameters:
+        - $ref: '#/components/parameters/engineName'
+        - $ref: '#/components/parameters/scriptId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/scriptDescription'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '422':
+          $ref: '#/components/responses/422'
+    delete:
+      operationId: deleteScriptVersion
+      summary: Delete an unpublished version
+      tags:
+        - engineOption
+      parameters:
+        - $ref: '#/components/parameters/engineName'
+        - $ref: '#/components/parameters/scriptId'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '422':
+          $ref: '#/components/responses/422'
+  /admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}/publish:
+    post:
+      operationId: publishScriptVersion
+      summary: Publish a version
+      tags:
+        - engineOption
+      parameters:
+        - $ref: '#/components/parameters/engineName'
+        - $ref: '#/components/parameters/scriptId'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '422':
+          $ref: '#/components/responses/422'
+  /admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}/withdraw:
+    post:
+      operationId: withdrawScriptVersion
+      summary: Withdraw a version
+      tags:
+        - engineOption
+      parameters:
+        - $ref: '#/components/parameters/engineName'
+        - $ref: '#/components/parameters/scriptId'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '422':
+          $ref: '#/components/responses/422'
   /admin/v1/engineOptions/{engineName}:
     get:
       description: Get a engineOption detail
@@ -37082,6 +37274,15 @@ components:
       required:
         - component
       properties:
+        scripts:
+          type: object
+          description: Published script version IDs per component slot, supplied only at creation.
+          additionalProperties:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+              format: uuid
         annotations:
           type: object
           additionalProperties:
@@ -47680,6 +47881,24 @@ components:
       enum:
         - '0.9'
         - '1.0'
+    scriptSlot:
+      type: object
+      required:
+        - key
+        - volumeName
+        - title
+      properties:
+        key:
+          type: string
+          pattern: ^[a-zA-Z][a-zA-Z0-9_-]{0,62}$
+        volumeName:
+          type: string
+          description: Existing component volume mount that receives the script files.
+        category:
+          type: string
+          description: Defaults to default.
+        title:
+          $ref: '#/components/schemas/localizedDescription'
     instanceTemplateOp:
       type: string
       description: Operation that can be declared on instanceTemplate.ops.
@@ -47729,6 +47948,14 @@ components:
         - hideEnpoints
         - hideOnCreate
       properties:
+        scripts:
+          type: array
+          x-omitempty: true
+          description: Optional ordered script slots for this component on KubeBlocks 1.0.
+          items:
+            $ref: '#/components/schemas/scriptSlot'
+        scriptDescription:
+          $ref: '#/components/schemas/localizedDescription'
         component:
           type: string
         hideEnpoints:
@@ -50117,6 +50344,91 @@ components:
           description: Items is the list of engineOption objects in the list
           items:
             $ref: '#/components/schemas/engineOption'
+    scriptVersionStatus:
+      type: string
+      enum:
+        - New
+        - Published
+        - Withdrawn
+    scriptVersion:
+      type: object
+      required:
+        - id
+        - name
+        - version
+        - category
+        - status
+        - bytes
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        version:
+          type: string
+        category:
+          type: string
+        status:
+          $ref: '#/components/schemas/scriptVersionStatus'
+        description:
+          type: string
+        bytes:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+    scriptVersionList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/scriptVersion'
+    scriptUpload:
+      type: object
+      required:
+        - name
+        - version
+        - content
+      properties:
+        name:
+          type: string
+          maxLength: 253
+          pattern: ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.sh$
+        version:
+          type: string
+          pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$
+        category:
+          type: string
+          description: Defaults to default when omitted or empty.
+          pattern: ^([a-zA-Z0-9][a-zA-Z0-9._-]{0,62})?$
+        description:
+          type: string
+          maxLength: 512
+        content:
+          type: string
+          minLength: 1
+          description: UTF-8 shell script, at most 1 MiB.
+    scriptSource:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+    scriptDescription:
+      type: object
+      required:
+        - description
+      properties:
+        description:
+          type: string
+          maxLength: 512
     engineOptionHistory:
       required:
         - modifierId
@@ -61361,6 +61673,12 @@ components:
           schema:
             $ref: '#/components/schemas/APIErrorResponse'
       description: Payload Too Large
+    '422':
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/APIErrorResponse'
+      description: Unprocessable Entity
     '429':
       content:
         application/json:
@@ -61523,6 +61841,19 @@ components:
       name: query
       schema:
         type: string
+    engineName:
+      name: engineName
+      in: path
+      required: true
+      schema:
+        type: string
+    scriptId:
+      name: scriptId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     dashboardConfigKey:
       in: path
       name: key
