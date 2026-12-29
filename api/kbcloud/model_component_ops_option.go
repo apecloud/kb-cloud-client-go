@@ -11,10 +11,12 @@ import (
 )
 
 type ComponentOpsOption struct {
-	// List of modes that this component supports. if not set, support all modes.
-	Modes     []string `json:"modes,omitempty"`
-	Component string   `json:"component"`
-	DisableHa *bool    `json:"disableHA,omitempty"`
+	// Modes that support this operation for the component. An omitted or empty list allows all modes except those in excludeModes.
+	Modes []string `json:"modes,omitempty"`
+	// Modes that disable this operation for the component. Exclusions take precedence over modes.
+	ExcludeModes []string `json:"excludeModes,omitempty"`
+	Component    string   `json:"component"`
+	DisableHa    *bool    `json:"disableHA,omitempty"`
 	// parameter for rebuild instance ops
 	InPlace *bool `json:"inPlace,omitempty"`
 	// indicate whether backup is required when Inplace is true
@@ -100,6 +102,34 @@ func (o *ComponentOpsOption) HasModes() bool {
 // SetModes gets a reference to the given []string and assigns it to the Modes field.
 func (o *ComponentOpsOption) SetModes(v []string) {
 	o.Modes = v
+}
+
+// GetExcludeModes returns the ExcludeModes field value if set, zero value otherwise.
+func (o *ComponentOpsOption) GetExcludeModes() []string {
+	if o == nil || o.ExcludeModes == nil {
+		var ret []string
+		return ret
+	}
+	return o.ExcludeModes
+}
+
+// GetExcludeModesOk returns a tuple with the ExcludeModes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComponentOpsOption) GetExcludeModesOk() (*[]string, bool) {
+	if o == nil || o.ExcludeModes == nil {
+		return nil, false
+	}
+	return &o.ExcludeModes, true
+}
+
+// HasExcludeModes returns a boolean if a field has been set.
+func (o *ComponentOpsOption) HasExcludeModes() bool {
+	return o != nil && o.ExcludeModes != nil
+}
+
+// SetExcludeModes gets a reference to the given []string and assigns it to the ExcludeModes field.
+func (o *ComponentOpsOption) SetExcludeModes(v []string) {
+	o.ExcludeModes = v
 }
 
 // GetComponent returns the Component field value.
@@ -426,6 +456,9 @@ func (o ComponentOpsOption) MarshalJSON() ([]byte, error) {
 	if o.Modes != nil {
 		toSerialize["modes"] = o.Modes
 	}
+	if o.ExcludeModes != nil {
+		toSerialize["excludeModes"] = o.ExcludeModes
+	}
 	toSerialize["component"] = o.Component
 	if o.DisableHa != nil {
 		toSerialize["disableHA"] = o.DisableHa
@@ -468,6 +501,7 @@ func (o ComponentOpsOption) MarshalJSON() ([]byte, error) {
 func (o *ComponentOpsOption) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Modes                       []string                              `json:"modes,omitempty"`
+		ExcludeModes                []string                              `json:"excludeModes,omitempty"`
 		Component                   *string                               `json:"component"`
 		DisableHa                   *bool                                 `json:"disableHA,omitempty"`
 		InPlace                     *bool                                 `json:"inPlace,omitempty"`
@@ -488,13 +522,14 @@ func (o *ComponentOpsOption) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"modes", "component", "disableHA", "inPlace", "needBackupWhenInPlace", "backupRequired", "backupMethod", "restoreEnv", "disableOfflineInstance", "disableOfflineInstanceRoles", "rollbackSupported", "dependentCustomOps"})
+		common.DeleteKeys(additionalProperties, &[]string{"modes", "excludeModes", "component", "disableHA", "inPlace", "needBackupWhenInPlace", "backupRequired", "backupMethod", "restoreEnv", "disableOfflineInstance", "disableOfflineInstanceRoles", "rollbackSupported", "dependentCustomOps"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
 	o.Modes = all.Modes
+	o.ExcludeModes = all.ExcludeModes
 	o.Component = *all.Component
 	o.DisableHa = all.DisableHa
 	o.InPlace = all.InPlace

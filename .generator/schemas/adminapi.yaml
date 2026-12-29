@@ -48676,7 +48676,13 @@ components:
           type: array
           items:
             type: string
-          description: List of modes that this component supports. if not set, support all modes.
+          description: Modes that support this operation for the component. An omitted or empty list allows all modes except those in excludeModes.
+        excludeModes:
+          type: array
+          items:
+            type: string
+          x-omitempty: true
+          description: Modes that disable this operation for the component. Exclusions take precedence over modes.
         component:
           type: string
         disableHA:
