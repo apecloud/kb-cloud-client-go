@@ -13,8 +13,10 @@ import (
 
 // OrganizationItem Organization items.
 type OrganizationItem struct {
-	Id             string              `json:"id"`
-	Status         OrgStatus           `json:"status"`
+	Id     string    `json:"id"`
+	Status OrgStatus `json:"status"`
+	// Whether the organization is enabled for user access.
+	Enabled        bool                `json:"enabled"`
 	ExpiredAt      common.NullableTime `json:"expiredAt"`
 	PurgeError     *string             `json:"purgeError,omitempty"`
 	AllowedActions []string            `json:"allowedActions"`
@@ -41,10 +43,11 @@ type OrganizationItem struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewOrganizationItem(id string, status OrgStatus, expiredAt common.NullableTime, allowedActions []string, name string, displayName string, clusterTotal int32, createdAt time.Time) *OrganizationItem {
+func NewOrganizationItem(id string, status OrgStatus, enabled bool, expiredAt common.NullableTime, allowedActions []string, name string, displayName string, clusterTotal int32, createdAt time.Time) *OrganizationItem {
 	this := OrganizationItem{}
 	this.Id = id
 	this.Status = status
+	this.Enabled = enabled
 	this.ExpiredAt = expiredAt
 	this.AllowedActions = allowedActions
 	this.Name = name
@@ -106,6 +109,29 @@ func (o *OrganizationItem) GetStatusOk() (*OrgStatus, bool) {
 // SetStatus sets field value.
 func (o *OrganizationItem) SetStatus(v OrgStatus) {
 	o.Status = v
+}
+
+// GetEnabled returns the Enabled field value.
+func (o *OrganizationItem) GetEnabled() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+	return o.Enabled
+}
+
+// GetEnabledOk returns a tuple with the Enabled field value
+// and a boolean to check if the value has been set.
+func (o *OrganizationItem) GetEnabledOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Enabled, true
+}
+
+// SetEnabled sets field value.
+func (o *OrganizationItem) SetEnabled(v bool) {
+	o.Enabled = v
 }
 
 // GetExpiredAt returns the ExpiredAt field value.
@@ -368,6 +394,7 @@ func (o OrganizationItem) MarshalJSON() ([]byte, error) {
 	}
 	toSerialize["id"] = o.Id
 	toSerialize["status"] = o.Status
+	toSerialize["enabled"] = o.Enabled
 	toSerialize["expiredAt"] = o.ExpiredAt.Get()
 	if o.PurgeError != nil {
 		toSerialize["purgeError"] = o.PurgeError
@@ -402,6 +429,7 @@ func (o *OrganizationItem) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Id             *string             `json:"id"`
 		Status         *OrgStatus          `json:"status"`
+		Enabled        *bool               `json:"enabled"`
 		ExpiredAt      common.NullableTime `json:"expiredAt"`
 		PurgeError     *string             `json:"purgeError,omitempty"`
 		AllowedActions *[]string           `json:"allowedActions"`
@@ -421,6 +449,9 @@ func (o *OrganizationItem) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	if all.Status == nil {
 		return fmt.Errorf("required field status missing")
+	}
+	if all.Enabled == nil {
+		return fmt.Errorf("required field enabled missing")
 	}
 	if !all.ExpiredAt.IsSet() {
 		return fmt.Errorf("required field expiredAt missing")
@@ -442,7 +473,7 @@ func (o *OrganizationItem) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"id", "status", "expiredAt", "purgeError", "allowedActions", "name", "displayName", "creator", "creatorID", "clusterTotal", "createdAt", "description"})
+		common.DeleteKeys(additionalProperties, &[]string{"id", "status", "enabled", "expiredAt", "purgeError", "allowedActions", "name", "displayName", "creator", "creatorID", "clusterTotal", "createdAt", "description"})
 	} else {
 		return err
 	}
@@ -454,6 +485,7 @@ func (o *OrganizationItem) UnmarshalJSON(bytes []byte) (err error) {
 	} else {
 		o.Status = *all.Status
 	}
+	o.Enabled = *all.Enabled
 	o.ExpiredAt = all.ExpiredAt
 	o.PurgeError = all.PurgeError
 	o.AllowedActions = *all.AllowedActions
