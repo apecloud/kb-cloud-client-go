@@ -15,8 +15,10 @@ type BackupMethodOption struct {
 	// The compatible full backup method for incremental backup method
 	CompatibleMethod *string `json:"compatibleMethod,omitempty"`
 	// The actual path where the backup data is stored. If not set, use the backup.status.path.
-	RealBackupPath *string                          `json:"realBackupPath,omitempty"`
-	RestoreOption  *BackupMethodOptionRestoreOption `json:"restoreOption,omitempty"`
+	RealBackupPath *string `json:"realBackupPath,omitempty"`
+	// Roles that can be specified for the full backup method. Roles must be unique within the list.
+	SupportSpecifyRole []BackupSpecifyRoleOption        `json:"supportSpecifyRole,omitempty"`
+	RestoreOption      *BackupMethodOptionRestoreOption `json:"restoreOption,omitempty"`
 	// The cluster modes that this backup method does not support
 	NotSupportedModes []string              `json:"notSupportedModes,omitempty"`
 	Description       *LocalizedDescription `json:"description,omitempty"`
@@ -122,6 +124,34 @@ func (o *BackupMethodOption) SetRealBackupPath(v string) {
 	o.RealBackupPath = &v
 }
 
+// GetSupportSpecifyRole returns the SupportSpecifyRole field value if set, zero value otherwise.
+func (o *BackupMethodOption) GetSupportSpecifyRole() []BackupSpecifyRoleOption {
+	if o == nil || o.SupportSpecifyRole == nil {
+		var ret []BackupSpecifyRoleOption
+		return ret
+	}
+	return o.SupportSpecifyRole
+}
+
+// GetSupportSpecifyRoleOk returns a tuple with the SupportSpecifyRole field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BackupMethodOption) GetSupportSpecifyRoleOk() (*[]BackupSpecifyRoleOption, bool) {
+	if o == nil || o.SupportSpecifyRole == nil {
+		return nil, false
+	}
+	return &o.SupportSpecifyRole, true
+}
+
+// HasSupportSpecifyRole returns a boolean if a field has been set.
+func (o *BackupMethodOption) HasSupportSpecifyRole() bool {
+	return o != nil && o.SupportSpecifyRole != nil
+}
+
+// SetSupportSpecifyRole gets a reference to the given []BackupSpecifyRoleOption and assigns it to the SupportSpecifyRole field.
+func (o *BackupMethodOption) SetSupportSpecifyRole(v []BackupSpecifyRoleOption) {
+	o.SupportSpecifyRole = v
+}
+
 // GetRestoreOption returns the RestoreOption field value if set, zero value otherwise.
 func (o *BackupMethodOption) GetRestoreOption() BackupMethodOptionRestoreOption {
 	if o == nil || o.RestoreOption == nil {
@@ -219,6 +249,9 @@ func (o BackupMethodOption) MarshalJSON() ([]byte, error) {
 	if o.RealBackupPath != nil {
 		toSerialize["realBackupPath"] = o.RealBackupPath
 	}
+	if o.SupportSpecifyRole != nil {
+		toSerialize["supportSpecifyRole"] = o.SupportSpecifyRole
+	}
 	if o.RestoreOption != nil {
 		toSerialize["restoreOption"] = o.RestoreOption
 	}
@@ -238,12 +271,13 @@ func (o BackupMethodOption) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *BackupMethodOption) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Name              *string                          `json:"name"`
-		CompatibleMethod  *string                          `json:"compatibleMethod,omitempty"`
-		RealBackupPath    *string                          `json:"realBackupPath,omitempty"`
-		RestoreOption     *BackupMethodOptionRestoreOption `json:"restoreOption,omitempty"`
-		NotSupportedModes []string                         `json:"notSupportedModes,omitempty"`
-		Description       *LocalizedDescription            `json:"description,omitempty"`
+		Name               *string                          `json:"name"`
+		CompatibleMethod   *string                          `json:"compatibleMethod,omitempty"`
+		RealBackupPath     *string                          `json:"realBackupPath,omitempty"`
+		SupportSpecifyRole []BackupSpecifyRoleOption        `json:"supportSpecifyRole,omitempty"`
+		RestoreOption      *BackupMethodOptionRestoreOption `json:"restoreOption,omitempty"`
+		NotSupportedModes  []string                         `json:"notSupportedModes,omitempty"`
+		Description        *LocalizedDescription            `json:"description,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -253,7 +287,7 @@ func (o *BackupMethodOption) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"name", "compatibleMethod", "realBackupPath", "restoreOption", "notSupportedModes", "description"})
+		common.DeleteKeys(additionalProperties, &[]string{"name", "compatibleMethod", "realBackupPath", "supportSpecifyRole", "restoreOption", "notSupportedModes", "description"})
 	} else {
 		return err
 	}
@@ -262,6 +296,7 @@ func (o *BackupMethodOption) UnmarshalJSON(bytes []byte) (err error) {
 	o.Name = *all.Name
 	o.CompatibleMethod = all.CompatibleMethod
 	o.RealBackupPath = all.RealBackupPath
+	o.SupportSpecifyRole = all.SupportSpecifyRole
 	if all.RestoreOption != nil && all.RestoreOption.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
 	}

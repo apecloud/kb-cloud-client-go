@@ -39028,6 +39028,16 @@ components:
         autoBackupMethod:
           description: the auto full backup method
           type: string
+        autoBackupMethodRole:
+          description: Set only when explicitly changing the role of the selected full backup method.
+          writeOnly: true
+          type: string
+        backupMethodRoles:
+          description: Effective roles of full backup methods that support role selection, keyed by method name.
+          readOnly: true
+          type: object
+          additionalProperties:
+            type: string
         pitrEnabled:
           description: specify whether to enable point-in-time recovery
           default: false
@@ -41744,6 +41754,15 @@ components:
               type: number
             max:
               type: number
+    backupSpecifyRoleOption:
+      type: object
+      properties:
+        role:
+          type: string
+          description: The instance role to back up.
+        fallBackRole:
+          type: string
+          description: The fallback instance role used when the selected role is unavailable.
     backupMethodOption:
       type: object
       required:
@@ -41757,6 +41776,11 @@ components:
         realBackupPath:
           type: string
           description: The actual path where the backup data is stored. If not set, use the backup.status.path.
+        supportSpecifyRole:
+          type: array
+          description: Roles that can be specified for the full backup method. Roles must be unique within the list.
+          items:
+            $ref: '#/components/schemas/backupSpecifyRoleOption'
         restoreOption:
           type: object
           properties:
