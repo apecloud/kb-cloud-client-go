@@ -42,6 +42,15 @@ type Environment struct {
 	MetricsMonitorEnabled *bool `json:"metricsMonitorEnabled,omitempty"`
 	// Output only. State of the Environment resource
 	State EnvironmentState `json:"state"`
+	// Language-independent diagnostic code, when provided by the state event. Older events may have a stateReason without a code.
+	//
+	StateReasonCode *string `json:"stateReasonCode,omitempty"`
+	// Reason from the latest recorded state event for an UNREACHABLE or WARNING environment. Localized using the Locale header (zh-CN or en-US, default en-US) when possible, otherwise the original diagnostic is returned. Omitted if the event is missing, invalid or inconsistent with the current state. Absence does not imply a healthy environment.
+	//
+	StateReason *string `json:"stateReason,omitempty"`
+	// Event end time when stateReason was recorded, present only with stateReason. Neither this timestamp nor updatedAt indicates the last health check.
+	//
+	StateReasonRecordedAt common.NullableTime `json:"stateReasonRecordedAt,omitempty"`
 	// Type of this environment
 	Type EnvironmentType `json:"type"`
 	// Configuration to provision infrastructure for this environment
@@ -472,6 +481,101 @@ func (o *Environment) SetState(v EnvironmentState) {
 	o.State = v
 }
 
+// GetStateReasonCode returns the StateReasonCode field value if set, zero value otherwise.
+func (o *Environment) GetStateReasonCode() string {
+	if o == nil || o.StateReasonCode == nil {
+		var ret string
+		return ret
+	}
+	return *o.StateReasonCode
+}
+
+// GetStateReasonCodeOk returns a tuple with the StateReasonCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Environment) GetStateReasonCodeOk() (*string, bool) {
+	if o == nil || o.StateReasonCode == nil {
+		return nil, false
+	}
+	return o.StateReasonCode, true
+}
+
+// HasStateReasonCode returns a boolean if a field has been set.
+func (o *Environment) HasStateReasonCode() bool {
+	return o != nil && o.StateReasonCode != nil
+}
+
+// SetStateReasonCode gets a reference to the given string and assigns it to the StateReasonCode field.
+func (o *Environment) SetStateReasonCode(v string) {
+	o.StateReasonCode = &v
+}
+
+// GetStateReason returns the StateReason field value if set, zero value otherwise.
+func (o *Environment) GetStateReason() string {
+	if o == nil || o.StateReason == nil {
+		var ret string
+		return ret
+	}
+	return *o.StateReason
+}
+
+// GetStateReasonOk returns a tuple with the StateReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Environment) GetStateReasonOk() (*string, bool) {
+	if o == nil || o.StateReason == nil {
+		return nil, false
+	}
+	return o.StateReason, true
+}
+
+// HasStateReason returns a boolean if a field has been set.
+func (o *Environment) HasStateReason() bool {
+	return o != nil && o.StateReason != nil
+}
+
+// SetStateReason gets a reference to the given string and assigns it to the StateReason field.
+func (o *Environment) SetStateReason(v string) {
+	o.StateReason = &v
+}
+
+// GetStateReasonRecordedAt returns the StateReasonRecordedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Environment) GetStateReasonRecordedAt() time.Time {
+	if o == nil || o.StateReasonRecordedAt.Get() == nil {
+		var ret time.Time
+		return ret
+	}
+	return *o.StateReasonRecordedAt.Get()
+}
+
+// GetStateReasonRecordedAtOk returns a tuple with the StateReasonRecordedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned.
+func (o *Environment) GetStateReasonRecordedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.StateReasonRecordedAt.Get(), o.StateReasonRecordedAt.IsSet()
+}
+
+// HasStateReasonRecordedAt returns a boolean if a field has been set.
+func (o *Environment) HasStateReasonRecordedAt() bool {
+	return o != nil && o.StateReasonRecordedAt.IsSet()
+}
+
+// SetStateReasonRecordedAt gets a reference to the given common.NullableTime and assigns it to the StateReasonRecordedAt field.
+func (o *Environment) SetStateReasonRecordedAt(v time.Time) {
+	o.StateReasonRecordedAt.Set(&v)
+}
+
+// SetStateReasonRecordedAtNil sets the value for StateReasonRecordedAt to be an explicit nil.
+func (o *Environment) SetStateReasonRecordedAtNil() {
+	o.StateReasonRecordedAt.Set(nil)
+}
+
+// UnsetStateReasonRecordedAt ensures that no value is present for StateReasonRecordedAt, not even an explicit nil.
+func (o *Environment) UnsetStateReasonRecordedAt() {
+	o.StateReasonRecordedAt.Unset()
+}
+
 // GetType returns the Type field value.
 func (o *Environment) GetType() EnvironmentType {
 	if o == nil {
@@ -843,6 +947,15 @@ func (o Environment) MarshalJSON() ([]byte, error) {
 		toSerialize["metricsMonitorEnabled"] = o.MetricsMonitorEnabled
 	}
 	toSerialize["state"] = o.State
+	if o.StateReasonCode != nil {
+		toSerialize["stateReasonCode"] = o.StateReasonCode
+	}
+	if o.StateReason != nil {
+		toSerialize["stateReason"] = o.StateReason
+	}
+	if o.StateReasonRecordedAt.IsSet() {
+		toSerialize["stateReasonRecordedAt"] = o.StateReasonRecordedAt.Get()
+	}
 	toSerialize["type"] = o.Type
 	toSerialize["provisionConfig"] = o.ProvisionConfig
 	if o.AutohealingConfig != nil {
@@ -904,6 +1017,9 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 		Organizations           *[]string                `json:"organizations"`
 		MetricsMonitorEnabled   *bool                    `json:"metricsMonitorEnabled,omitempty"`
 		State                   *EnvironmentState        `json:"state"`
+		StateReasonCode         *string                  `json:"stateReasonCode,omitempty"`
+		StateReason             *string                  `json:"stateReason,omitempty"`
+		StateReasonRecordedAt   common.NullableTime      `json:"stateReasonRecordedAt,omitempty"`
 		Type                    *EnvironmentType         `json:"type"`
 		ProvisionConfig         *ProvisionConfig         `json:"provisionConfig"`
 		AutohealingConfig       *AutohealingConfig       `json:"autohealingConfig,omitempty"`
@@ -962,7 +1078,7 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"taskId", "logBackend", "provider", "region", "availabilityZones", "schedulingConfig", "networkConfig", "description", "displayName", "id", "name", "organizations", "metricsMonitorEnabled", "state", "type", "provisionConfig", "autohealingConfig", "createdAt", "updatedAt", "extraInfo", "deletePolicy", "clusterValidationPolicy", "architecture", "dns", "slaEnabled", "koordinatorEnabled", "ipPoolProviders"})
+		common.DeleteKeys(additionalProperties, &[]string{"taskId", "logBackend", "provider", "region", "availabilityZones", "schedulingConfig", "networkConfig", "description", "displayName", "id", "name", "organizations", "metricsMonitorEnabled", "state", "stateReasonCode", "stateReason", "stateReasonRecordedAt", "type", "provisionConfig", "autohealingConfig", "createdAt", "updatedAt", "extraInfo", "deletePolicy", "clusterValidationPolicy", "architecture", "dns", "slaEnabled", "koordinatorEnabled", "ipPoolProviders"})
 	} else {
 		return err
 	}
@@ -996,6 +1112,9 @@ func (o *Environment) UnmarshalJSON(bytes []byte) (err error) {
 	} else {
 		o.State = *all.State
 	}
+	o.StateReasonCode = all.StateReasonCode
+	o.StateReason = all.StateReason
+	o.StateReasonRecordedAt = all.StateReasonRecordedAt
 	if !all.Type.IsValid() {
 		hasInvalidField = true
 	} else {
