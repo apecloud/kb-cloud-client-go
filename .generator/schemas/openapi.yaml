@@ -27027,19 +27027,19 @@ paths:
           required: true
           schema:
             $ref: '#/components/schemas/dataCheckDetailType'
-        - description: Source database from the table summary (db). Omit for a two-level table path.
+        - description: Source database from the summary (db). For Redis snapshots, pass the DB number and omit schema. An omitted database matches an empty or missing db.
           in: query
           name: database
           required: false
           schema:
             type: string
-        - description: Source schema (database for MySQL). Required for table queries.
+        - description: Source schema (database for MySQL). Snapshot queries require database or schema. An omitted schema matches an empty or missing schema.
           in: query
           name: schema
           required: false
           schema:
             type: string
-        - description: Source table. Required for table queries.
+        - description: Source table or Redis key (tb). Omit for snapshot checks to include all tables or keys within the specified database and schema. Required for struct table queries.
           in: query
           name: table
           required: false
