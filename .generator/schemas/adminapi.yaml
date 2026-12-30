@@ -29384,6 +29384,150 @@ paths:
       tags:
         - dataReplication
       x-codegen-request-body-name: body
+  /admin/v1/organizations/{orgName}/replication/channel/{channelID}/ops/{opsType}:
+    post:
+      operationId: createDataChannelOps
+      summary: Create a new data channel ops
+      description: Submit an operation for a data channel. A successful restart request is processed asynchronously by the operator.
+      parameters:
+        - description: The Name of the organization
+          in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - description: The ID of the data channel
+          in: path
+          name: channelID
+          required: true
+          schema:
+            type: string
+        - description: The operation type
+          in: path
+          name: opsType
+          required: true
+          schema:
+            $ref: '#/components/schemas/dataReplicationOpsType'
+      responses:
+        '204':
+          content: {}
+          description: The operation was submitted successfully.
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+      tags:
+        - dataReplication
+  /admin/v1/organizations/{orgName}/replication/channel/{channelID}/events:
+    get:
+      operationId: listDataChannelEvents
+      summary: List Data Channel Events
+      description: Retrieve a list of data channel events.
+      parameters:
+        - description: The Name of the organization
+          in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - description: The ID of the data channel
+          in: path
+          name: channelID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/dataReplicationEventList'
+          description: A list of data channel events.
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      tags:
+        - dataReplication
+  /admin/v1/organizations/{orgName}/replication/channel/{channelID}/modules/{moduleName}/progress:
+    get:
+      operationId: getDataChannelModuleProgress
+      summary: Get Data Channel Module Progress
+      description: |
+        Return the configured progress metrics for one module in configuration order.
+        Range queries cover the last five minutes. Instant queries return at most one point.
+        A module without configured metrics returns an empty metrics array.
+      parameters:
+        - description: The Name of the organization
+          in: path
+          name: orgName
+          required: true
+          schema:
+            type: string
+        - description: The ID of the data channel
+          in: path
+          name: channelID
+          required: true
+          schema:
+            type: string
+        - description: Runtime module name from the channel's moduleProgress list.
+          in: path
+          name: moduleName
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/dataChannelModuleProgressResponse'
+              example:
+                moduleName: cdc
+                start: 1797373620000
+                end: 1797373920000
+                metrics:
+                  - name: timestamp
+                    points:
+                      - timestamp: 1797373905000
+                        sampledAt: 1797373902000
+                        value: 1797373900000
+                      - timestamp: 1797373920000
+                        sampledAt: 1797373917000
+                        value: 1797373915000
+                  - name: extractRps
+                    points:
+                      - timestamp: 1797373905000
+                        sampledAt: 1797373902000
+                        value: 1200
+                      - timestamp: 1797373920000
+                        sampledAt: 1797373917000
+                        value: 1248
+                  - name: sinkRps
+                    points:
+                      - timestamp: 1797373905000
+                        sampledAt: 1797373902000
+                        value: 1180
+                      - timestamp: 1797373920000
+                        sampledAt: 1797373917000
+                        value: 1236
+          description: Progress metrics for the requested module.
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+      tags:
+        - dataReplication
   /admin/v1/organizations/{orgName}/replication/channel/objects:
     post:
       operationId: queryReplicationObject
@@ -29888,77 +30032,6 @@ paths:
               schema:
                 type: string
           description: Raw SQL lines.
-        '401':
-          $ref: '#/components/responses/401'
-        '403':
-          $ref: '#/components/responses/403'
-        '404':
-          $ref: '#/components/responses/404'
-      tags:
-        - dataReplication
-  /admin/v1/organizations/{orgName}/replication/channel/{channelID}/ops/{opsType}:
-    post:
-      operationId: createDataChannelOps
-      summary: Create a new data channel ops
-      description: Submit an operation for a data channel. A successful restart request is processed asynchronously by the operator.
-      parameters:
-        - description: The Name of the organization
-          in: path
-          name: orgName
-          required: true
-          schema:
-            type: string
-        - description: The ID of the data channel
-          in: path
-          name: channelID
-          required: true
-          schema:
-            type: string
-        - description: The operation type
-          in: path
-          name: opsType
-          required: true
-          schema:
-            $ref: '#/components/schemas/dataReplicationOpsType'
-      responses:
-        '204':
-          content: {}
-          description: The operation was submitted successfully.
-        '401':
-          $ref: '#/components/responses/401'
-        '403':
-          $ref: '#/components/responses/403'
-        '404':
-          $ref: '#/components/responses/404'
-        '409':
-          $ref: '#/components/responses/409'
-      tags:
-        - dataReplication
-  /admin/v1/organizations/{orgName}/replication/channel/{channelID}/events:
-    get:
-      operationId: listDataChannelEvents
-      summary: List Data Channel Events
-      description: Retrieve a list of data channel events.
-      parameters:
-        - description: The Name of the organization
-          in: path
-          name: orgName
-          required: true
-          schema:
-            type: string
-        - description: The ID of the data channel
-          in: path
-          name: channelID
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/dataReplicationEventList'
-          description: A list of data channel events.
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -43863,6 +43936,17 @@ components:
           type: number
           format: double
           nullable: true
+    moduleProgressMetric:
+      type: object
+      properties:
+        name:
+          type: string
+        title:
+          $ref: '#/components/schemas/internationalDesc'
+        description:
+          $ref: '#/components/schemas/internationalDesc'
+        metricSource:
+          $ref: '#/components/schemas/metricsOptionQuery'
     moduleDefinition:
       type: object
       properties:
@@ -43874,6 +43958,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/moduleDefinitionValues'
+        progressMetrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/moduleProgressMetric'
     engineDefinitionVersionQuery:
       type: object
       properties:
@@ -53140,6 +53228,94 @@ components:
         isRestart:
           type: boolean
           nullable: true
+    dataReplicationOpsType:
+      description: data replication ops type
+      enum:
+        - pause
+        - resume
+        - restart
+      type: string
+    eventItem:
+      type: object
+      properties:
+        eventID:
+          type: string
+        eventName:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        eventMessage:
+          type: string
+        operator:
+          type: string
+        operatorID:
+          type: string
+          nullable: true
+    dataReplicationEventList:
+      type: array
+      items:
+        $ref: '#/components/schemas/eventItem'
+    dataChannelModuleMetricPoint:
+      type: object
+      required:
+        - timestamp
+        - value
+      properties:
+        timestamp:
+          type: integer
+          format: int64
+          description: Query evaluation time in Unix milliseconds, used to align charts.
+        sampledAt:
+          type: integer
+          format: int64
+          description: |
+            Original sample time in Unix milliseconds. Omit when unknown or when the
+            result has no single source sample. Do not substitute the evaluation time.
+        value:
+          type: number
+          format: double
+          description: |
+            Finite numeric metric value. For CDC, timestamp is the source event time in
+            Unix milliseconds, and extractRps and sinkRps are measured in records per second.
+    dataChannelModuleMetricSeries:
+      type: object
+      required:
+        - name
+        - points
+      properties:
+        name:
+          type: string
+          description: Matches moduleDefinition.progressMetrics[].name for localized display metadata.
+        points:
+          type: array
+          description: |
+            Points in ascending evaluation time order. The last point is the latest available value.
+            Return an empty array when no samples are available. Preserve zero values.
+          items:
+            $ref: '#/components/schemas/dataChannelModuleMetricPoint'
+    dataChannelModuleProgressResponse:
+      type: object
+      required:
+        - moduleName
+        - start
+        - end
+        - metrics
+      properties:
+        moduleName:
+          type: string
+        start:
+          type: integer
+          format: int64
+          description: Inclusive start of the query window in Unix milliseconds.
+        end:
+          type: integer
+          format: int64
+          description: Inclusive end of the query window in Unix milliseconds.
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/dataChannelModuleMetricSeries'
     replicationObjectQuery:
       type: object
       properties:
@@ -53481,34 +53657,6 @@ components:
             $ref: '#/components/schemas/dataCheckDetailItem'
         pagination:
           $ref: '#/components/schemas/paginationResult'
-    dataReplicationOpsType:
-      description: data replication ops type
-      enum:
-        - pause
-        - resume
-        - restart
-      type: string
-    eventItem:
-      type: object
-      properties:
-        eventID:
-          type: string
-        eventName:
-          type: string
-        eventTime:
-          type: string
-          format: date-time
-        eventMessage:
-          type: string
-        operator:
-          type: string
-        operatorID:
-          type: string
-          nullable: true
-    dataReplicationEventList:
-      type: array
-      items:
-        $ref: '#/components/schemas/eventItem'
   responses:
     '204':
       description: No Content

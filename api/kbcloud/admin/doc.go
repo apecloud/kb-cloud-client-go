@@ -280,6 +280,7 @@
 //   - [dataReplicationApi.deleteDataCheck]
 //   - [dataReplicationApi.deletePreCheck]
 //   - [dataReplicationApi.getDataChannel]
+//   - [dataReplicationApi.getDataChannelModuleProgress]
 //   - [dataReplicationApi.getDataCheck]
 //   - [dataReplicationApi.getDataCheckDetails]
 //   - [dataReplicationApi.getDataCheckSQLLogs]

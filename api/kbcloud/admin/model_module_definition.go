@@ -9,9 +9,10 @@ import (
 )
 
 type ModuleDefinition struct {
-	Name   *string                  `json:"name,omitempty"`
-	Title  *InternationalDesc       `json:"title,omitempty"`
-	Values []ModuleDefinitionValues `json:"values,omitempty"`
+	Name            *string                  `json:"name,omitempty"`
+	Title           *InternationalDesc       `json:"title,omitempty"`
+	Values          []ModuleDefinitionValues `json:"values,omitempty"`
+	ProgressMetrics []ModuleProgressMetric   `json:"progressMetrics,omitempty"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -118,6 +119,34 @@ func (o *ModuleDefinition) SetValues(v []ModuleDefinitionValues) {
 	o.Values = v
 }
 
+// GetProgressMetrics returns the ProgressMetrics field value if set, zero value otherwise.
+func (o *ModuleDefinition) GetProgressMetrics() []ModuleProgressMetric {
+	if o == nil || o.ProgressMetrics == nil {
+		var ret []ModuleProgressMetric
+		return ret
+	}
+	return o.ProgressMetrics
+}
+
+// GetProgressMetricsOk returns a tuple with the ProgressMetrics field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModuleDefinition) GetProgressMetricsOk() (*[]ModuleProgressMetric, bool) {
+	if o == nil || o.ProgressMetrics == nil {
+		return nil, false
+	}
+	return &o.ProgressMetrics, true
+}
+
+// HasProgressMetrics returns a boolean if a field has been set.
+func (o *ModuleDefinition) HasProgressMetrics() bool {
+	return o != nil && o.ProgressMetrics != nil
+}
+
+// SetProgressMetrics gets a reference to the given []ModuleProgressMetric and assigns it to the ProgressMetrics field.
+func (o *ModuleDefinition) SetProgressMetrics(v []ModuleProgressMetric) {
+	o.ProgressMetrics = v
+}
+
 // MarshalJSON serializes the struct using spec logic.
 func (o ModuleDefinition) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
@@ -133,6 +162,9 @@ func (o ModuleDefinition) MarshalJSON() ([]byte, error) {
 	if o.Values != nil {
 		toSerialize["values"] = o.Values
 	}
+	if o.ProgressMetrics != nil {
+		toSerialize["progressMetrics"] = o.ProgressMetrics
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -143,16 +175,17 @@ func (o ModuleDefinition) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ModuleDefinition) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Name   *string                  `json:"name,omitempty"`
-		Title  *InternationalDesc       `json:"title,omitempty"`
-		Values []ModuleDefinitionValues `json:"values,omitempty"`
+		Name            *string                  `json:"name,omitempty"`
+		Title           *InternationalDesc       `json:"title,omitempty"`
+		Values          []ModuleDefinitionValues `json:"values,omitempty"`
+		ProgressMetrics []ModuleProgressMetric   `json:"progressMetrics,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"name", "title", "values"})
+		common.DeleteKeys(additionalProperties, &[]string{"name", "title", "values", "progressMetrics"})
 	} else {
 		return err
 	}
@@ -164,6 +197,7 @@ func (o *ModuleDefinition) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	o.Title = all.Title
 	o.Values = all.Values
+	o.ProgressMetrics = all.ProgressMetrics
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties
