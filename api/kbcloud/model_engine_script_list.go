@@ -2,7 +2,7 @@
 // This product includes software developed at ApeCloud (https://www.apecloud.com/).
 // Copyright 2022-Present ApeCloud Co., Ltd
 
-package admin
+package kbcloud
 
 import (
 	"fmt"
@@ -10,35 +10,35 @@ import (
 	"github.com/apecloud/kb-cloud-client-go/api/common"
 )
 
-type ScriptVersionList struct {
-	Items []ScriptVersion `json:"items"`
+type EngineScriptList struct {
+	Items []EngineScript `json:"items"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
-// NewScriptVersionList instantiates a new ScriptVersionList object.
+// NewEngineScriptList instantiates a new EngineScriptList object.
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewScriptVersionList(items []ScriptVersion) *ScriptVersionList {
-	this := ScriptVersionList{}
+func NewEngineScriptList(items []EngineScript) *EngineScriptList {
+	this := EngineScriptList{}
 	this.Items = items
 	return &this
 }
 
-// NewScriptVersionListWithDefaults instantiates a new ScriptVersionList object.
+// NewEngineScriptListWithDefaults instantiates a new EngineScriptList object.
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set.
-func NewScriptVersionListWithDefaults() *ScriptVersionList {
-	this := ScriptVersionList{}
+func NewEngineScriptListWithDefaults() *EngineScriptList {
+	this := EngineScriptList{}
 	return &this
 }
 
 // GetItems returns the Items field value.
-func (o *ScriptVersionList) GetItems() []ScriptVersion {
+func (o *EngineScriptList) GetItems() []EngineScript {
 	if o == nil {
-		var ret []ScriptVersion
+		var ret []EngineScript
 		return ret
 	}
 	return o.Items
@@ -46,7 +46,7 @@ func (o *ScriptVersionList) GetItems() []ScriptVersion {
 
 // GetItemsOk returns a tuple with the Items field value
 // and a boolean to check if the value has been set.
-func (o *ScriptVersionList) GetItemsOk() (*[]ScriptVersion, bool) {
+func (o *EngineScriptList) GetItemsOk() (*[]EngineScript, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -54,12 +54,12 @@ func (o *ScriptVersionList) GetItemsOk() (*[]ScriptVersion, bool) {
 }
 
 // SetItems sets field value.
-func (o *ScriptVersionList) SetItems(v []ScriptVersion) {
+func (o *EngineScriptList) SetItems(v []EngineScript) {
 	o.Items = v
 }
 
 // MarshalJSON serializes the struct using spec logic.
-func (o ScriptVersionList) MarshalJSON() ([]byte, error) {
+func (o EngineScriptList) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
@@ -73,9 +73,9 @@ func (o ScriptVersionList) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON deserializes the given payload.
-func (o *ScriptVersionList) UnmarshalJSON(bytes []byte) (err error) {
+func (o *EngineScriptList) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Items *[]ScriptVersion `json:"items"`
+		Items *[]EngineScript `json:"items"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err

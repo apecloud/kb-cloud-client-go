@@ -212,12 +212,12 @@ func (a *EngineOptionApi) ListEngineOptions(ctx _context.Context, o ...ListEngin
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// ListPublishedScripts List selectable script versions.
-func (a *EngineOptionApi) ListPublishedScripts(ctx _context.Context, engineName string) (ScriptVersionList, *_nethttp.Response, error) {
+// ListPublishedScripts List selectable scripts.
+func (a *EngineOptionApi) ListPublishedScripts(ctx _context.Context, engineName string) (EngineScriptList, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
 		localVarPostBody    interface{}
-		localVarReturnValue ScriptVersionList
+		localVarReturnValue EngineScriptList
 	)
 
 	// Add api info to context

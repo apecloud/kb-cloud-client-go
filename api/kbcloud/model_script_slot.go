@@ -12,7 +12,7 @@ import (
 
 type ScriptSlot struct {
 	Key string `json:"key"`
-	// Existing component volume mount that receives the script files.
+	// Existing component volume mount that receives the selected script.
 	VolumeName string `json:"volumeName"`
 	// Defaults to default.
 	Category *string              `json:"category,omitempty"`

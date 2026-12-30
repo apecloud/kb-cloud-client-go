@@ -18390,7 +18390,7 @@ paths:
   /admin/v1/engineOptions/{engineName}/scripts:
     get:
       operationId: listPublishedScripts
-      summary: List selectable script versions
+      summary: List selectable scripts
       tags:
         - engineOption
       parameters:
@@ -18401,7 +18401,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/scriptVersionList'
+                $ref: '#/components/schemas/engineScriptList'
         '400':
           $ref: '#/components/responses/400'
         '403':
@@ -18410,10 +18410,10 @@ paths:
           $ref: '#/components/responses/404'
         '422':
           $ref: '#/components/responses/422'
-  /admin/v1/engineOptions/{engineName}/scriptVersions:
+  /admin/v1/engineOptions/{engineName}/scriptCatalog:
     get:
-      operationId: listScriptVersions
-      summary: List all versions including unpublished scripts
+      operationId: listEngineScripts
+      summary: List all scripts including unpublished ones
       tags:
         - engineOption
       parameters:
@@ -18424,7 +18424,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/scriptVersionList'
+                $ref: '#/components/schemas/engineScriptList'
         '400':
           $ref: '#/components/responses/400'
         '403':
@@ -18434,8 +18434,8 @@ paths:
         '422':
           $ref: '#/components/responses/422'
     post:
-      operationId: uploadScriptVersion
-      summary: Upload an immutable version
+      operationId: uploadEngineScript
+      summary: Upload an immutable script
       tags:
         - engineOption
       parameters:
@@ -18452,7 +18452,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/scriptVersion'
+                $ref: '#/components/schemas/engineScript'
         '400':
           $ref: '#/components/responses/400'
         '403':
@@ -18463,7 +18463,7 @@ paths:
           $ref: '#/components/responses/409'
         '422':
           $ref: '#/components/responses/422'
-  /admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}:
+  /admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}:
     get:
       operationId: readScriptSource
       summary: Read script content
@@ -18488,7 +18488,7 @@ paths:
         '422':
           $ref: '#/components/responses/422'
     patch:
-      operationId: describeScriptVersion
+      operationId: describeEngineScript
       summary: Replace the description
       tags:
         - engineOption
@@ -18515,8 +18515,8 @@ paths:
         '422':
           $ref: '#/components/responses/422'
     delete:
-      operationId: deleteScriptVersion
-      summary: Delete an unpublished version
+      operationId: deleteEngineScript
+      summary: Delete an unpublished script
       tags:
         - engineOption
       parameters:
@@ -18535,10 +18535,10 @@ paths:
           $ref: '#/components/responses/409'
         '422':
           $ref: '#/components/responses/422'
-  /admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}/publish:
+  /admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}/publish:
     post:
-      operationId: publishScriptVersion
-      summary: Publish a version
+      operationId: publishEngineScript
+      summary: Publish a script
       tags:
         - engineOption
       parameters:
@@ -18557,10 +18557,10 @@ paths:
           $ref: '#/components/responses/409'
         '422':
           $ref: '#/components/responses/422'
-  /admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}/withdraw:
+  /admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}/withdraw:
     post:
-      operationId: withdrawScriptVersion
-      summary: Withdraw a version
+      operationId: withdrawEngineScript
+      summary: Withdraw a script
       tags:
         - engineOption
       parameters:
@@ -37276,14 +37276,11 @@ components:
       properties:
         scripts:
           type: object
-          description: Published script version IDs per component slot, supplied only at creation.
+          description: One published script ID per component slot, supplied only at creation.
           additionalProperties:
-            type: array
-            uniqueItems: true
-            items:
-              type: string
-              pattern: ^[1-9][0-9]{0,18}$
-              description: Snowflake ID encoded as a decimal string.
+            type: string
+            pattern: ^[1-9][0-9]{0,18}$
+            description: Snowflake ID encoded as a decimal string.
         annotations:
           type: object
           additionalProperties:
@@ -37635,13 +37632,13 @@ components:
           nullable: true
           $ref: '#/components/schemas/koordinatorReservationResourceClass'
       description: KubeBlocks cluster information
-    componentScriptVersion:
+    componentScript:
       type: object
       description: Immutable script identity captured when the cluster was created.
       required:
         - id
         - name
-        - version
+        - filename
         - category
       properties:
         id:
@@ -37649,7 +37646,7 @@ components:
           description: Snowflake ID encoded as a decimal string.
         name:
           type: string
-        version:
+        filename:
           type: string
         category:
           type: string
@@ -37659,11 +37656,9 @@ components:
       properties:
         scripts:
           type: object
-          description: Script versions selected at creation, grouped by component slot. Independent of current catalog availability.
+          description: Script selected for each slot at creation, independent of the current catalog.
           additionalProperties:
-            type: array
-            items:
-              $ref: '#/components/schemas/componentScriptVersion'
+            $ref: '#/components/schemas/componentScript'
         annotations:
           type: object
           additionalProperties:
@@ -47919,7 +47914,7 @@ components:
           pattern: ^[a-zA-Z][a-zA-Z0-9_-]{0,62}$
         volumeName:
           type: string
-          description: Existing component volume mount that receives the script files.
+          description: Existing component volume mount that receives the selected script.
         category:
           type: string
           description: Defaults to default.
@@ -50370,18 +50365,18 @@ components:
           description: Items is the list of engineOption objects in the list
           items:
             $ref: '#/components/schemas/engineOption'
-    scriptVersionStatus:
+    engineScriptStatus:
       type: string
       enum:
         - New
         - Published
         - Withdrawn
-    scriptVersion:
+    engineScript:
       type: object
       required:
         - id
         - name
-        - version
+        - filename
         - category
         - status
         - bytes
@@ -50393,12 +50388,12 @@ components:
           description: Snowflake ID encoded as a decimal string.
         name:
           type: string
-        version:
+        filename:
           type: string
         category:
           type: string
         status:
-          $ref: '#/components/schemas/scriptVersionStatus'
+          $ref: '#/components/schemas/engineScriptStatus'
         description:
           type: string
         bytes:
@@ -50407,7 +50402,7 @@ components:
         createdAt:
           type: string
           format: date-time
-    scriptVersionList:
+    engineScriptList:
       type: object
       required:
         - items
@@ -50415,21 +50410,23 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/scriptVersion'
+            $ref: '#/components/schemas/engineScript'
     scriptUpload:
       type: object
       required:
         - name
-        - version
+        - filename
         - content
       properties:
         name:
           type: string
+          minLength: 1
+          maxLength: 253
+          description: Display name, unique within the engine.
+        filename:
+          type: string
           maxLength: 253
           pattern: ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.sh$
-        version:
-          type: string
-          pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$
         category:
           type: string
           description: Defaults to default when omitted or empty.

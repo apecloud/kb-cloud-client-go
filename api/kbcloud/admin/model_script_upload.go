@@ -11,8 +11,9 @@ import (
 )
 
 type ScriptUpload struct {
-	Name    string `json:"name"`
-	Version string `json:"version"`
+	// Display name, unique within the engine.
+	Name     string `json:"name"`
+	Filename string `json:"filename"`
 	// Defaults to default when omitted or empty.
 	Category    *string `json:"category,omitempty"`
 	Description *string `json:"description,omitempty"`
@@ -27,10 +28,10 @@ type ScriptUpload struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewScriptUpload(name string, version string, content string) *ScriptUpload {
+func NewScriptUpload(name string, filename string, content string) *ScriptUpload {
 	this := ScriptUpload{}
 	this.Name = name
-	this.Version = version
+	this.Filename = filename
 	this.Content = content
 	return &this
 }
@@ -66,27 +67,27 @@ func (o *ScriptUpload) SetName(v string) {
 	o.Name = v
 }
 
-// GetVersion returns the Version field value.
-func (o *ScriptUpload) GetVersion() string {
+// GetFilename returns the Filename field value.
+func (o *ScriptUpload) GetFilename() string {
 	if o == nil {
 		var ret string
 		return ret
 	}
-	return o.Version
+	return o.Filename
 }
 
-// GetVersionOk returns a tuple with the Version field value
+// GetFilenameOk returns a tuple with the Filename field value
 // and a boolean to check if the value has been set.
-func (o *ScriptUpload) GetVersionOk() (*string, bool) {
+func (o *ScriptUpload) GetFilenameOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Version, true
+	return &o.Filename, true
 }
 
-// SetVersion sets field value.
-func (o *ScriptUpload) SetVersion(v string) {
-	o.Version = v
+// SetFilename sets field value.
+func (o *ScriptUpload) SetFilename(v string) {
+	o.Filename = v
 }
 
 // GetCategory returns the Category field value if set, zero value otherwise.
@@ -175,7 +176,7 @@ func (o ScriptUpload) MarshalJSON() ([]byte, error) {
 		return common.Marshal(o.UnparsedObject)
 	}
 	toSerialize["name"] = o.Name
-	toSerialize["version"] = o.Version
+	toSerialize["filename"] = o.Filename
 	if o.Category != nil {
 		toSerialize["category"] = o.Category
 	}
@@ -194,7 +195,7 @@ func (o ScriptUpload) MarshalJSON() ([]byte, error) {
 func (o *ScriptUpload) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Name        *string `json:"name"`
-		Version     *string `json:"version"`
+		Filename    *string `json:"filename"`
 		Category    *string `json:"category,omitempty"`
 		Description *string `json:"description,omitempty"`
 		Content     *string `json:"content"`
@@ -205,20 +206,20 @@ func (o *ScriptUpload) UnmarshalJSON(bytes []byte) (err error) {
 	if all.Name == nil {
 		return fmt.Errorf("required field name missing")
 	}
-	if all.Version == nil {
-		return fmt.Errorf("required field version missing")
+	if all.Filename == nil {
+		return fmt.Errorf("required field filename missing")
 	}
 	if all.Content == nil {
 		return fmt.Errorf("required field content missing")
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"name", "version", "category", "description", "content"})
+		common.DeleteKeys(additionalProperties, &[]string{"name", "filename", "category", "description", "content"})
 	} else {
 		return err
 	}
 	o.Name = *all.Name
-	o.Version = *all.Version
+	o.Filename = *all.Filename
 	o.Category = all.Category
 	o.Description = all.Description
 	o.Content = *all.Content

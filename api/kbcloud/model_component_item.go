@@ -10,8 +10,8 @@ import (
 
 // ComponentItem ComponentItem is the information of a component
 type ComponentItem struct {
-	// Script versions selected at creation, grouped by component slot. Independent of current catalog availability.
-	Scripts map[string][]ComponentScriptVersion `json:"scripts,omitempty"`
+	// Script selected for each slot at creation, independent of the current catalog.
+	Scripts map[string]ComponentScript `json:"scripts,omitempty"`
 	// User-provided component annotations. Does not include chart defaults or system-generated values.
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// User-provided component labels. Does not include chart defaults or system-generated values.
@@ -69,9 +69,9 @@ func NewComponentItemWithDefaults() *ComponentItem {
 }
 
 // GetScripts returns the Scripts field value if set, zero value otherwise.
-func (o *ComponentItem) GetScripts() map[string][]ComponentScriptVersion {
+func (o *ComponentItem) GetScripts() map[string]ComponentScript {
 	if o == nil || o.Scripts == nil {
-		var ret map[string][]ComponentScriptVersion
+		var ret map[string]ComponentScript
 		return ret
 	}
 	return o.Scripts
@@ -79,7 +79,7 @@ func (o *ComponentItem) GetScripts() map[string][]ComponentScriptVersion {
 
 // GetScriptsOk returns a tuple with the Scripts field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ComponentItem) GetScriptsOk() (*map[string][]ComponentScriptVersion, bool) {
+func (o *ComponentItem) GetScriptsOk() (*map[string]ComponentScript, bool) {
 	if o == nil || o.Scripts == nil {
 		return nil, false
 	}
@@ -91,8 +91,8 @@ func (o *ComponentItem) HasScripts() bool {
 	return o != nil && o.Scripts != nil
 }
 
-// SetScripts gets a reference to the given map[string][]ComponentScriptVersion and assigns it to the Scripts field.
-func (o *ComponentItem) SetScripts(v map[string][]ComponentScriptVersion) {
+// SetScripts gets a reference to the given map[string]ComponentScript and assigns it to the Scripts field.
+func (o *ComponentItem) SetScripts(v map[string]ComponentScript) {
 	o.Scripts = v
 }
 
@@ -673,25 +673,25 @@ func (o ComponentItem) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ComponentItem) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Scripts                 map[string][]ComponentScriptVersion `json:"scripts,omitempty"`
-		Annotations             map[string]string                   `json:"annotations,omitempty"`
-		Labels                  map[string]string                   `json:"labels,omitempty"`
-		NodeGroup               *string                             `json:"nodeGroup,omitempty"`
-		AvailabilityZone        *string                             `json:"availabilityZone,omitempty"`
-		InstanceTemplates       []InstanceTemplateCreate            `json:"instanceTemplates,omitempty"`
-		Name                    *string                             `json:"name,omitempty"`
-		Component               *string                             `json:"component,omitempty"`
-		CompNum                 *int32                              `json:"compNum,omitempty"`
-		Replicas                *int32                              `json:"replicas,omitempty"`
-		ClassCode               *string                             `json:"classCode,omitempty"`
-		Cpu                     *float64                            `json:"cpu,omitempty"`
-		Memory                  *float64                            `json:"memory,omitempty"`
-		StorageClass            *string                             `json:"storageClass,omitempty"`
-		Volumes                 []ComponentVolumeItem               `json:"volumes,omitempty"`
-		CodeShort               *string                             `json:"codeShort,omitempty"`
-		IsMain                  *bool                               `json:"isMain,omitempty"`
-		SystemAccountSecretName *string                             `json:"systemAccountSecretName,omitempty"`
-		Network                 *ComponentNetwork                   `json:"network,omitempty"`
+		Scripts                 map[string]ComponentScript `json:"scripts,omitempty"`
+		Annotations             map[string]string          `json:"annotations,omitempty"`
+		Labels                  map[string]string          `json:"labels,omitempty"`
+		NodeGroup               *string                    `json:"nodeGroup,omitempty"`
+		AvailabilityZone        *string                    `json:"availabilityZone,omitempty"`
+		InstanceTemplates       []InstanceTemplateCreate   `json:"instanceTemplates,omitempty"`
+		Name                    *string                    `json:"name,omitempty"`
+		Component               *string                    `json:"component,omitempty"`
+		CompNum                 *int32                     `json:"compNum,omitempty"`
+		Replicas                *int32                     `json:"replicas,omitempty"`
+		ClassCode               *string                    `json:"classCode,omitempty"`
+		Cpu                     *float64                   `json:"cpu,omitempty"`
+		Memory                  *float64                   `json:"memory,omitempty"`
+		StorageClass            *string                    `json:"storageClass,omitempty"`
+		Volumes                 []ComponentVolumeItem      `json:"volumes,omitempty"`
+		CodeShort               *string                    `json:"codeShort,omitempty"`
+		IsMain                  *bool                      `json:"isMain,omitempty"`
+		SystemAccountSecretName *string                    `json:"systemAccountSecretName,omitempty"`
+		Network                 *ComponentNetwork          `json:"network,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err

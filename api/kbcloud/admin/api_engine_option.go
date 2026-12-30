@@ -167,8 +167,8 @@ func (a *EngineOptionApi) DeleteEngineOption(ctx _context.Context, engineName st
 	return localVarHTTPResponse, nil
 }
 
-// DeleteScriptVersion Delete an unpublished version.
-func (a *EngineOptionApi) DeleteScriptVersion(ctx _context.Context, engineName string, scriptId string) (*_nethttp.Response, error) {
+// DeleteEngineScript Delete an unpublished script.
+func (a *EngineOptionApi) DeleteEngineScript(ctx _context.Context, engineName string, scriptId string) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodDelete
 		localVarPostBody   interface{}
@@ -177,18 +177,18 @@ func (a *EngineOptionApi) DeleteScriptVersion(ctx _context.Context, engineName s
 	// Add api info to context
 	apiInfo := common.APIInfo{
 		Tag:         "engineOption",
-		OperationID: "deleteScriptVersion",
-		Path:        "/admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}",
+		OperationID: "deleteEngineScript",
+		Path:        "/admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
 
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.DeleteScriptVersion")
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.DeleteEngineScript")
 	if err != nil {
 		return nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}"
+	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}"
 	localVarPath = strings.Replace(localVarPath, "{"+"engineName"+"}", _neturl.PathEscape(common.ParameterToString(engineName, "")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"scriptId"+"}", _neturl.PathEscape(common.ParameterToString(scriptId, "")), -1)
 
@@ -236,8 +236,8 @@ func (a *EngineOptionApi) DeleteScriptVersion(ctx _context.Context, engineName s
 	return localVarHTTPResponse, nil
 }
 
-// DescribeScriptVersion Replace the description.
-func (a *EngineOptionApi) DescribeScriptVersion(ctx _context.Context, engineName string, scriptId string, body ScriptDescription) (*_nethttp.Response, error) {
+// DescribeEngineScript Replace the description.
+func (a *EngineOptionApi) DescribeEngineScript(ctx _context.Context, engineName string, scriptId string, body ScriptDescription) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodPatch
 		localVarPostBody   interface{}
@@ -246,18 +246,18 @@ func (a *EngineOptionApi) DescribeScriptVersion(ctx _context.Context, engineName
 	// Add api info to context
 	apiInfo := common.APIInfo{
 		Tag:         "engineOption",
-		OperationID: "describeScriptVersion",
-		Path:        "/admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}",
+		OperationID: "describeEngineScript",
+		Path:        "/admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
 
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.DescribeScriptVersion")
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.DescribeEngineScript")
 	if err != nil {
 		return nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}"
+	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}"
 	localVarPath = strings.Replace(localVarPath, "{"+"engineName"+"}", _neturl.PathEscape(common.ParameterToString(engineName, "")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"scriptId"+"}", _neturl.PathEscape(common.ParameterToString(scriptId, "")), -1)
 
@@ -610,12 +610,90 @@ func (a *EngineOptionApi) ListEngineOptions(ctx _context.Context, o ...ListEngin
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// ListPublishedScripts List selectable script versions.
-func (a *EngineOptionApi) ListPublishedScripts(ctx _context.Context, engineName string) (ScriptVersionList, *_nethttp.Response, error) {
+// ListEngineScripts List all scripts including unpublished ones.
+func (a *EngineOptionApi) ListEngineScripts(ctx _context.Context, engineName string) (EngineScriptList, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
 		localVarPostBody    interface{}
-		localVarReturnValue ScriptVersionList
+		localVarReturnValue EngineScriptList
+	)
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "engineOption",
+		OperationID: "listEngineScripts",
+		Path:        "/admin/v1/engineOptions/{engineName}/scriptCatalog",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.ListEngineScripts")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptCatalog"
+	localVarPath = strings.Replace(localVarPath, "{"+"engineName"+"}", _neturl.PathEscape(common.ParameterToString(engineName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 422 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+// ListPublishedScripts List selectable scripts.
+func (a *EngineOptionApi) ListPublishedScripts(ctx _context.Context, engineName string) (EngineScriptList, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue EngineScriptList
 	)
 
 	// Add api info to context
@@ -688,86 +766,8 @@ func (a *EngineOptionApi) ListPublishedScripts(ctx _context.Context, engineName 
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// ListScriptVersions List all versions including unpublished scripts.
-func (a *EngineOptionApi) ListScriptVersions(ctx _context.Context, engineName string) (ScriptVersionList, *_nethttp.Response, error) {
-	var (
-		localVarHTTPMethod  = _nethttp.MethodGet
-		localVarPostBody    interface{}
-		localVarReturnValue ScriptVersionList
-	)
-
-	// Add api info to context
-	apiInfo := common.APIInfo{
-		Tag:         "engineOption",
-		OperationID: "listScriptVersions",
-		Path:        "/admin/v1/engineOptions/{engineName}/scriptVersions",
-		Version:     "",
-	}
-	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
-
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.ListScriptVersions")
-	if err != nil {
-		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptVersions"
-	localVarPath = strings.Replace(localVarPath, "{"+"engineName"+"}", _neturl.PathEscape(common.ParameterToString(engineName, "")), -1)
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := _neturl.Values{}
-	localVarFormParams := _neturl.Values{}
-	localVarHeaderParams["Accept"] = "application/json"
-
-	common.SetAuthKeys(
-		ctx,
-		&localVarHeaderParams,
-		[2]string{"DigestAuth", "Authorization"},
-	)
-	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.Client.CallAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := common.ReadBody(localVarHTTPResponse)
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := common.GenericOpenAPIError{
-			ErrorBody:    localVarBody,
-			ErrorMessage: localVarHTTPResponse.Status,
-		}
-		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 422 {
-			var v APIErrorResponse
-			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.ErrorModel = v
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := common.GenericOpenAPIError{
-			ErrorBody:    localVarBody,
-			ErrorMessage: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
-// PublishScriptVersion Publish a version.
-func (a *EngineOptionApi) PublishScriptVersion(ctx _context.Context, engineName string, scriptId string) (*_nethttp.Response, error) {
+// PublishEngineScript Publish a script.
+func (a *EngineOptionApi) PublishEngineScript(ctx _context.Context, engineName string, scriptId string) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodPost
 		localVarPostBody   interface{}
@@ -776,18 +776,18 @@ func (a *EngineOptionApi) PublishScriptVersion(ctx _context.Context, engineName 
 	// Add api info to context
 	apiInfo := common.APIInfo{
 		Tag:         "engineOption",
-		OperationID: "publishScriptVersion",
-		Path:        "/admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}/publish",
+		OperationID: "publishEngineScript",
+		Path:        "/admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}/publish",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
 
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.PublishScriptVersion")
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.PublishEngineScript")
 	if err != nil {
 		return nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}/publish"
+	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}/publish"
 	localVarPath = strings.Replace(localVarPath, "{"+"engineName"+"}", _neturl.PathEscape(common.ParameterToString(engineName, "")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"scriptId"+"}", _neturl.PathEscape(common.ParameterToString(scriptId, "")), -1)
 
@@ -847,7 +847,7 @@ func (a *EngineOptionApi) ReadScriptSource(ctx _context.Context, engineName stri
 	apiInfo := common.APIInfo{
 		Tag:         "engineOption",
 		OperationID: "readScriptSource",
-		Path:        "/admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}",
+		Path:        "/admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
@@ -857,7 +857,7 @@ func (a *EngineOptionApi) ReadScriptSource(ctx _context.Context, engineName stri
 		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}"
+	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}"
 	localVarPath = strings.Replace(localVarPath, "{"+"engineName"+"}", _neturl.PathEscape(common.ParameterToString(engineName, "")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"scriptId"+"}", _neturl.PathEscape(common.ParameterToString(scriptId, "")), -1)
 
@@ -1075,29 +1075,29 @@ func (a *EngineOptionApi) UpdateEngineOption(ctx _context.Context, engineName st
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// UploadScriptVersion Upload an immutable version.
-func (a *EngineOptionApi) UploadScriptVersion(ctx _context.Context, engineName string, body ScriptUpload) (ScriptVersion, *_nethttp.Response, error) {
+// UploadEngineScript Upload an immutable script.
+func (a *EngineOptionApi) UploadEngineScript(ctx _context.Context, engineName string, body ScriptUpload) (EngineScript, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPost
 		localVarPostBody    interface{}
-		localVarReturnValue ScriptVersion
+		localVarReturnValue EngineScript
 	)
 
 	// Add api info to context
 	apiInfo := common.APIInfo{
 		Tag:         "engineOption",
-		OperationID: "uploadScriptVersion",
-		Path:        "/admin/v1/engineOptions/{engineName}/scriptVersions",
+		OperationID: "uploadEngineScript",
+		Path:        "/admin/v1/engineOptions/{engineName}/scriptCatalog",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
 
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.UploadScriptVersion")
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.UploadEngineScript")
 	if err != nil {
 		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptVersions"
+	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptCatalog"
 	localVarPath = strings.Replace(localVarPath, "{"+"engineName"+"}", _neturl.PathEscape(common.ParameterToString(engineName, "")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -1156,8 +1156,8 @@ func (a *EngineOptionApi) UploadScriptVersion(ctx _context.Context, engineName s
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// WithdrawScriptVersion Withdraw a version.
-func (a *EngineOptionApi) WithdrawScriptVersion(ctx _context.Context, engineName string, scriptId string) (*_nethttp.Response, error) {
+// WithdrawEngineScript Withdraw a script.
+func (a *EngineOptionApi) WithdrawEngineScript(ctx _context.Context, engineName string, scriptId string) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodPost
 		localVarPostBody   interface{}
@@ -1166,18 +1166,18 @@ func (a *EngineOptionApi) WithdrawScriptVersion(ctx _context.Context, engineName
 	// Add api info to context
 	apiInfo := common.APIInfo{
 		Tag:         "engineOption",
-		OperationID: "withdrawScriptVersion",
-		Path:        "/admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}/withdraw",
+		OperationID: "withdrawEngineScript",
+		Path:        "/admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}/withdraw",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
 
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.WithdrawScriptVersion")
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.WithdrawEngineScript")
 	if err != nil {
 		return nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptVersions/{scriptId}/withdraw"
+	localVarPath := localBasePath + "/admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}/withdraw"
 	localVarPath = strings.Replace(localVarPath, "{"+"engineName"+"}", _neturl.PathEscape(common.ParameterToString(engineName, "")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"scriptId"+"}", _neturl.PathEscape(common.ParameterToString(scriptId, "")), -1)
 

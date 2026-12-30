@@ -13618,7 +13618,7 @@ paths:
   /api/v1/engineOptions/{engineName}/scripts:
     get:
       operationId: listPublishedScripts
-      summary: List selectable script versions
+      summary: List selectable scripts
       tags:
         - engineOption
       parameters:
@@ -13629,7 +13629,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/scriptVersionList'
+                $ref: '#/components/schemas/engineScriptList'
         '400':
           $ref: '#/components/responses/400'
         '403':
@@ -31974,14 +31974,11 @@ components:
       properties:
         scripts:
           type: object
-          description: Published script version IDs per component slot, supplied only at creation.
+          description: One published script ID per component slot, supplied only at creation.
           additionalProperties:
-            type: array
-            uniqueItems: true
-            items:
-              type: string
-              pattern: ^[1-9][0-9]{0,18}$
-              description: Snowflake ID encoded as a decimal string.
+            type: string
+            pattern: ^[1-9][0-9]{0,18}$
+            description: Snowflake ID encoded as a decimal string.
         annotations:
           type: object
           additionalProperties:
@@ -32320,13 +32317,13 @@ components:
           nullable: true
           $ref: '#/components/schemas/koordinatorReservationResourceClass'
       description: KubeBlocks cluster information
-    componentScriptVersion:
+    componentScript:
       type: object
       description: Immutable script identity captured when the cluster was created.
       required:
         - id
         - name
-        - version
+        - filename
         - category
       properties:
         id:
@@ -32334,7 +32331,7 @@ components:
           description: Snowflake ID encoded as a decimal string.
         name:
           type: string
-        version:
+        filename:
           type: string
         category:
           type: string
@@ -32344,11 +32341,9 @@ components:
       properties:
         scripts:
           type: object
-          description: Script versions selected at creation, grouped by component slot. Independent of current catalog availability.
+          description: Script selected for each slot at creation, independent of the current catalog.
           additionalProperties:
-            type: array
-            items:
-              $ref: '#/components/schemas/componentScriptVersion'
+            $ref: '#/components/schemas/componentScript'
         annotations:
           type: object
           additionalProperties:
@@ -41166,7 +41161,7 @@ components:
           pattern: ^[a-zA-Z][a-zA-Z0-9_-]{0,62}$
         volumeName:
           type: string
-          description: Existing component volume mount that receives the script files.
+          description: Existing component volume mount that receives the selected script.
         category:
           type: string
           description: Defaults to default.
@@ -43617,18 +43612,18 @@ components:
           description: Items is the list of engineOption objects in the list
           items:
             $ref: '#/components/schemas/engineOption'
-    scriptVersionStatus:
+    engineScriptStatus:
       type: string
       enum:
         - New
         - Published
         - Withdrawn
-    scriptVersion:
+    engineScript:
       type: object
       required:
         - id
         - name
-        - version
+        - filename
         - category
         - status
         - bytes
@@ -43640,12 +43635,12 @@ components:
           description: Snowflake ID encoded as a decimal string.
         name:
           type: string
-        version:
+        filename:
           type: string
         category:
           type: string
         status:
-          $ref: '#/components/schemas/scriptVersionStatus'
+          $ref: '#/components/schemas/engineScriptStatus'
         description:
           type: string
         bytes:
@@ -43654,7 +43649,7 @@ components:
         createdAt:
           type: string
           format: date-time
-    scriptVersionList:
+    engineScriptList:
       type: object
       required:
         - items
@@ -43662,7 +43657,7 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/scriptVersion'
+            $ref: '#/components/schemas/engineScript'
     engineLicense:
       type: object
       required:

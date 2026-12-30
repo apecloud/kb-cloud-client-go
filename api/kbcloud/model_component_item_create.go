@@ -12,8 +12,8 @@ import (
 
 // ComponentItemCreate ComponentItem is the information of a component
 type ComponentItemCreate struct {
-	// Published script version IDs per component slot, supplied only at creation.
-	Scripts map[string][]string `json:"scripts,omitempty"`
+	// One published script ID per component slot, supplied only at creation.
+	Scripts map[string]string `json:"scripts,omitempty"`
 	// User-provided component annotations, merged over chart defaults. Platform-managed keys cannot be overridden. Omitted or empty preserves defaults; empty string values are literal values, not deletions.
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// User-provided component labels, merged over chart defaults. Key prefixes before / matching kubeblocks.io, kubernetes.io, k8s.io or any of their subdomains are reserved. Keys and values must satisfy Kubernetes label syntax. Omitted or empty preserves defaults; empty string values are literal values, not deletions.
@@ -72,9 +72,9 @@ func NewComponentItemCreateWithDefaults() *ComponentItemCreate {
 }
 
 // GetScripts returns the Scripts field value if set, zero value otherwise.
-func (o *ComponentItemCreate) GetScripts() map[string][]string {
+func (o *ComponentItemCreate) GetScripts() map[string]string {
 	if o == nil || o.Scripts == nil {
-		var ret map[string][]string
+		var ret map[string]string
 		return ret
 	}
 	return o.Scripts
@@ -82,7 +82,7 @@ func (o *ComponentItemCreate) GetScripts() map[string][]string {
 
 // GetScriptsOk returns a tuple with the Scripts field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ComponentItemCreate) GetScriptsOk() (*map[string][]string, bool) {
+func (o *ComponentItemCreate) GetScriptsOk() (*map[string]string, bool) {
 	if o == nil || o.Scripts == nil {
 		return nil, false
 	}
@@ -94,8 +94,8 @@ func (o *ComponentItemCreate) HasScripts() bool {
 	return o != nil && o.Scripts != nil
 }
 
-// SetScripts gets a reference to the given map[string][]string and assigns it to the Scripts field.
-func (o *ComponentItemCreate) SetScripts(v map[string][]string) {
+// SetScripts gets a reference to the given map[string]string and assigns it to the Scripts field.
+func (o *ComponentItemCreate) SetScripts(v map[string]string) {
 	o.Scripts = v
 }
 
@@ -607,7 +607,7 @@ func (o ComponentItemCreate) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ComponentItemCreate) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Scripts                 map[string][]string      `json:"scripts,omitempty"`
+		Scripts                 map[string]string        `json:"scripts,omitempty"`
 		Annotations             map[string]string        `json:"annotations,omitempty"`
 		Labels                  map[string]string        `json:"labels,omitempty"`
 		NodeGroup               *string                  `json:"nodeGroup,omitempty"`
