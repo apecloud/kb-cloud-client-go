@@ -10849,6 +10849,112 @@ paths:
       tags:
         - backup
       x-codegen-request-body-name: body
+  /api/v1/organizations/{orgName}/backup/overview:
+    get:
+      operationId: getBackupOverview
+      summary: Get backup coverage statistics
+      parameters:
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: environmentName
+          in: query
+          schema:
+            type: string
+        - name: engine
+          in: query
+          schema:
+            type: string
+        - name: refresh
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/backupOverview'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+      tags:
+        - backup
+  /api/v1/organizations/{orgName}/backup/overview/uncoveredClusters:
+    get:
+      operationId: listBackupUncoveredClusters
+      summary: List clusters without a valid full backup
+      parameters:
+        - name: orgName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: environmentName
+          in: query
+          schema:
+            type: string
+        - name: engine
+          in: query
+          schema:
+            type: string
+        - name: reason
+          in: query
+          schema:
+            $ref: '#/components/schemas/backupUncoveredReason'
+        - name: clusterStatus
+          in: query
+          description: Filter by cluster status (Running or Stopped)
+          schema:
+            type: string
+        - name: clusterName
+          in: query
+          description: Case-insensitive substring match against cluster name or display name
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/backupUncoveredClusterList'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+      tags:
+        - backup
   /api/v1/organizations/{orgName}/backupStats:
     get:
       operationId: getBackupStats
@@ -39210,6 +39316,209 @@ components:
           maxItems: 100
           items:
             type: string
+    backupCoverageDimension:
+      type: object
+      properties:
+        name:
+          type: string
+          x-omitempty: false
+        totalClusters:
+          type: integer
+          format: int64
+          x-omitempty: false
+        coveredClusters:
+          type: integer
+          format: int64
+          x-omitempty: false
+        uncoveredClusters:
+          type: integer
+          format: int64
+          x-omitempty: false
+        coverageRate:
+          type: number
+          format: double
+          nullable: true
+          x-nullable: true
+          x-omitempty: false
+    backupCoverageEnvironmentDimension:
+      type: object
+      properties:
+        id:
+          type: string
+          x-omitempty: false
+        name:
+          type: string
+          x-omitempty: false
+        totalClusters:
+          type: integer
+          format: int64
+          x-omitempty: false
+        coveredClusters:
+          type: integer
+          format: int64
+          x-omitempty: false
+        uncoveredClusters:
+          type: integer
+          format: int64
+          x-omitempty: false
+        coverageRate:
+          type: number
+          format: double
+          nullable: true
+          x-nullable: true
+          x-omitempty: false
+    backupCoverageSummary:
+      type: object
+      required:
+        - totalClusters
+        - coveredClusters
+        - uncoveredClusters
+        - byEngine
+        - byEnvironment
+      properties:
+        totalClusters:
+          type: integer
+          format: int64
+          x-omitempty: false
+        coveredClusters:
+          type: integer
+          format: int64
+          x-omitempty: false
+        uncoveredClusters:
+          type: integer
+          format: int64
+          x-omitempty: false
+        coverageRate:
+          type: number
+          format: double
+          nullable: true
+          x-nullable: true
+          x-omitempty: false
+        byEngine:
+          type: array
+          items:
+            $ref: '#/components/schemas/backupCoverageDimension'
+          x-omitempty: false
+        byEnvironment:
+          type: array
+          items:
+            $ref: '#/components/schemas/backupCoverageEnvironmentDimension'
+          x-omitempty: false
+    backupOverview:
+      type: object
+      required:
+        - orgName
+        - calculatedAt
+        - coverage
+      properties:
+        orgName:
+          type: string
+          x-omitempty: false
+        calculatedAt:
+          type: string
+          format: date-time
+        coverage:
+          $ref: '#/components/schemas/backupCoverageSummary'
+    backupUncoveredReason:
+      x-omitempty: false
+      type: string
+      enum:
+        - NO_BACKUP_POLICY
+        - CREDENTIAL_ERROR
+        - CAPACITY_INSUFFICIENT
+        - BACKUP_FAILED
+        - BACKUP_EXPIRED
+    backupUncoveredCluster:
+      type: object
+      properties:
+        clusterId:
+          type: string
+          x-omitempty: false
+        clusterName:
+          type: string
+          x-omitempty: false
+        displayName:
+          type: string
+          x-omitempty: false
+        orgName:
+          type: string
+          x-omitempty: false
+        environmentName:
+          type: string
+          x-omitempty: false
+        engine:
+          type: string
+          x-omitempty: false
+        clusterStatus:
+          type: string
+          x-omitempty: false
+        clusterType:
+          type: string
+          x-omitempty: false
+        parentId:
+          type: string
+          x-omitempty: false
+        creatorId:
+          type: string
+          nullable: true
+          x-nullable: true
+          x-omitempty: false
+        creator:
+          type: string
+          x-omitempty: false
+        hasBackupPolicy:
+          type: boolean
+          x-omitempty: false
+        backupRepo:
+          type: string
+          x-omitempty: false
+        reason:
+          $ref: '#/components/schemas/backupUncoveredReason'
+        latestBackupId:
+          type: string
+          nullable: true
+          x-nullable: true
+          x-omitempty: false
+        latestBackupName:
+          type: string
+          nullable: true
+          x-nullable: true
+          x-omitempty: false
+        latestBackupStatus:
+          type: string
+          nullable: true
+          x-nullable: true
+          x-omitempty: false
+        latestBackupTime:
+          type: string
+          format: date-time
+          nullable: true
+          x-nullable: true
+          x-omitempty: false
+        latestBackupExpiration:
+          type: string
+          format: date-time
+          nullable: true
+          x-nullable: true
+          x-omitempty: false
+        latestBackupFailureReason:
+          type: string
+          nullable: true
+          x-nullable: true
+          x-omitempty: false
+    backupUncoveredClusterList:
+      type: object
+      required:
+        - items
+        - pagination
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/backupUncoveredCluster'
+          x-omitempty: false
+        pagination:
+          $ref: '#/components/schemas/paginationResult'
     backupStatsStatus:
       description: Number of backups for the status
       properties:

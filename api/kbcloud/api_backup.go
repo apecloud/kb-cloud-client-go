@@ -765,6 +765,132 @@ func (a *BackupApi) GetBackupLog(ctx _context.Context, orgName string, backupId 
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+// GetBackupOverviewOptionalParameters holds optional parameters for GetBackupOverview.
+type GetBackupOverviewOptionalParameters struct {
+	EnvironmentName *string
+	Engine          *string
+	Refresh         *bool
+}
+
+// NewGetBackupOverviewOptionalParameters creates an empty struct for parameters.
+func NewGetBackupOverviewOptionalParameters() *GetBackupOverviewOptionalParameters {
+	this := GetBackupOverviewOptionalParameters{}
+	return &this
+}
+
+// WithEnvironmentName sets the corresponding parameter name and returns the struct.
+func (r *GetBackupOverviewOptionalParameters) WithEnvironmentName(environmentName string) *GetBackupOverviewOptionalParameters {
+	r.EnvironmentName = &environmentName
+	return r
+}
+
+// WithEngine sets the corresponding parameter name and returns the struct.
+func (r *GetBackupOverviewOptionalParameters) WithEngine(engine string) *GetBackupOverviewOptionalParameters {
+	r.Engine = &engine
+	return r
+}
+
+// WithRefresh sets the corresponding parameter name and returns the struct.
+func (r *GetBackupOverviewOptionalParameters) WithRefresh(refresh bool) *GetBackupOverviewOptionalParameters {
+	r.Refresh = &refresh
+	return r
+}
+
+// GetBackupOverview Get backup coverage statistics.
+func (a *BackupApi) GetBackupOverview(ctx _context.Context, orgName string, o ...GetBackupOverviewOptionalParameters) (BackupOverview, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue BackupOverview
+		optionalParams      GetBackupOverviewOptionalParameters
+	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type GetBackupOverviewOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "backup",
+		OperationID: "getBackupOverview",
+		Path:        "/api/v1/organizations/{orgName}/backup/overview",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".BackupApi.GetBackupOverview")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/api/v1/organizations/{orgName}/backup/overview"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	if optionalParams.EnvironmentName != nil {
+		localVarQueryParams.Add("environmentName", common.ParameterToString(*optionalParams.EnvironmentName, ""))
+	}
+	if optionalParams.Engine != nil {
+		localVarQueryParams.Add("engine", common.ParameterToString(*optionalParams.Engine, ""))
+	}
+	if optionalParams.Refresh != nil {
+		localVarQueryParams.Add("refresh", common.ParameterToString(*optionalParams.Refresh, ""))
+	}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 500 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 // GetBackupStatsOptionalParameters holds optional parameters for GetBackupStats.
 type GetBackupStatsOptionalParameters struct {
 	ClusterId *string
@@ -1063,6 +1189,172 @@ func (a *BackupApi) ListBackupSchedules(ctx _context.Context, orgName string, cl
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
 		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 {
+			var v APIErrorResponse
+			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.ErrorModel = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.Client.Decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+// ListBackupUncoveredClustersOptionalParameters holds optional parameters for ListBackupUncoveredClusters.
+type ListBackupUncoveredClustersOptionalParameters struct {
+	EnvironmentName *string
+	Engine          *string
+	Reason          *BackupUncoveredReason
+	ClusterStatus   *string
+	ClusterName     *string
+	Page            *int32
+	PageSize        *int32
+}
+
+// NewListBackupUncoveredClustersOptionalParameters creates an empty struct for parameters.
+func NewListBackupUncoveredClustersOptionalParameters() *ListBackupUncoveredClustersOptionalParameters {
+	this := ListBackupUncoveredClustersOptionalParameters{}
+	return &this
+}
+
+// WithEnvironmentName sets the corresponding parameter name and returns the struct.
+func (r *ListBackupUncoveredClustersOptionalParameters) WithEnvironmentName(environmentName string) *ListBackupUncoveredClustersOptionalParameters {
+	r.EnvironmentName = &environmentName
+	return r
+}
+
+// WithEngine sets the corresponding parameter name and returns the struct.
+func (r *ListBackupUncoveredClustersOptionalParameters) WithEngine(engine string) *ListBackupUncoveredClustersOptionalParameters {
+	r.Engine = &engine
+	return r
+}
+
+// WithReason sets the corresponding parameter name and returns the struct.
+func (r *ListBackupUncoveredClustersOptionalParameters) WithReason(reason BackupUncoveredReason) *ListBackupUncoveredClustersOptionalParameters {
+	r.Reason = &reason
+	return r
+}
+
+// WithClusterStatus sets the corresponding parameter name and returns the struct.
+func (r *ListBackupUncoveredClustersOptionalParameters) WithClusterStatus(clusterStatus string) *ListBackupUncoveredClustersOptionalParameters {
+	r.ClusterStatus = &clusterStatus
+	return r
+}
+
+// WithClusterName sets the corresponding parameter name and returns the struct.
+func (r *ListBackupUncoveredClustersOptionalParameters) WithClusterName(clusterName string) *ListBackupUncoveredClustersOptionalParameters {
+	r.ClusterName = &clusterName
+	return r
+}
+
+// WithPage sets the corresponding parameter name and returns the struct.
+func (r *ListBackupUncoveredClustersOptionalParameters) WithPage(page int32) *ListBackupUncoveredClustersOptionalParameters {
+	r.Page = &page
+	return r
+}
+
+// WithPageSize sets the corresponding parameter name and returns the struct.
+func (r *ListBackupUncoveredClustersOptionalParameters) WithPageSize(pageSize int32) *ListBackupUncoveredClustersOptionalParameters {
+	r.PageSize = &pageSize
+	return r
+}
+
+// ListBackupUncoveredClusters List clusters without a valid full backup.
+func (a *BackupApi) ListBackupUncoveredClusters(ctx _context.Context, orgName string, o ...ListBackupUncoveredClustersOptionalParameters) (BackupUncoveredClusterList, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod  = _nethttp.MethodGet
+		localVarPostBody    interface{}
+		localVarReturnValue BackupUncoveredClusterList
+		optionalParams      ListBackupUncoveredClustersOptionalParameters
+	)
+
+	if len(o) > 1 {
+		return localVarReturnValue, nil, common.ReportError("only one argument of type ListBackupUncoveredClustersOptionalParameters is allowed")
+	}
+	if len(o) == 1 {
+		optionalParams = o[0]
+	}
+
+	// Add api info to context
+	apiInfo := common.APIInfo{
+		Tag:         "backup",
+		OperationID: "listBackupUncoveredClusters",
+		Path:        "/api/v1/organizations/{orgName}/backup/overview/uncoveredClusters",
+		Version:     "",
+	}
+	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
+
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".BackupApi.ListBackupUncoveredClusters")
+	if err != nil {
+		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/api/v1/organizations/{orgName}/backup/overview/uncoveredClusters"
+	localVarPath = strings.Replace(localVarPath, "{"+"orgName"+"}", _neturl.PathEscape(common.ParameterToString(orgName, "")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	if optionalParams.EnvironmentName != nil {
+		localVarQueryParams.Add("environmentName", common.ParameterToString(*optionalParams.EnvironmentName, ""))
+	}
+	if optionalParams.Engine != nil {
+		localVarQueryParams.Add("engine", common.ParameterToString(*optionalParams.Engine, ""))
+	}
+	if optionalParams.Reason != nil {
+		localVarQueryParams.Add("reason", common.ParameterToString(*optionalParams.Reason, ""))
+	}
+	if optionalParams.ClusterStatus != nil {
+		localVarQueryParams.Add("clusterStatus", common.ParameterToString(*optionalParams.ClusterStatus, ""))
+	}
+	if optionalParams.ClusterName != nil {
+		localVarQueryParams.Add("clusterName", common.ParameterToString(*optionalParams.ClusterName, ""))
+	}
+	if optionalParams.Page != nil {
+		localVarQueryParams.Add("page", common.ParameterToString(*optionalParams.Page, ""))
+	}
+	if optionalParams.PageSize != nil {
+		localVarQueryParams.Add("pageSize", common.ParameterToString(*optionalParams.PageSize, ""))
+	}
+	localVarHeaderParams["Accept"] = "application/json"
+
+	common.SetAuthKeys(
+		ctx,
+		&localVarHeaderParams,
+		[2]string{"DigestAuth", "Authorization"},
+	)
+	req, err := a.Client.PrepareRequest(ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, nil)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.Client.CallAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := common.ReadBody(localVarHTTPResponse)
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := common.GenericOpenAPIError{
+			ErrorBody:    localVarBody,
+			ErrorMessage: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 || localVarHTTPResponse.StatusCode == 500 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
