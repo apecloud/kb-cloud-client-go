@@ -32320,10 +32320,35 @@ components:
           nullable: true
           $ref: '#/components/schemas/koordinatorReservationResourceClass'
       description: KubeBlocks cluster information
+    componentScriptVersion:
+      type: object
+      description: Immutable script identity captured when the cluster was created.
+      required:
+        - id
+        - name
+        - version
+        - category
+      properties:
+        id:
+          type: string
+          description: Snowflake ID encoded as a decimal string.
+        name:
+          type: string
+        version:
+          type: string
+        category:
+          type: string
     componentItem:
       type: object
       description: ComponentItem is the information of a component
       properties:
+        scripts:
+          type: object
+          description: Script versions selected at creation, grouped by component slot. Independent of current catalog availability.
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/componentScriptVersion'
         annotations:
           type: object
           additionalProperties:
