@@ -12,7 +12,7 @@ import (
 
 // ComponentItemCreate ComponentItem is the information of a component
 type ComponentItemCreate struct {
-	// One published script ID per component slot, supplied only at creation.
+	// One selectable script ID per component slot, supplied only at creation.
 	Scripts map[string]string `json:"scripts,omitempty"`
 	// User-provided component annotations, merged over chart defaults. Platform-managed keys cannot be overridden. Omitted or empty preserves defaults; empty string values are literal values, not deletions.
 	Annotations map[string]string `json:"annotations,omitempty"`

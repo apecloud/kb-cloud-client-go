@@ -13617,7 +13617,7 @@ paths:
         - engineOption
   /api/v1/engineOptions/{engineName}/scripts:
     get:
-      operationId: listPublishedScripts
+      operationId: listSelectableScripts
       summary: List selectable scripts
       tags:
         - engineOption
@@ -27050,19 +27050,19 @@ paths:
           required: true
           schema:
             $ref: '#/components/schemas/dataCheckDetailType'
-        - description: Source database from the table summary (db). Omit for a two-level table path.
+        - description: Source database from the summary (db). For Redis snapshots, pass the DB number and omit schema. An omitted database matches an empty or missing db.
           in: query
           name: database
           required: false
           schema:
             type: string
-        - description: Source schema (database for MySQL). Required for table queries.
+        - description: Source schema (database for MySQL). Snapshot queries require database or schema. An omitted schema matches an empty or missing schema.
           in: query
           name: schema
           required: false
           schema:
             type: string
-        - description: Source table. Required for table queries.
+        - description: Source table or Redis key (tb). Omit for snapshot checks to include all tables or keys within the specified database and schema. Required for struct table queries.
           in: query
           name: table
           required: false
@@ -31974,7 +31974,7 @@ components:
       properties:
         scripts:
           type: object
-          description: One published script ID per component slot, supplied only at creation.
+          description: One selectable script ID per component slot, supplied only at creation.
           additionalProperties:
             type: string
             pattern: ^[1-9][0-9]{0,18}$
@@ -41153,6 +41153,7 @@ components:
       type: object
       required:
         - key
+        - category
         - volumeName
         - title
       properties:
@@ -41164,7 +41165,8 @@ components:
           description: Existing component volume mount that receives the selected script.
         category:
           type: string
-          description: Defaults to default.
+          description: Selects scripts for this slot independently of its key.
+          pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$
         title:
           $ref: '#/components/schemas/localizedDescription'
     instanceTemplateOp:
@@ -43612,12 +43614,6 @@ components:
           description: Items is the list of engineOption objects in the list
           items:
             $ref: '#/components/schemas/engineOption'
-    engineScriptStatus:
-      type: string
-      enum:
-        - New
-        - Published
-        - Withdrawn
     engineScript:
       type: object
       required:
@@ -43625,7 +43621,6 @@ components:
         - name
         - filename
         - category
-        - status
         - bytes
         - createdAt
       properties:
@@ -43639,8 +43634,6 @@ components:
           type: string
         category:
           type: string
-        status:
-          $ref: '#/components/schemas/engineScriptStatus'
         description:
           type: string
         bytes:

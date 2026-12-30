@@ -13,14 +13,13 @@ import (
 
 type EngineScript struct {
 	// Snowflake ID encoded as a decimal string.
-	Id          string             `json:"id"`
-	Name        string             `json:"name"`
-	Filename    string             `json:"filename"`
-	Category    string             `json:"category"`
-	Status      EngineScriptStatus `json:"status"`
-	Description *string            `json:"description,omitempty"`
-	Bytes       int64              `json:"bytes"`
-	CreatedAt   time.Time          `json:"createdAt"`
+	Id          string    `json:"id"`
+	Name        string    `json:"name"`
+	Filename    string    `json:"filename"`
+	Category    string    `json:"category"`
+	Description *string   `json:"description,omitempty"`
+	Bytes       int64     `json:"bytes"`
+	CreatedAt   time.Time `json:"createdAt"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -30,13 +29,12 @@ type EngineScript struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewEngineScript(id string, name string, filename string, category string, status EngineScriptStatus, bytes int64, createdAt time.Time) *EngineScript {
+func NewEngineScript(id string, name string, filename string, category string, bytes int64, createdAt time.Time) *EngineScript {
 	this := EngineScript{}
 	this.Id = id
 	this.Name = name
 	this.Filename = filename
 	this.Category = category
-	this.Status = status
 	this.Bytes = bytes
 	this.CreatedAt = createdAt
 	return &this
@@ -142,29 +140,6 @@ func (o *EngineScript) SetCategory(v string) {
 	o.Category = v
 }
 
-// GetStatus returns the Status field value.
-func (o *EngineScript) GetStatus() EngineScriptStatus {
-	if o == nil {
-		var ret EngineScriptStatus
-		return ret
-	}
-	return o.Status
-}
-
-// GetStatusOk returns a tuple with the Status field value
-// and a boolean to check if the value has been set.
-func (o *EngineScript) GetStatusOk() (*EngineScriptStatus, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.Status, true
-}
-
-// SetStatus sets field value.
-func (o *EngineScript) SetStatus(v EngineScriptStatus) {
-	o.Status = v
-}
-
 // GetDescription returns the Description field value if set, zero value otherwise.
 func (o *EngineScript) GetDescription() string {
 	if o == nil || o.Description == nil {
@@ -249,7 +224,6 @@ func (o EngineScript) MarshalJSON() ([]byte, error) {
 	toSerialize["name"] = o.Name
 	toSerialize["filename"] = o.Filename
 	toSerialize["category"] = o.Category
-	toSerialize["status"] = o.Status
 	if o.Description != nil {
 		toSerialize["description"] = o.Description
 	}
@@ -269,14 +243,13 @@ func (o EngineScript) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *EngineScript) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Id          *string             `json:"id"`
-		Name        *string             `json:"name"`
-		Filename    *string             `json:"filename"`
-		Category    *string             `json:"category"`
-		Status      *EngineScriptStatus `json:"status"`
-		Description *string             `json:"description,omitempty"`
-		Bytes       *int64              `json:"bytes"`
-		CreatedAt   *time.Time          `json:"createdAt"`
+		Id          *string    `json:"id"`
+		Name        *string    `json:"name"`
+		Filename    *string    `json:"filename"`
+		Category    *string    `json:"category"`
+		Description *string    `json:"description,omitempty"`
+		Bytes       *int64     `json:"bytes"`
+		CreatedAt   *time.Time `json:"createdAt"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -293,9 +266,6 @@ func (o *EngineScript) UnmarshalJSON(bytes []byte) (err error) {
 	if all.Category == nil {
 		return fmt.Errorf("required field category missing")
 	}
-	if all.Status == nil {
-		return fmt.Errorf("required field status missing")
-	}
 	if all.Bytes == nil {
 		return fmt.Errorf("required field bytes missing")
 	}
@@ -304,31 +274,20 @@ func (o *EngineScript) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"id", "name", "filename", "category", "status", "description", "bytes", "createdAt"})
+		common.DeleteKeys(additionalProperties, &[]string{"id", "name", "filename", "category", "description", "bytes", "createdAt"})
 	} else {
 		return err
 	}
-
-	hasInvalidField := false
 	o.Id = *all.Id
 	o.Name = *all.Name
 	o.Filename = *all.Filename
 	o.Category = *all.Category
-	if !all.Status.IsValid() {
-		hasInvalidField = true
-	} else {
-		o.Status = *all.Status
-	}
 	o.Description = all.Description
 	o.Bytes = *all.Bytes
 	o.CreatedAt = *all.CreatedAt
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties
-	}
-
-	if hasInvalidField {
-		return common.Unmarshal(bytes, &o.UnparsedObject)
 	}
 
 	return nil

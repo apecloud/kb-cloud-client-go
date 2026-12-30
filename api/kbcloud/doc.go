@@ -450,7 +450,7 @@
 //   - [engineApi.listEnginesInEnv]
 //   - [engineOptionApi.getEngineOption]
 //   - [engineOptionApi.listEngineOptions]
-//   - [engineOptionApi.listPublishedScripts]
+//   - [engineOptionApi.listSelectableScripts]
 //   - [environmentApi.getEnvironment]
 //   - [environmentApi.getEnvironmentModuleInfo]
 //   - [environmentApi.listEnvNodeZone]

@@ -14,8 +14,8 @@ type ScriptUpload struct {
 	// Display name, unique within the engine.
 	Name     string `json:"name"`
 	Filename string `json:"filename"`
-	// Defaults to default when omitted or empty.
-	Category    *string `json:"category,omitempty"`
+	// Category declared by a script slot of this engine.
+	Category    string  `json:"category"`
 	Description *string `json:"description,omitempty"`
 	// UTF-8 shell script, at most 1 MiB.
 	Content string `json:"content"`
@@ -28,10 +28,11 @@ type ScriptUpload struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewScriptUpload(name string, filename string, content string) *ScriptUpload {
+func NewScriptUpload(name string, filename string, category string, content string) *ScriptUpload {
 	this := ScriptUpload{}
 	this.Name = name
 	this.Filename = filename
+	this.Category = category
 	this.Content = content
 	return &this
 }
@@ -90,32 +91,27 @@ func (o *ScriptUpload) SetFilename(v string) {
 	o.Filename = v
 }
 
-// GetCategory returns the Category field value if set, zero value otherwise.
+// GetCategory returns the Category field value.
 func (o *ScriptUpload) GetCategory() string {
-	if o == nil || o.Category == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.Category
+	return o.Category
 }
 
-// GetCategoryOk returns a tuple with the Category field value if set, nil otherwise
+// GetCategoryOk returns a tuple with the Category field value
 // and a boolean to check if the value has been set.
 func (o *ScriptUpload) GetCategoryOk() (*string, bool) {
-	if o == nil || o.Category == nil {
+	if o == nil {
 		return nil, false
 	}
-	return o.Category, true
+	return &o.Category, true
 }
 
-// HasCategory returns a boolean if a field has been set.
-func (o *ScriptUpload) HasCategory() bool {
-	return o != nil && o.Category != nil
-}
-
-// SetCategory gets a reference to the given string and assigns it to the Category field.
+// SetCategory sets field value.
 func (o *ScriptUpload) SetCategory(v string) {
-	o.Category = &v
+	o.Category = v
 }
 
 // GetDescription returns the Description field value if set, zero value otherwise.
@@ -177,9 +173,7 @@ func (o ScriptUpload) MarshalJSON() ([]byte, error) {
 	}
 	toSerialize["name"] = o.Name
 	toSerialize["filename"] = o.Filename
-	if o.Category != nil {
-		toSerialize["category"] = o.Category
-	}
+	toSerialize["category"] = o.Category
 	if o.Description != nil {
 		toSerialize["description"] = o.Description
 	}
@@ -196,7 +190,7 @@ func (o *ScriptUpload) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Name        *string `json:"name"`
 		Filename    *string `json:"filename"`
-		Category    *string `json:"category,omitempty"`
+		Category    *string `json:"category"`
 		Description *string `json:"description,omitempty"`
 		Content     *string `json:"content"`
 	}{}
@@ -209,6 +203,9 @@ func (o *ScriptUpload) UnmarshalJSON(bytes []byte) (err error) {
 	if all.Filename == nil {
 		return fmt.Errorf("required field filename missing")
 	}
+	if all.Category == nil {
+		return fmt.Errorf("required field category missing")
+	}
 	if all.Content == nil {
 		return fmt.Errorf("required field content missing")
 	}
@@ -220,7 +217,7 @@ func (o *ScriptUpload) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	o.Name = *all.Name
 	o.Filename = *all.Filename
-	o.Category = all.Category
+	o.Category = *all.Category
 	o.Description = all.Description
 	o.Content = *all.Content
 

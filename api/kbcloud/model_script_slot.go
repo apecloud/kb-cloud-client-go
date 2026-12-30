@@ -14,8 +14,8 @@ type ScriptSlot struct {
 	Key string `json:"key"`
 	// Existing component volume mount that receives the selected script.
 	VolumeName string `json:"volumeName"`
-	// Defaults to default.
-	Category *string              `json:"category,omitempty"`
+	// Selects scripts for this slot independently of its key.
+	Category string               `json:"category"`
 	Title    LocalizedDescription `json:"title"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
@@ -26,10 +26,11 @@ type ScriptSlot struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewScriptSlot(key string, volumeName string, title LocalizedDescription) *ScriptSlot {
+func NewScriptSlot(key string, volumeName string, category string, title LocalizedDescription) *ScriptSlot {
 	this := ScriptSlot{}
 	this.Key = key
 	this.VolumeName = volumeName
+	this.Category = category
 	this.Title = title
 	return &this
 }
@@ -88,32 +89,27 @@ func (o *ScriptSlot) SetVolumeName(v string) {
 	o.VolumeName = v
 }
 
-// GetCategory returns the Category field value if set, zero value otherwise.
+// GetCategory returns the Category field value.
 func (o *ScriptSlot) GetCategory() string {
-	if o == nil || o.Category == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.Category
+	return o.Category
 }
 
-// GetCategoryOk returns a tuple with the Category field value if set, nil otherwise
+// GetCategoryOk returns a tuple with the Category field value
 // and a boolean to check if the value has been set.
 func (o *ScriptSlot) GetCategoryOk() (*string, bool) {
-	if o == nil || o.Category == nil {
+	if o == nil {
 		return nil, false
 	}
-	return o.Category, true
+	return &o.Category, true
 }
 
-// HasCategory returns a boolean if a field has been set.
-func (o *ScriptSlot) HasCategory() bool {
-	return o != nil && o.Category != nil
-}
-
-// SetCategory gets a reference to the given string and assigns it to the Category field.
+// SetCategory sets field value.
 func (o *ScriptSlot) SetCategory(v string) {
-	o.Category = &v
+	o.Category = v
 }
 
 // GetTitle returns the Title field value.
@@ -147,9 +143,7 @@ func (o ScriptSlot) MarshalJSON() ([]byte, error) {
 	}
 	toSerialize["key"] = o.Key
 	toSerialize["volumeName"] = o.VolumeName
-	if o.Category != nil {
-		toSerialize["category"] = o.Category
-	}
+	toSerialize["category"] = o.Category
 	toSerialize["title"] = o.Title
 
 	for key, value := range o.AdditionalProperties {
@@ -163,7 +157,7 @@ func (o *ScriptSlot) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
 		Key        *string               `json:"key"`
 		VolumeName *string               `json:"volumeName"`
-		Category   *string               `json:"category,omitempty"`
+		Category   *string               `json:"category"`
 		Title      *LocalizedDescription `json:"title"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
@@ -174,6 +168,9 @@ func (o *ScriptSlot) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	if all.VolumeName == nil {
 		return fmt.Errorf("required field volumeName missing")
+	}
+	if all.Category == nil {
+		return fmt.Errorf("required field category missing")
 	}
 	if all.Title == nil {
 		return fmt.Errorf("required field title missing")
@@ -188,7 +185,7 @@ func (o *ScriptSlot) UnmarshalJSON(bytes []byte) (err error) {
 	hasInvalidField := false
 	o.Key = *all.Key
 	o.VolumeName = *all.VolumeName
-	o.Category = all.Category
+	o.Category = *all.Category
 	if all.Title.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
 	}
