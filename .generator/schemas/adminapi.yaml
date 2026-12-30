@@ -18389,7 +18389,7 @@ paths:
       x-codegen-request-body-name: body
   /admin/v1/engineOptions/{engineName}/scripts:
     get:
-      operationId: listSelectableScripts
+      operationId: listSelectableEngineScripts
       summary: List selectable scripts
       tags:
         - engineOption
@@ -18465,7 +18465,7 @@ paths:
           $ref: '#/components/responses/422'
   /admin/v1/engineOptions/{engineName}/scriptCatalog/{scriptId}:
     get:
-      operationId: readScriptSource
+      operationId: readEngineScriptSource
       summary: Read script content
       tags:
         - engineOption
@@ -18488,7 +18488,7 @@ paths:
         '422':
           $ref: '#/components/responses/422'
     patch:
-      operationId: describeEngineScript
+      operationId: updateEngineScriptDescription
       summary: Replace the description
       tags:
         - engineOption
@@ -37114,6 +37114,21 @@ components:
       enum:
         - DoNotTerminate
         - Delete
+    componentScript:
+      type: object
+      description: Script selected for a component slot. The server records the name from the engine script catalog.
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          description: Snowflake ID encoded as a decimal string.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 253
     instanceTemplateCreate:
       type: object
       additionalProperties: false
@@ -37228,11 +37243,9 @@ components:
       properties:
         scripts:
           type: object
-          description: One selectable script ID per component slot, supplied only at creation.
+          description: One script per component slot, keyed by the slot key in EngineOption.
           additionalProperties:
-            type: string
-            pattern: ^[1-9][0-9]{0,18}$
-            description: Snowflake ID encoded as a decimal string.
+            $ref: '#/components/schemas/componentScript'
         annotations:
           type: object
           additionalProperties:
@@ -37584,24 +37597,6 @@ components:
           nullable: true
           $ref: '#/components/schemas/koordinatorReservationResourceClass'
       description: KubeBlocks cluster information
-    componentScript:
-      type: object
-      description: Immutable script identity captured when the cluster was created.
-      required:
-        - id
-        - name
-        - filename
-        - category
-      properties:
-        id:
-          type: string
-          description: Snowflake ID encoded as a decimal string.
-        name:
-          type: string
-        filename:
-          type: string
-        category:
-          type: string
     componentItem:
       type: object
       description: ComponentItem is the information of a component

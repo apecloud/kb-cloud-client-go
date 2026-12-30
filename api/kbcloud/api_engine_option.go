@@ -212,8 +212,8 @@ func (a *EngineOptionApi) ListEngineOptions(ctx _context.Context, o ...ListEngin
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-// ListSelectableScripts List selectable scripts.
-func (a *EngineOptionApi) ListSelectableScripts(ctx _context.Context, engineName string) (EngineScriptList, *_nethttp.Response, error) {
+// ListSelectableEngineScripts List selectable scripts.
+func (a *EngineOptionApi) ListSelectableEngineScripts(ctx _context.Context, engineName string) (EngineScriptList, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
 		localVarPostBody    interface{}
@@ -223,13 +223,13 @@ func (a *EngineOptionApi) ListSelectableScripts(ctx _context.Context, engineName
 	// Add api info to context
 	apiInfo := common.APIInfo{
 		Tag:         "engineOption",
-		OperationID: "listSelectableScripts",
+		OperationID: "listSelectableEngineScripts",
 		Path:        "/api/v1/engineOptions/{engineName}/scripts",
 		Version:     "",
 	}
 	ctx = context.WithValue(ctx, common.APIInfoCtxKey, apiInfo)
 
-	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.ListSelectableScripts")
+	localBasePath, err := a.Client.Cfg.ServerURLWithContext(ctx, ".EngineOptionApi.ListSelectableEngineScripts")
 	if err != nil {
 		return localVarReturnValue, nil, common.GenericOpenAPIError{ErrorMessage: err.Error()}
 	}
