@@ -12,7 +12,6 @@ import (
 	"strings"
 
 	"github.com/apecloud/kb-cloud-client-go/api/common"
-	"github.com/google/uuid"
 )
 
 // EngineOptionApi service type
@@ -169,7 +168,7 @@ func (a *EngineOptionApi) DeleteEngineOption(ctx _context.Context, engineName st
 }
 
 // DeleteScriptVersion Delete an unpublished version.
-func (a *EngineOptionApi) DeleteScriptVersion(ctx _context.Context, engineName string, scriptId uuid.UUID) (*_nethttp.Response, error) {
+func (a *EngineOptionApi) DeleteScriptVersion(ctx _context.Context, engineName string, scriptId string) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodDelete
 		localVarPostBody   interface{}
@@ -238,7 +237,7 @@ func (a *EngineOptionApi) DeleteScriptVersion(ctx _context.Context, engineName s
 }
 
 // DescribeScriptVersion Replace the description.
-func (a *EngineOptionApi) DescribeScriptVersion(ctx _context.Context, engineName string, scriptId uuid.UUID, body ScriptDescription) (*_nethttp.Response, error) {
+func (a *EngineOptionApi) DescribeScriptVersion(ctx _context.Context, engineName string, scriptId string, body ScriptDescription) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodPatch
 		localVarPostBody   interface{}
@@ -768,7 +767,7 @@ func (a *EngineOptionApi) ListScriptVersions(ctx _context.Context, engineName st
 }
 
 // PublishScriptVersion Publish a version.
-func (a *EngineOptionApi) PublishScriptVersion(ctx _context.Context, engineName string, scriptId uuid.UUID) (*_nethttp.Response, error) {
+func (a *EngineOptionApi) PublishScriptVersion(ctx _context.Context, engineName string, scriptId string) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodPost
 		localVarPostBody   interface{}
@@ -837,7 +836,7 @@ func (a *EngineOptionApi) PublishScriptVersion(ctx _context.Context, engineName 
 }
 
 // ReadScriptSource Read script content.
-func (a *EngineOptionApi) ReadScriptSource(ctx _context.Context, engineName string, scriptId uuid.UUID) (ScriptSource, *_nethttp.Response, error) {
+func (a *EngineOptionApi) ReadScriptSource(ctx _context.Context, engineName string, scriptId string) (ScriptSource, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodGet
 		localVarPostBody    interface{}
@@ -1158,7 +1157,7 @@ func (a *EngineOptionApi) UploadScriptVersion(ctx _context.Context, engineName s
 }
 
 // WithdrawScriptVersion Withdraw a version.
-func (a *EngineOptionApi) WithdrawScriptVersion(ctx _context.Context, engineName string, scriptId uuid.UUID) (*_nethttp.Response, error) {
+func (a *EngineOptionApi) WithdrawScriptVersion(ctx _context.Context, engineName string, scriptId string) (*_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod = _nethttp.MethodPost
 		localVarPostBody   interface{}

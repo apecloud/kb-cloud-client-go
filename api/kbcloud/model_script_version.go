@@ -9,11 +9,11 @@ import (
 	"time"
 
 	"github.com/apecloud/kb-cloud-client-go/api/common"
-	"github.com/google/uuid"
 )
 
 type ScriptVersion struct {
-	Id          uuid.UUID           `json:"id"`
+	// Snowflake ID encoded as a decimal string.
+	Id          string              `json:"id"`
 	Name        string              `json:"name"`
 	Version     string              `json:"version"`
 	Category    string              `json:"category"`
@@ -30,7 +30,7 @@ type ScriptVersion struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewScriptVersion(id uuid.UUID, name string, version string, category string, status ScriptVersionStatus, bytes int64, createdAt time.Time) *ScriptVersion {
+func NewScriptVersion(id string, name string, version string, category string, status ScriptVersionStatus, bytes int64, createdAt time.Time) *ScriptVersion {
 	this := ScriptVersion{}
 	this.Id = id
 	this.Name = name
@@ -51,9 +51,9 @@ func NewScriptVersionWithDefaults() *ScriptVersion {
 }
 
 // GetId returns the Id field value.
-func (o *ScriptVersion) GetId() uuid.UUID {
+func (o *ScriptVersion) GetId() string {
 	if o == nil {
-		var ret uuid.UUID
+		var ret string
 		return ret
 	}
 	return o.Id
@@ -61,7 +61,7 @@ func (o *ScriptVersion) GetId() uuid.UUID {
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-func (o *ScriptVersion) GetIdOk() (*uuid.UUID, bool) {
+func (o *ScriptVersion) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -69,7 +69,7 @@ func (o *ScriptVersion) GetIdOk() (*uuid.UUID, bool) {
 }
 
 // SetId sets field value.
-func (o *ScriptVersion) SetId(v uuid.UUID) {
+func (o *ScriptVersion) SetId(v string) {
 	o.Id = v
 }
 
@@ -269,7 +269,7 @@ func (o ScriptVersion) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ScriptVersion) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Id          *uuid.UUID           `json:"id"`
+		Id          *string              `json:"id"`
 		Name        *string              `json:"name"`
 		Version     *string              `json:"version"`
 		Category    *string              `json:"category"`

@@ -31980,7 +31980,8 @@ components:
             uniqueItems: true
             items:
               type: string
-              format: uuid
+              pattern: ^[1-9][0-9]{0,18}$
+              description: Snowflake ID encoded as a decimal string.
         annotations:
           type: object
           additionalProperties:
@@ -43610,7 +43611,8 @@ components:
       properties:
         id:
           type: string
-          format: uuid
+          pattern: ^[1-9][0-9]{0,18}$
+          description: Snowflake ID encoded as a decimal string.
         name:
           type: string
         version:
