@@ -74,7 +74,7 @@ func (a *InspectionApi) CreateAutoInspection(ctx _context.Context, body AutoInsp
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -304,7 +304,7 @@ func (a *InspectionApi) DeleteAutoInspection(ctx _context.Context, id string) (*
 			ErrorBody:    localVarBody,
 			ErrorMessage: localVarHTTPResponse.Status,
 		}
-		if localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
+		if localVarHTTPResponse.StatusCode == 400 || localVarHTTPResponse.StatusCode == 401 || localVarHTTPResponse.StatusCode == 403 || localVarHTTPResponse.StatusCode == 404 {
 			var v APIErrorResponse
 			err = a.Client.Decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -980,7 +980,7 @@ func (a *InspectionApi) ListInspectionTasksByOrg(ctx _context.Context, orgName s
 }
 
 // UpdateAutoInspection update auto inspection.
-// Partially updates an inspection plan. Omitted fields keep their stored values; an explicit zero value (such as hour 0 or enabled false) is applied. The schedule is regenerated from its components only when one of runEvery, daysOfWeek, daysOfMonth, hour or minute is submitted. An explicit schedule string replaces the cron expression and resets the stored components. Clients may send the schedule and its components together unchanged. Conflicting edits return 400. resourceType, resourceName, resourceID and orgName are immutable because the target is part of the plan's identity: submitting values different from the stored plan returns 400. To move a plan to another organization, cluster or environment, delete it and create a new one. Submitting a different creator also returns 400.
+// Omitted fields keep their stored values. Explicit zero values such as hour 0 or enabled false are applied. Sending runEvery, daysOfWeek, daysOfMonth, hour or minute regenerates the schedule from the merged components. A schedule sent without components resets them. Clients may send both together if the schedule matches the merged components or all submitted schedule fields are unchanged. Conflicts return 400. Changing resourceType, resourceName, resourceID, orgName or creator returns 400. To move a plan to another target, delete it and create a new one.
 func (a *InspectionApi) UpdateAutoInspection(ctx _context.Context, id string, body AutoInspectionPatch) (AutoInspection, *_nethttp.Response, error) {
 	var (
 		localVarHTTPMethod  = _nethttp.MethodPatch

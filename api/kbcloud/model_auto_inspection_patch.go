@@ -6,7 +6,7 @@ package kbcloud
 
 import "github.com/apecloud/kb-cloud-client-go/api/common"
 
-// AutoInspectionPatch Partial update of an inspection plan. Every field is optional; omitted fields keep their stored values and explicit zero values are applied. An explicit schedule resets its components. A request containing both a schedule and components is accepted only if all submitted schedule fields match the stored plan. resourceType, resourceID, resourceName, orgName and creator are immutable: submitting values different from the stored plan returns 400. To move a plan to another target, delete it and create a new one.
+// AutoInspectionPatch Omitted fields keep their stored values and explicit zero values are applied. A schedule sent alone resets its components. When sent with components, the schedule must match the expression computed from the merged components, unless all submitted schedule fields match the stored plan. Changing resourceType, resourceID, resourceName, orgName or creator returns 400. To move a plan to another target, delete it and create a new one.
 type AutoInspectionPatch struct {
 	ResourceType *AutoInspectionPatchResourceType `json:"resourceType,omitempty"`
 	ResourceId   *string                          `json:"resourceID,omitempty"`

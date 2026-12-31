@@ -27752,6 +27752,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/autoInspection'
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -27808,7 +27810,7 @@ paths:
         - inspection
       operationId: updateAutoInspection
       summary: update auto inspection
-      description: 'Partially updates an inspection plan. Omitted fields keep their stored values; an explicit zero value (such as hour 0 or enabled false) is applied. The schedule is regenerated from its components only when one of runEvery, daysOfWeek, daysOfMonth, hour or minute is submitted. An explicit schedule string replaces the cron expression and resets the stored components. Clients may send the schedule and its components together unchanged. Conflicting edits return 400. resourceType, resourceName, resourceID and orgName are immutable because the target is part of the plan''s identity: submitting values different from the stored plan returns 400. To move a plan to another organization, cluster or environment, delete it and create a new one. Submitting a different creator also returns 400.'
+      description: Omitted fields keep their stored values. Explicit zero values such as hour 0 or enabled false are applied. Sending runEvery, daysOfWeek, daysOfMonth, hour or minute regenerates the schedule from the merged components. A schedule sent without components resets them. Clients may send both together if the schedule matches the merged components or all submitted schedule fields are unchanged. Conflicts return 400. Changing resourceType, resourceName, resourceID, orgName or creator returns 400. To move a plan to another target, delete it and create a new one.
       parameters:
         - description: id of the auto inspection
           in: path
@@ -27853,6 +27855,8 @@ paths:
         '204':
           description: No content.
           content: {}
+        '400':
+          $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
         '403':
@@ -51498,11 +51502,12 @@ components:
         nextRunTime:
           format: date-time
           type: string
+          x-nullable: true
         enabled:
           type: boolean
     autoInspectionPatch:
       type: object
-      description: 'Partial update of an inspection plan. Every field is optional; omitted fields keep their stored values and explicit zero values are applied. An explicit schedule resets its components. A request containing both a schedule and components is accepted only if all submitted schedule fields match the stored plan. resourceType, resourceID, resourceName, orgName and creator are immutable: submitting values different from the stored plan returns 400. To move a plan to another target, delete it and create a new one.'
+      description: Omitted fields keep their stored values and explicit zero values are applied. A schedule sent alone resets its components. When sent with components, the schedule must match the expression computed from the merged components, unless all submitted schedule fields match the stored plan. Changing resourceType, resourceID, resourceName, orgName or creator returns 400. To move a plan to another target, delete it and create a new one.
       properties:
         resourceType:
           allOf:
