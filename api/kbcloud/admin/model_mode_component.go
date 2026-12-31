@@ -11,12 +11,11 @@ import (
 )
 
 type ModeComponent struct {
-	// Optional ordered script slots for this component on KubeBlocks 1.0.
-	Scripts           []ScriptSlot          `json:"scripts,omitempty"`
-	ScriptDescription *LocalizedDescription `json:"scriptDescription,omitempty"`
-	Component         string                `json:"component"`
-	HideEnpoints      bool                  `json:"hideEnpoints"`
-	HideOnCreate      bool                  `json:"hideOnCreate"`
+	// Script selection settings for this component.
+	Scripts      *ComponentScriptOptions `json:"scripts,omitempty"`
+	Component    string                  `json:"component"`
+	HideEnpoints bool                    `json:"hideEnpoints"`
+	HideOnCreate bool                    `json:"hideOnCreate"`
 	// Template fields and operations shared by the frontend and backend.
 	// Requested components require creation template targets when instanceTemplate is declared.
 	// Declaring hscale or storageExpansion in ops requires explicit targets
@@ -54,21 +53,21 @@ func NewModeComponentWithDefaults() *ModeComponent {
 }
 
 // GetScripts returns the Scripts field value if set, zero value otherwise.
-func (o *ModeComponent) GetScripts() []ScriptSlot {
+func (o *ModeComponent) GetScripts() ComponentScriptOptions {
 	if o == nil || o.Scripts == nil {
-		var ret []ScriptSlot
+		var ret ComponentScriptOptions
 		return ret
 	}
-	return o.Scripts
+	return *o.Scripts
 }
 
 // GetScriptsOk returns a tuple with the Scripts field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ModeComponent) GetScriptsOk() (*[]ScriptSlot, bool) {
+func (o *ModeComponent) GetScriptsOk() (*ComponentScriptOptions, bool) {
 	if o == nil || o.Scripts == nil {
 		return nil, false
 	}
-	return &o.Scripts, true
+	return o.Scripts, true
 }
 
 // HasScripts returns a boolean if a field has been set.
@@ -76,37 +75,9 @@ func (o *ModeComponent) HasScripts() bool {
 	return o != nil && o.Scripts != nil
 }
 
-// SetScripts gets a reference to the given []ScriptSlot and assigns it to the Scripts field.
-func (o *ModeComponent) SetScripts(v []ScriptSlot) {
-	o.Scripts = v
-}
-
-// GetScriptDescription returns the ScriptDescription field value if set, zero value otherwise.
-func (o *ModeComponent) GetScriptDescription() LocalizedDescription {
-	if o == nil || o.ScriptDescription == nil {
-		var ret LocalizedDescription
-		return ret
-	}
-	return *o.ScriptDescription
-}
-
-// GetScriptDescriptionOk returns a tuple with the ScriptDescription field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *ModeComponent) GetScriptDescriptionOk() (*LocalizedDescription, bool) {
-	if o == nil || o.ScriptDescription == nil {
-		return nil, false
-	}
-	return o.ScriptDescription, true
-}
-
-// HasScriptDescription returns a boolean if a field has been set.
-func (o *ModeComponent) HasScriptDescription() bool {
-	return o != nil && o.ScriptDescription != nil
-}
-
-// SetScriptDescription gets a reference to the given LocalizedDescription and assigns it to the ScriptDescription field.
-func (o *ModeComponent) SetScriptDescription(v LocalizedDescription) {
-	o.ScriptDescription = &v
+// SetScripts gets a reference to the given ComponentScriptOptions and assigns it to the Scripts field.
+func (o *ModeComponent) SetScripts(v ComponentScriptOptions) {
+	o.Scripts = &v
 }
 
 // GetComponent returns the Component field value.
@@ -271,9 +242,6 @@ func (o ModeComponent) MarshalJSON() ([]byte, error) {
 	if o.Scripts != nil {
 		toSerialize["scripts"] = o.Scripts
 	}
-	if o.ScriptDescription != nil {
-		toSerialize["scriptDescription"] = o.ScriptDescription
-	}
 	toSerialize["component"] = o.Component
 	toSerialize["hideEnpoints"] = o.HideEnpoints
 	toSerialize["hideOnCreate"] = o.HideOnCreate
@@ -296,14 +264,13 @@ func (o ModeComponent) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ModeComponent) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Scripts           []ScriptSlot                   `json:"scripts,omitempty"`
-		ScriptDescription *LocalizedDescription          `json:"scriptDescription,omitempty"`
-		Component         *string                        `json:"component"`
-		HideEnpoints      *bool                          `json:"hideEnpoints"`
-		HideOnCreate      *bool                          `json:"hideOnCreate"`
-		InstanceTemplate  *ModeComponentInstanceTemplate `json:"instanceTemplate,omitempty"`
-		ServiceRef        *string                        `json:"serviceRef,omitempty"`
-		ReadonlyEndpoint  *ModeReadonlyEndpoint          `json:"readonlyEndpoint,omitempty"`
+		Scripts          *ComponentScriptOptions        `json:"scripts,omitempty"`
+		Component        *string                        `json:"component"`
+		HideEnpoints     *bool                          `json:"hideEnpoints"`
+		HideOnCreate     *bool                          `json:"hideOnCreate"`
+		InstanceTemplate *ModeComponentInstanceTemplate `json:"instanceTemplate,omitempty"`
+		ServiceRef       *string                        `json:"serviceRef,omitempty"`
+		ReadonlyEndpoint *ModeReadonlyEndpoint          `json:"readonlyEndpoint,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -319,17 +286,16 @@ func (o *ModeComponent) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"scripts", "scriptDescription", "component", "hideEnpoints", "hideOnCreate", "instanceTemplate", "serviceRef", "readonlyEndpoint"})
+		common.DeleteKeys(additionalProperties, &[]string{"scripts", "component", "hideEnpoints", "hideOnCreate", "instanceTemplate", "serviceRef", "readonlyEndpoint"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
-	o.Scripts = all.Scripts
-	if all.ScriptDescription != nil && all.ScriptDescription.UnparsedObject != nil && o.UnparsedObject == nil {
+	if all.Scripts != nil && all.Scripts.UnparsedObject != nil && o.UnparsedObject == nil {
 		hasInvalidField = true
 	}
-	o.ScriptDescription = all.ScriptDescription
+	o.Scripts = all.Scripts
 	o.Component = *all.Component
 	o.HideEnpoints = *all.HideEnpoints
 	o.HideOnCreate = *all.HideOnCreate

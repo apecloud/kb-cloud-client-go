@@ -41164,6 +41164,20 @@ components:
           pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$
         title:
           $ref: '#/components/schemas/localizedDescription'
+    componentScriptOptions:
+      type: object
+      description: Script selection settings for this component.
+      required:
+        - slots
+      properties:
+        description:
+          $ref: '#/components/schemas/localizedDescription'
+        slots:
+          type: array
+          description: Ordered script mount positions.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/scriptSlot'
     instanceTemplateOp:
       type: string
       description: Operation that can be declared on instanceTemplate.ops.
@@ -41214,13 +41228,7 @@ components:
         - hideOnCreate
       properties:
         scripts:
-          type: array
-          x-omitempty: true
-          description: Optional ordered script slots for this component on KubeBlocks 1.0.
-          items:
-            $ref: '#/components/schemas/scriptSlot'
-        scriptDescription:
-          $ref: '#/components/schemas/localizedDescription'
+          $ref: '#/components/schemas/componentScriptOptions'
         component:
           type: string
         hideEnpoints:
