@@ -47836,6 +47836,28 @@ components:
           type: boolean
           description: whether the component supports custom secret
           x-nullable: false
+    scriptCategory:
+      type: object
+      required:
+        - name
+        - title
+      properties:
+        name:
+          type: string
+          pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$
+        title:
+          $ref: '#/components/schemas/localizedDescription'
+    engineScriptOptions:
+      type: object
+      required:
+        - categories
+      properties:
+        categories:
+          type: array
+          description: Categories available for script uploads and component slots in this engine.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/scriptCategory'
     placementScope:
       type: string
       description: Placement scope; defaults to cluster. Cluster placement excludes component/template placement. In component scope, each ordinary component or each declared instance template requires availabilityZone; nodeGroup is optional. Cluster availabilityZones, nodeGroup and singleZone are forbidden. A component cannot specify placement alongside its templates.
@@ -47855,7 +47877,6 @@ components:
         - key
         - category
         - volumeName
-        - title
       properties:
         key:
           type: string
@@ -47865,10 +47886,8 @@ components:
           description: Existing component volume mount that receives the selected script.
         category:
           type: string
-          description: Selects scripts for this slot independently of its key.
+          description: Name of a category declared in the engine script options.
           pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$
-        title:
-          $ref: '#/components/schemas/localizedDescription'
     componentScriptOptions:
       type: object
       description: Script selection settings for this component.
@@ -50161,6 +50180,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/componentOption'
+        scripts:
+          $ref: '#/components/schemas/engineScriptOptions'
         modes:
           type: array
           items:
@@ -50378,7 +50399,7 @@ components:
           pattern: ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.sh$
         category:
           type: string
-          description: Category declared by a script slot of this engine.
+          description: Category declared in the engine script options.
           pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$
         description:
           type: string

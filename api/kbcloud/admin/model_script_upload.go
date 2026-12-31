@@ -14,7 +14,7 @@ type ScriptUpload struct {
 	// Display name, unique within the engine.
 	Name     string `json:"name"`
 	Filename string `json:"filename"`
-	// Category declared by a script slot of this engine.
+	// Category declared in the engine script options.
 	Category    string  `json:"category"`
 	Description *string `json:"description,omitempty"`
 	// UTF-8 shell script, at most 1 MiB.

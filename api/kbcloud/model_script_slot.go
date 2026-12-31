@@ -14,9 +14,8 @@ type ScriptSlot struct {
 	Key string `json:"key"`
 	// Existing component volume mount that receives the selected script.
 	VolumeName string `json:"volumeName"`
-	// Selects scripts for this slot independently of its key.
-	Category string               `json:"category"`
-	Title    LocalizedDescription `json:"title"`
+	// Name of a category declared in the engine script options.
+	Category string `json:"category"`
 	// UnparsedObject contains the raw value of the object if there was an error when deserializing into the struct
 	UnparsedObject       map[string]interface{} `json:"-"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -26,12 +25,11 @@ type ScriptSlot struct {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewScriptSlot(key string, volumeName string, category string, title LocalizedDescription) *ScriptSlot {
+func NewScriptSlot(key string, volumeName string, category string) *ScriptSlot {
 	this := ScriptSlot{}
 	this.Key = key
 	this.VolumeName = volumeName
 	this.Category = category
-	this.Title = title
 	return &this
 }
 
@@ -112,29 +110,6 @@ func (o *ScriptSlot) SetCategory(v string) {
 	o.Category = v
 }
 
-// GetTitle returns the Title field value.
-func (o *ScriptSlot) GetTitle() LocalizedDescription {
-	if o == nil {
-		var ret LocalizedDescription
-		return ret
-	}
-	return o.Title
-}
-
-// GetTitleOk returns a tuple with the Title field value
-// and a boolean to check if the value has been set.
-func (o *ScriptSlot) GetTitleOk() (*LocalizedDescription, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.Title, true
-}
-
-// SetTitle sets field value.
-func (o *ScriptSlot) SetTitle(v LocalizedDescription) {
-	o.Title = v
-}
-
 // MarshalJSON serializes the struct using spec logic.
 func (o ScriptSlot) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
@@ -144,7 +119,6 @@ func (o ScriptSlot) MarshalJSON() ([]byte, error) {
 	toSerialize["key"] = o.Key
 	toSerialize["volumeName"] = o.VolumeName
 	toSerialize["category"] = o.Category
-	toSerialize["title"] = o.Title
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -155,10 +129,9 @@ func (o ScriptSlot) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ScriptSlot) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Key        *string               `json:"key"`
-		VolumeName *string               `json:"volumeName"`
-		Category   *string               `json:"category"`
-		Title      *LocalizedDescription `json:"title"`
+		Key        *string `json:"key"`
+		VolumeName *string `json:"volumeName"`
+		Category   *string `json:"category"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -172,31 +145,18 @@ func (o *ScriptSlot) UnmarshalJSON(bytes []byte) (err error) {
 	if all.Category == nil {
 		return fmt.Errorf("required field category missing")
 	}
-	if all.Title == nil {
-		return fmt.Errorf("required field title missing")
-	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"key", "volumeName", "category", "title"})
+		common.DeleteKeys(additionalProperties, &[]string{"key", "volumeName", "category"})
 	} else {
 		return err
 	}
-
-	hasInvalidField := false
 	o.Key = *all.Key
 	o.VolumeName = *all.VolumeName
 	o.Category = *all.Category
-	if all.Title.UnparsedObject != nil && o.UnparsedObject == nil {
-		hasInvalidField = true
-	}
-	o.Title = *all.Title
 
 	if len(additionalProperties) > 0 {
 		o.AdditionalProperties = additionalProperties
-	}
-
-	if hasInvalidField {
-		return common.Unmarshal(bytes, &o.UnparsedObject)
 	}
 
 	return nil
