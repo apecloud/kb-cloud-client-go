@@ -11,9 +11,11 @@ import (
 )
 
 type ModeComponent struct {
-	Component    string `json:"component"`
-	HideEnpoints bool   `json:"hideEnpoints"`
-	HideOnCreate bool   `json:"hideOnCreate"`
+	// Script selection settings for this component.
+	Scripts      *ComponentScriptOptions `json:"scripts,omitempty"`
+	Component    string                  `json:"component"`
+	HideEnpoints bool                    `json:"hideEnpoints"`
+	HideOnCreate bool                    `json:"hideOnCreate"`
 	// Template fields and operations shared by the frontend and backend.
 	// Requested components require creation template targets when instanceTemplate is declared.
 	// Declaring hscale or storageExpansion in ops requires explicit targets
@@ -48,6 +50,34 @@ func NewModeComponent(component string, hideEnpoints bool, hideOnCreate bool) *M
 func NewModeComponentWithDefaults() *ModeComponent {
 	this := ModeComponent{}
 	return &this
+}
+
+// GetScripts returns the Scripts field value if set, zero value otherwise.
+func (o *ModeComponent) GetScripts() ComponentScriptOptions {
+	if o == nil || o.Scripts == nil {
+		var ret ComponentScriptOptions
+		return ret
+	}
+	return *o.Scripts
+}
+
+// GetScriptsOk returns a tuple with the Scripts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModeComponent) GetScriptsOk() (*ComponentScriptOptions, bool) {
+	if o == nil || o.Scripts == nil {
+		return nil, false
+	}
+	return o.Scripts, true
+}
+
+// HasScripts returns a boolean if a field has been set.
+func (o *ModeComponent) HasScripts() bool {
+	return o != nil && o.Scripts != nil
+}
+
+// SetScripts gets a reference to the given ComponentScriptOptions and assigns it to the Scripts field.
+func (o *ModeComponent) SetScripts(v ComponentScriptOptions) {
+	o.Scripts = &v
 }
 
 // GetComponent returns the Component field value.
@@ -209,6 +239,9 @@ func (o ModeComponent) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.Scripts != nil {
+		toSerialize["scripts"] = o.Scripts
+	}
 	toSerialize["component"] = o.Component
 	toSerialize["hideEnpoints"] = o.HideEnpoints
 	toSerialize["hideOnCreate"] = o.HideOnCreate
@@ -231,6 +264,7 @@ func (o ModeComponent) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ModeComponent) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
+		Scripts          *ComponentScriptOptions        `json:"scripts,omitempty"`
 		Component        *string                        `json:"component"`
 		HideEnpoints     *bool                          `json:"hideEnpoints"`
 		HideOnCreate     *bool                          `json:"hideOnCreate"`
@@ -252,12 +286,16 @@ func (o *ModeComponent) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"component", "hideEnpoints", "hideOnCreate", "instanceTemplate", "serviceRef", "readonlyEndpoint"})
+		common.DeleteKeys(additionalProperties, &[]string{"scripts", "component", "hideEnpoints", "hideOnCreate", "instanceTemplate", "serviceRef", "readonlyEndpoint"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
+	if all.Scripts != nil && all.Scripts.UnparsedObject != nil && o.UnparsedObject == nil {
+		hasInvalidField = true
+	}
+	o.Scripts = all.Scripts
 	o.Component = *all.Component
 	o.HideEnpoints = *all.HideEnpoints
 	o.HideOnCreate = *all.HideOnCreate

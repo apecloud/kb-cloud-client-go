@@ -12,6 +12,8 @@ import (
 
 // ComponentItemCreate ComponentItem is the information of a component
 type ComponentItemCreate struct {
+	// One script per component slot, keyed by the slot key in EngineOption.
+	Scripts map[string]ComponentScript `json:"scripts,omitempty"`
 	// User-provided component annotations, merged over chart defaults. Platform-managed keys cannot be overridden. Omitted or empty preserves defaults; empty string values are literal values, not deletions.
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// User-provided component labels, merged over chart defaults. Key prefixes before / matching kubeblocks.io, kubernetes.io, k8s.io or any of their subdomains are reserved. Keys and values must satisfy Kubernetes label syntax. Omitted or empty preserves defaults; empty string values are literal values, not deletions.
@@ -67,6 +69,34 @@ func NewComponentItemCreateWithDefaults() *ComponentItemCreate {
 	var skipResourceConstraints bool = false
 	this.SkipResourceConstraints = &skipResourceConstraints
 	return &this
+}
+
+// GetScripts returns the Scripts field value if set, zero value otherwise.
+func (o *ComponentItemCreate) GetScripts() map[string]ComponentScript {
+	if o == nil || o.Scripts == nil {
+		var ret map[string]ComponentScript
+		return ret
+	}
+	return o.Scripts
+}
+
+// GetScriptsOk returns a tuple with the Scripts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ComponentItemCreate) GetScriptsOk() (*map[string]ComponentScript, bool) {
+	if o == nil || o.Scripts == nil {
+		return nil, false
+	}
+	return &o.Scripts, true
+}
+
+// HasScripts returns a boolean if a field has been set.
+func (o *ComponentItemCreate) HasScripts() bool {
+	return o != nil && o.Scripts != nil
+}
+
+// SetScripts gets a reference to the given map[string]ComponentScript and assigns it to the Scripts field.
+func (o *ComponentItemCreate) SetScripts(v map[string]ComponentScript) {
+	o.Scripts = v
 }
 
 // GetAnnotations returns the Annotations field value if set, zero value otherwise.
@@ -518,6 +548,9 @@ func (o ComponentItemCreate) MarshalJSON() ([]byte, error) {
 	if o.UnparsedObject != nil {
 		return common.Marshal(o.UnparsedObject)
 	}
+	if o.Scripts != nil {
+		toSerialize["scripts"] = o.Scripts
+	}
 	if o.Annotations != nil {
 		toSerialize["annotations"] = o.Annotations
 	}
@@ -574,22 +607,23 @@ func (o ComponentItemCreate) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON deserializes the given payload.
 func (o *ComponentItemCreate) UnmarshalJSON(bytes []byte) (err error) {
 	all := struct {
-		Annotations             map[string]string        `json:"annotations,omitempty"`
-		Labels                  map[string]string        `json:"labels,omitempty"`
-		NodeGroup               *string                  `json:"nodeGroup,omitempty"`
-		AvailabilityZone        *string                  `json:"availabilityZone,omitempty"`
-		Component               *string                  `json:"component"`
-		CompNum                 *int32                   `json:"compNum,omitempty"`
-		Replicas                *int32                   `json:"replicas,omitempty"`
-		InstanceTemplates       []InstanceTemplateCreate `json:"instanceTemplates,omitempty"`
-		SkipResourceConstraints *bool                    `json:"skipResourceConstraints,omitempty"`
-		ClassCode               *string                  `json:"classCode,omitempty"`
-		Cpu                     *float64                 `json:"cpu,omitempty"`
-		Memory                  *float64                 `json:"memory,omitempty"`
-		StorageClass            *string                  `json:"storageClass,omitempty"`
-		Volumes                 []ComponentVolumeItem    `json:"volumes,omitempty"`
-		SystemAccountSecretName *string                  `json:"systemAccountSecretName,omitempty"`
-		Network                 *ComponentNetwork        `json:"network,omitempty"`
+		Scripts                 map[string]ComponentScript `json:"scripts,omitempty"`
+		Annotations             map[string]string          `json:"annotations,omitempty"`
+		Labels                  map[string]string          `json:"labels,omitempty"`
+		NodeGroup               *string                    `json:"nodeGroup,omitempty"`
+		AvailabilityZone        *string                    `json:"availabilityZone,omitempty"`
+		Component               *string                    `json:"component"`
+		CompNum                 *int32                     `json:"compNum,omitempty"`
+		Replicas                *int32                     `json:"replicas,omitempty"`
+		InstanceTemplates       []InstanceTemplateCreate   `json:"instanceTemplates,omitempty"`
+		SkipResourceConstraints *bool                      `json:"skipResourceConstraints,omitempty"`
+		ClassCode               *string                    `json:"classCode,omitempty"`
+		Cpu                     *float64                   `json:"cpu,omitempty"`
+		Memory                  *float64                   `json:"memory,omitempty"`
+		StorageClass            *string                    `json:"storageClass,omitempty"`
+		Volumes                 []ComponentVolumeItem      `json:"volumes,omitempty"`
+		SystemAccountSecretName *string                    `json:"systemAccountSecretName,omitempty"`
+		Network                 *ComponentNetwork          `json:"network,omitempty"`
 	}{}
 	if err = common.Unmarshal(bytes, &all); err != nil {
 		return err
@@ -599,12 +633,13 @@ func (o *ComponentItemCreate) UnmarshalJSON(bytes []byte) (err error) {
 	}
 	additionalProperties := make(map[string]interface{})
 	if err = common.Unmarshal(bytes, &additionalProperties); err == nil {
-		common.DeleteKeys(additionalProperties, &[]string{"annotations", "labels", "nodeGroup", "availabilityZone", "component", "compNum", "replicas", "instanceTemplates", "skipResourceConstraints", "classCode", "cpu", "memory", "storageClass", "volumes", "systemAccountSecretName", "network"})
+		common.DeleteKeys(additionalProperties, &[]string{"scripts", "annotations", "labels", "nodeGroup", "availabilityZone", "component", "compNum", "replicas", "instanceTemplates", "skipResourceConstraints", "classCode", "cpu", "memory", "storageClass", "volumes", "systemAccountSecretName", "network"})
 	} else {
 		return err
 	}
 
 	hasInvalidField := false
+	o.Scripts = all.Scripts
 	o.Annotations = all.Annotations
 	o.Labels = all.Labels
 	o.NodeGroup = all.NodeGroup

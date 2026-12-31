@@ -19,6 +19,7 @@ type EngineOption struct {
 	Description   LocalizedDescription `json:"description"`
 	Versions      []string             `json:"versions,omitempty"`
 	Components    []ComponentOption    `json:"components"`
+	Scripts       *EngineScriptOptions `json:"scripts,omitempty"`
 	Modes         []ModeOption         `json:"modes"`
 	// The default mode name to be selected when creating a cluster.
 	// This field is used by the frontend only.
@@ -278,6 +279,34 @@ func (o *EngineOption) GetComponentsOk() (*[]ComponentOption, bool) {
 // SetComponents sets field value.
 func (o *EngineOption) SetComponents(v []ComponentOption) {
 	o.Components = v
+}
+
+// GetScripts returns the Scripts field value if set, zero value otherwise.
+func (o *EngineOption) GetScripts() EngineScriptOptions {
+	if o == nil || o.Scripts == nil {
+		var ret EngineScriptOptions
+		return ret
+	}
+	return *o.Scripts
+}
+
+// GetScriptsOk returns a tuple with the Scripts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EngineOption) GetScriptsOk() (*EngineScriptOptions, bool) {
+	if o == nil || o.Scripts == nil {
+		return nil, false
+	}
+	return o.Scripts, true
+}
+
+// HasScripts returns a boolean if a field has been set.
+func (o *EngineOption) HasScripts() bool {
+	return o != nil && o.Scripts != nil
+}
+
+// SetScripts gets a reference to the given EngineScriptOptions and assigns it to the Scripts field.
+func (o *EngineOption) SetScripts(v EngineScriptOptions) {
+	o.Scripts = &v
 }
 
 // GetModes returns the Modes field value.
@@ -1185,6 +1214,9 @@ func (o EngineOption) MarshalJSON() ([]byte, error) {
 		toSerialize["versions"] = o.Versions
 	}
 	toSerialize["components"] = o.Components
+	if o.Scripts != nil {
+		toSerialize["scripts"] = o.Scripts
+	}
 	toSerialize["modes"] = o.Modes
 	if o.DefaultMode.IsSet() {
 		toSerialize["defaultMode"] = o.DefaultMode.Get()
@@ -1273,6 +1305,7 @@ func (o *EngineOption) UnmarshalJSON(bytes []byte) (err error) {
 		Description            *LocalizedDescription            `json:"description"`
 		Versions               []string                         `json:"versions,omitempty"`
 		Components             *[]ComponentOption               `json:"components"`
+		Scripts                *EngineScriptOptions             `json:"scripts,omitempty"`
 		Modes                  *[]ModeOption                    `json:"modes"`
 		DefaultMode            common.NullableString            `json:"defaultMode,omitempty"`
 		Account                *AccountOption                   `json:"account,omitempty"`
@@ -1374,6 +1407,10 @@ func (o *EngineOption) UnmarshalJSON(bytes []byte) (err error) {
 	o.Description = *all.Description
 	o.Versions = all.Versions
 	o.Components = *all.Components
+	if all.Scripts != nil && all.Scripts.UnparsedObject != nil && o.UnparsedObject == nil {
+		hasInvalidField = true
+	}
+	o.Scripts = all.Scripts
 	o.Modes = *all.Modes
 	o.DefaultMode = all.DefaultMode
 	if all.Account != nil && all.Account.UnparsedObject != nil && o.UnparsedObject == nil {
