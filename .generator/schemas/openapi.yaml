@@ -13615,6 +13615,29 @@ paths:
           $ref: '#/components/responses/404'
       tags:
         - engineOption
+  /api/v1/engineOptions/{engineName}/scripts:
+    get:
+      operationId: listSelectableEngineScripts
+      summary: List selectable scripts
+      tags:
+        - engineOption
+      parameters:
+        - $ref: '#/components/parameters/engineName'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/engineScriptList'
+        '400':
+          $ref: '#/components/responses/400'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '422':
+          $ref: '#/components/responses/422'
   /api/v1/engineOptions/{engineName}:
     get:
       description: Get a engineOption detail
@@ -31849,6 +31872,21 @@ components:
       enum:
         - DoNotTerminate
         - Delete
+    componentScript:
+      type: object
+      description: Script selected for a component slot. The server records the name from the engine script catalog.
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          description: Snowflake ID encoded as a decimal string.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 253
     instanceTemplateCreate:
       type: object
       additionalProperties: false
@@ -31956,6 +31994,11 @@ components:
       required:
         - component
       properties:
+        scripts:
+          type: object
+          description: One script per component slot, keyed by the slot key in EngineOption.
+          additionalProperties:
+            $ref: '#/components/schemas/componentScript'
         annotations:
           type: object
           additionalProperties:
@@ -32298,6 +32341,11 @@ components:
       type: object
       description: ComponentItem is the information of a component
       properties:
+        scripts:
+          type: object
+          description: Script selected for each slot at creation, independent of the current catalog.
+          additionalProperties:
+            $ref: '#/components/schemas/componentScript'
         annotations:
           type: object
           additionalProperties:
@@ -41090,6 +41138,28 @@ components:
           type: boolean
           description: whether the component supports custom secret
           x-nullable: false
+    scriptCategory:
+      type: object
+      required:
+        - name
+        - title
+      properties:
+        name:
+          type: string
+          pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$
+        title:
+          $ref: '#/components/schemas/localizedDescription'
+    engineScriptOptions:
+      type: object
+      required:
+        - categories
+      properties:
+        categories:
+          type: array
+          description: Categories available for script uploads and component slots in this engine.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/scriptCategory'
     placementScope:
       type: string
       description: Placement scope; defaults to cluster. Cluster placement excludes component/template placement. In component scope, each ordinary component or each declared instance template requires availabilityZone; nodeGroup is optional. Cluster availabilityZones, nodeGroup and singleZone are forbidden. A component cannot specify placement alongside its templates.
@@ -41103,6 +41173,37 @@ components:
       enum:
         - '0.9'
         - '1.0'
+    scriptSlot:
+      type: object
+      required:
+        - key
+        - category
+        - volumeName
+      properties:
+        key:
+          type: string
+          pattern: ^[a-zA-Z][a-zA-Z0-9_-]{0,62}$
+        volumeName:
+          type: string
+          description: Existing component volume mount that receives the selected script.
+        category:
+          type: string
+          description: Name of a category declared in the engine script options.
+          pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$
+    componentScriptOptions:
+      type: object
+      description: Script selection settings for this component.
+      required:
+        - slots
+      properties:
+        description:
+          $ref: '#/components/schemas/localizedDescription'
+        slots:
+          type: array
+          description: Ordered script mount positions.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/scriptSlot'
     instanceTemplateOp:
       type: string
       description: Operation that can be declared on instanceTemplate.ops.
@@ -41152,6 +41253,8 @@ components:
         - hideEnpoints
         - hideOnCreate
       properties:
+        scripts:
+          $ref: '#/components/schemas/componentScriptOptions'
         component:
           type: string
         hideEnpoints:
@@ -43379,6 +43482,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/componentOption'
+        scripts:
+          $ref: '#/components/schemas/engineScriptOptions'
         modes:
           type: array
           items:
@@ -43540,6 +43645,43 @@ components:
           description: Items is the list of engineOption objects in the list
           items:
             $ref: '#/components/schemas/engineOption'
+    engineScript:
+      type: object
+      required:
+        - id
+        - name
+        - filename
+        - category
+        - bytes
+        - createdAt
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          description: Snowflake ID encoded as a decimal string.
+        name:
+          type: string
+        filename:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        bytes:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+    engineScriptList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/engineScript'
     engineLicense:
       type: object
       required:
@@ -52020,6 +52162,12 @@ components:
           schema:
             $ref: '#/components/schemas/APIErrorResponse'
       description: Payload Too Large
+    '422':
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/APIErrorResponse'
+      description: Unprocessable Entity
     '429':
       content:
         application/json:
@@ -52180,6 +52328,12 @@ components:
     query:
       in: query
       name: query
+      schema:
+        type: string
+    engineName:
+      name: engineName
+      in: path
+      required: true
       schema:
         type: string
     dashboardConfigKey:
